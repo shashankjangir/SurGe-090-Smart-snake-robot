@@ -72,9 +72,11 @@ class SimulationInterface:
     def update_physics(self, fric_ratio, pov_mode, zoom, base_pos):
         if not math.isfinite(fric_ratio) or fric_ratio < 1:
             raise ValueError("Friction ratio must be >= 1")
-        for j in range(-1, self.num_motors):
-            self.p.changeDynamics(self.snake_id, j, lateralFriction=.05 * fric_ratio,
-                                  anisotropicFriction=[1 / fric_ratio, 1, 1])
+        if getattr(self, '_last_fric_ratio', None) != fric_ratio:
+            for j in range(-1, self.num_motors):
+                self.p.changeDynamics(self.snake_id, j, lateralFriction=.05 * fric_ratio,
+                                      anisotropicFriction=[1 / fric_ratio, 1, 1])
+            self._last_fric_ratio = fric_ratio
         if not self.headless:
             self.p.resetDebugVisualizerCamera(zoom, 0 if int(pov_mode) == 1 else 45,
                                              -89 if int(pov_mode) == 1 else -30, base_pos)
@@ -88,7 +90,6 @@ class SimulationInterface:
             self.p.setJointMotorControl2(self.snake_id, sid - 1, self.p.POSITION_CONTROL,
                                         targetPosition=max(-math.radians(110), min(math.radians(110), angle)),
                                         force=max(0, min(2.94, max_force)))
-        self.p.setTimeStep(self.dt)
         self.p.stepSimulation()
 
     def get_robot_pose(self):
@@ -102,13 +103,11 @@ class SimulationInterface:
         if not self.is_connected:
             return []
         pos, quat = self.p.getBasePositionAndOrientation(self.snake_id)
-        result = [{"pos": pos, "quat": quat}]
-        for j in range(self.num_motors):
-            data = self.p.getLinkState(self.snake_id, j)
-            result.append({"pos": data[0], "quat": data[1]})
-        return result
+        links = self.p.getLinkStates(self.snake_id, list(range(self.num_motors)), computeForwardKinematics=1)
+        return [{"pos": pos, "quat": quat}] + [{"pos": data[0], "quat": data[1]} for data in links]
 
     def read_telemetry(self):
+        states = self.p.getJointStates(self.snake_id, list(range(self.num_motors)))
         return {j + 1: {"valid": True, "position": round(2048 + s[0] * 4096 / (2 * math.pi)),
                         "velocity": s[1], "load": None, "torque_nm": s[3]}
-                for j in range(self.num_motors) for s in [self.p.getJointState(self.snake_id, j)]}
+                for j, s in enumerate(states)}

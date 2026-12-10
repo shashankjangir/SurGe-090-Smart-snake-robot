@@ -1,12 +1,1 @@
-# Auto detect text files and perform LF normalization
 * text=auto
-
-# Preserve the dated documentation snapshots and their recorded hashes.
-docs/archive/2026-11-03/** -text
-
-# Historical snapshots must retain byte-exact content across checkouts.
-removed/pre-gen2.1/** -text
-removed/pre-recheck-2026-10-15/** -text
-removed/gen2.1-source-snapshot/** -text
-removed/baselines/** -text
-removed/pre-gen1-docs-2026-10-16/** -text

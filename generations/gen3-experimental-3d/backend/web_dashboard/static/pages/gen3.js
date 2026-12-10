@@ -11,7 +11,6 @@ document.addEventListener('change', event => {
   }
 });
 
-let session = null;
 let pendingAction = false;
 let appliedSettings = null;
 let currentRunId = null;
@@ -43,6 +42,7 @@ async function action(callback) {
   pendingAction = true;
   showError(null);
   document.querySelectorAll('.job').forEach(btn => btn.disabled = true);
+  if (typeof renderMotionDock === 'function') renderMotionDock();
   try {
     await callback();
   } catch (err) {
@@ -162,6 +162,7 @@ function selectTab(index, focus = true) {
     if (focus && typeof consoleTabs[index].focus === 'function') consoleTabs[index].focus();
   }
   if (tabNavAnimated) tabNavAnimated.sync();
+  if (typeof renderMotionDock === 'function') renderMotionDock();
 }
 
 consoleTabs.forEach((btn, index) => {

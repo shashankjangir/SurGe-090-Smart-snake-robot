@@ -28,35 +28,59 @@
 
   // 3D Spatial Gait Presets. Sources and parameter mapping: docs/research/snake-gait-presets.md.
   // "Measured" = headless PyBullet, 20 s, ramp 2 s, run on 3 November 2026 (fwd = toward the head).
-  const gait = (name, yaw, pitch, freq, lag, offset, bias, desc) => ({name, yaw, pitch, freq, lag, offset, bias, fric: 20.0, torque: 2.00, desc});
+  const gait = (name, yaw, pitch, freq, lag, offset, bias, desc, extra = {}) => ({name, yaw, pitch, freq, lag, offset, bias, pitchFreqRatio: 1.0, torque: 2.72, desc, ...extra});
   const PRESETS = {
     // Controller-steered: the wave only propels; steering.py turns stick input into per-joint bends.
     motions_3d: {...gait('3D Motions · controller steered', 40, 0, 0.50, 90, 0, 0,
       'Hold LB + A with a controller. Left stick left/right sets the direction of travel; up/down raises or lowers the head (up to 30°, floor-limited). RT drives. The wave propels; your input bends each joint along the path.'), steer: true},
-    lateral_undulation: gait('Lateral undulation · forward', 45, 0, 0.50, 90, 0, 0,
-      'Yaw-only serpenoid wave (Liljebäck form). Measured ~214 cm forward. Needs side friction on real floors.'),
-    lateral_undulation_reverse: gait('Lateral undulation · reverse', 45, 0, -0.50, 90, 0, 0,
-      'Same wave run tail-to-head. Measured ~225 cm backward.'),
+    lateral_undulation: gait('Lateral undulation · forward (trained)', 38.55, 0, 0.37, 58.08, 0, 0,
+      'CEM-trained yaw-only serpenoid wave across 8 physical regimes (original archived in Progress).'),
+    lateral_undulation_reverse: gait('Lateral undulation · reverse (trained)', 37.40, 0, -0.41, 70.53, 0, 0,
+      'CEM-trained reverse wave across 8 physical regimes (original archived in Progress).'),
     lateral_undulation_curve: gait('Lateral undulation · curve', 45, 0, 0.50, 90, 0, 5,
       'Forward wave with a 5° yaw bias. Measured ~157 cm along a ~55° curve.'),
-    pivot_turn: gait('Pivot turn', 40, 0, 0.50, 90, 0, 15,
-      'Large yaw bias makes the body spin. Measured ~160° turn in 20 s with little travel.'),
-    sidewinding: gait('Sidewinding · right', 40, 20, 0.50, 96, 90, 0,
-      'Yaw and pitch waves 90° apart (Gong 2016, Marvi 2014). Measured ~135 cm sideways.'),
-    sidewinding_mirror: gait('Sidewinding · left', 40, 20, 0.50, 96, -90, 0,
-      'Offset flipped to −90° reverses the sidewinding direction (Gong 2016). Measured ~139 cm sideways.'),
-    rolling: gait('Lateral rolling · right', 25, 25, 0.40, 0, 90, 0,
-      'Whole body arcs and rolls: lag 0, offset 90° (Tesch 2009, Rollinson 2014). Measured ~148 cm sideways.'),
+    pivot_turn: gait('Pivot turn (trained)', 27.95, 10.71, 0.42, 79.16, 90, 38.68,
+      'CEM-trained biased yaw turn across 8 physical regimes (original archived in Progress).'),
+    sidewinding: gait('Sidewinding · right (trained)', 34.55, 12.69, 0.28, 56.17, 90, 0,
+      'CEM-trained right sidewinding across 8 physical regimes (original archived in Progress).'),
+    sidewinding_mirror: gait('Sidewinding · left (trained)', 33.44, 8.95, 0.38, 72.82, -90, 0,
+      'CEM-trained left sidewinding across 8 physical regimes (original archived in Progress).'),
+    rolling: gait('Lateral rolling · right (trained)', 19.63, 24.94, 0.36, 0, 90, 0,
+      'CEM-trained lateral rolling across 8 physical regimes (original archived in Progress).'),
     rolling_mirror: gait('Lateral rolling · left', 25, 25, 0.40, 0, -90, 0,
       'Offset −90° rolls the other way. Measured ~97 cm, less straight than the right roll.'),
-    caterpillar: gait('Caterpillar crawl · forward', 0, 25, 0.40, 72, 0, 0,
-      'Pitch-only travelling wave (linear progression). Measured ~110 cm forward.'),
+    caterpillar: gait('Caterpillar crawl · forward (trained)', 0, 40.29, 0.33, 63.64, 0, 0,
+      'CEM-trained pitch-only wave across 8 physical regimes (original archived in Progress).'),
     caterpillar_reverse: gait('Caterpillar crawl · reverse', 0, 25, 0.40, -72, 0, 0,
       'Lag −72° sends the wave the other way. Measured ~124 cm backward.'),
+    serpenoid_3d: gait('3D Serpenoid · combined (trained)', 47.62, 15.58, 0.45, 102.98, 61.00, 0,
+      'CEM-trained 3D serpenoid wave across 8 physical regimes (original archived in Progress).'),
     corkscrew: gait('Helix / corkscrew', 30, 30, 0.40, 108, 90, 0,
       'About 1.5 helical waves (Rollinson 2014). Meant for wrapping a pole or pipe; on flat ground it drifts ~63 cm sideways.'),
     sinus_lifting: gait('Lifted undulation (sinus-lifting approximation)', 25, 30, 0.40, 90, 0, 0,
-      'True sinus lifting needs the pitch wave at twice the yaw frequency, which this generator cannot do. Measured ~100 cm, mostly sideways.'),
+      '1:1 frequency approximation. Measured ~100 cm, mostly sideways.'),
+    sinus_lift_2_1: gait('Sinus-lifting 2:1 · isotropic forward', 38, 18, 0.35, 65, -90, 0,
+      '2:1 pitch-to-yaw frequency lifts turning crests symmetrically to move forward on 1:1 isotropic floors.', { pitchFreqRatio: 2.0 }),
+    tripod_caterpillar: gait('Tripod caterpillar · isotropic forward', 0, 24, 0.30, 85, 0, 0,
+      'Pitch-only traveling arch for slick 1:1 isotropic floors (stays under 4 lifted links).'),
+    rectilinear_creep: gait('Rectilinear low-profile creep', 0, 12, 0.20, 60, 0, 5,
+      'Low-profile belly-scale peristaltic arch (Marvi et al. 2013) with 5° yaw stabilizing arc.'),
+    rectilinear_high_arch: gait('Rectilinear high-arch progression', 0, 28, 0.25, 90, 0, 10,
+      'Higher-clearance 1.5-wave vertical progression (Tesch 2009) with 10° yaw anti-tipping bias.'),
+    diagonal_sidewind_right: gait('Diagonal sidewinding · right (45°)', 35, 20, 0.30, 72, 45, 0,
+      '45° phase offset shifts sidewinding diagonally forward-and-right without stopping to turn.'),
+    diagonal_sidewind_left: gait('Diagonal sidewinding · left (−45°)', 35, 20, 0.30, 72, -45, 0,
+      '−45° phase offset shifts sidewinding diagonally forward-and-left without stopping to turn.'),
+    high_wavenumber_slither: gait('High-wavenumber slithering (Hu 2009)', 35, 8, 0.35, 135, -90, 0,
+      'Short-wavelength ~1.88-wave slithering with subtle 2:1 weight-lifting (Hu et al. PNAS 2009).', { pitchFreqRatio: 2.0 }),
+    escape_undulation: gait('Fast S-wave escape undulation', 50, 0, 0.45, 72, 0, 0,
+      'High-amplitude 1.0-wave rapid sprint/escape undulation (Jayne 2020) within 2144 cnt/s.'),
+    sinus_lift_2_1_turn: gait('Sinus-lifting 2:1 · turning (12° bias)', 36, 16, 0.32, 65, -90, 12,
+      '2:1 isotropic sinus-lifting with 12° yaw steering bias (Hu 2009 / Zhang 2021).', { pitchFreqRatio: 2.0 }),
+    isotropic_tripod_arch: gait('Isotropic 3D tripod-arch crawl', 18, 26, 0.25, 90, 45, 0,
+      '18° yaw wave at 45° offset adds a wide 3-point stance on slick 1:1 isotropic floors.'),
+    channel_concertina: gait('Channel-brace concertina approx', 42, 15, 0.25, 108, 0, 0,
+      'Continuous-wave channel-crawling approximation (Marvi & Hu 2012): lateral brace + pitch advance.'),
     custom: {
       name: 'Custom Spatial Parameterization',
       summary: 'User-specified 3D wave kinematics',
@@ -69,14 +93,21 @@
   // Simulation-only defaults. Headless PyBullet at full throttle: 40°/25°/0.5 Hz travels
   // ~180 cm in 20 s; the hardware starting gait (5°/5°/0.1 Hz) travels ~6 cm.
   const DEFAULT_PARAMS = {
-    fric: 20.0,
+    latFric: 0.80,
+    anisoX: 0.10,
+    slope: 0.0,
+    delay: 0.10,
+    deadband: 3.0,
+    massScale: 1.00,
+    closedLoop: false,
+    autoBrain: false,
     yaw: 40,
     pitch: 25,
     freq: 0.50,
     lag: 90,
     offset: 90,
     bias: 0,
-    torque: 2.00,
+    torque: 2.72,
     lowpower: false
   };
 
@@ -85,7 +116,6 @@
   let simulationState = 'unknown';
   let simulationBusy = false;
   let simulationAvailable = true;
-  let simOperator = false;
   let connectionPending = false;
   let simulationSettingsDirty = false;
   let simulationLinks = null;
@@ -98,7 +128,8 @@
   let routeRun = null;
   let cameraMode = 'follow';
   let cadView = null;
-  let ownedRun = null;
+  let cadLoading = false;
+  let telemetryEls = [];
   let snapshotAvailable = false;
   let measuredSamples = Array(JOINT_SPECS.length).fill(null);
   let lastFrameTime = performance.now();
@@ -109,13 +140,10 @@
   let steering3d = false; // set by loading the 3D Motions preset; sent with controller runs
 
   // Loop control flags and visibility guards (Finding 20)
-  let simPollTimeout = null;
-  let isSimPolling = false;
-  let simPollGeneration = 0;
   let animFrameId = null;
   let isRenderRunning = false;
   let wasSimVisible = false;
-  let isResumingSimulation = false;
+  let needsRender = true;
 
   function isSimulationVisible() {
     if (typeof document === 'undefined') return true;
@@ -150,31 +178,11 @@
       joints.forEach((joint, i) => Object.assign(JOINT_SPECS[i], joint));
       initTelemetryGrid();
     }).catch(() => { $('hud-sim-state').textContent = 'Could not load joint map'; });
-    window.addEventListener('surge-session', event => {
-      const wasOperator = simOperator;
-      simOperator = Boolean(event.detail.is_current_operator);
-      if (wasOperator && !simOperator) {
-        if (simulationState === 'connected' || simulationState === 'running' || simulationState === 'connecting') {
-          simulationState = 'disconnected';
-          simRunning = false;
-          simulationBusy = false;
-          simulationLinks = null;
-          simulationPoses = null;
-          simulationHead = null;
-          snapshotAvailable = false;
-          const hud = $('hud-sim-state');
-          if (hud) hud.textContent = 'No active simulation';
-          renderSimulationStatus({ simulation_state: 'disconnected' });
-        }
-      }
-      updateSimulationControls();
-    });
     initSliders();
     initPresets();
     initActionButtons();
     initCanvas();
     initRouteControls();
-    loadCadVisuals();
     syncUIWithParams();
     syncSimulationActivity();
   }
@@ -184,8 +192,9 @@
     const grid = $('sim-telemetry-grid');
     if (!grid) return;
     grid.innerHTML = '';
+    if (typeof telemetryEls !== 'undefined') telemetryEls = [];
 
-    JOINT_SPECS.forEach(joint => {
+    JOINT_SPECS.forEach((joint, i) => {
       const card = document.createElement('div');
       card.className = 'telem-box';
       card.id = `sim-telem-${joint.id}`;
@@ -213,20 +222,49 @@
         </div>
       `;
       grid.appendChild(card);
+      if (typeof telemetryEls !== 'undefined') {
+        telemetryEls[i] = {
+          angEl: $(`sim-ang-${joint.id}`),
+          cntEl: $(`sim-cnt-${joint.id}`),
+          barEl: $(`sim-bar-${joint.id}`),
+          sampleEl: $(`sim-sample-${joint.id}`),
+        };
+      }
     });
   }
 
   // 2. Physics Tuning Sliders
   function initSliders() {
+    const dynamicsFields = {latFric: 'lateral_friction', anisoX: 'anisotropic_x', slope: 'slope_deg',
+      delay: 'delay', deadband: 'deadband', massScale: 'mass_scale', torque: 'torque'};
+    function applyLive(binding) {
+      const state = window.latestGen3State;
+      if (!state?.busy || state.execution !== 'simulation' || !statusOnline) return;
+      const dynamics = {};
+      const fields = binding ? [binding] : sliderBindings;
+      for (const field of fields) {
+        const key = dynamicsFields[field.key];
+        if (key) dynamics[key] = Number($(field.id).value);
+      }
+      if (Object.keys(dynamics).length) {
+        void api('simulation/settings', {run_id: state.run_id, settings: dynamics}).catch(showError);
+      }
+      if (!binding || !dynamicsFields[binding.key]) queueLiveGait(state, window.SurgeSimulation.draft());
+    }
     const sliderBindings = [
-      { id: 'sim-param-fric',      valId: 'val-sim-fric',      key: 'fric',      format: v => Number(v).toFixed(1) },
-      { id: 'sim-param-yaw-amp',  valId: 'val-sim-yaw-amp',  key: 'yaw',       format: v => Math.round(v) },
-      { id: 'sim-param-pitch-amp',valId: 'val-sim-pitch-amp',key: 'pitch',     format: v => Math.round(v) },
-      { id: 'sim-param-freq',     valId: 'val-sim-freq',     key: 'freq',      format: v => Number(v).toFixed(2) },
-      { id: 'sim-param-lag',      valId: 'val-sim-lag',      key: 'lag',       format: v => Math.round(v) },
-      { id: 'sim-param-offset',   valId: 'val-sim-offset',   key: 'offset',    format: v => Math.round(v) },
-      { id: 'sim-param-bias',     valId: 'val-sim-bias',     key: 'bias',      format: v => Math.round(v) },
-      { id: 'sim-param-torque',   valId: 'val-sim-torque',   key: 'torque',    format: v => Number(v).toFixed(2) }
+      { id: 'sim-param-lat-fric',  valId: 'val-sim-lat-fric',  key: 'latFric',   format: v => Number(v).toFixed(2) },
+      { id: 'sim-param-aniso-x',   valId: 'val-sim-aniso-x',   key: 'anisoX',    format: v => Number(v).toFixed(2) },
+      { id: 'sim-param-slope',     valId: 'val-sim-slope',     key: 'slope',     format: v => Number(v).toFixed(1) },
+      { id: 'sim-param-delay',     valId: 'val-sim-delay',     key: 'delay',     format: v => Number(v).toFixed(2) },
+      { id: 'sim-param-deadband',  valId: 'val-sim-deadband',  key: 'deadband',  format: v => Number(v).toFixed(1) },
+      { id: 'sim-param-mass-scale',valId: 'val-sim-mass-scale',key: 'massScale', format: v => Number(v).toFixed(2) },
+      { id: 'sim-param-yaw-amp',   valId: 'val-sim-yaw-amp',   key: 'yaw',       format: v => Math.round(v) },
+      { id: 'sim-param-pitch-amp', valId: 'val-sim-pitch-amp', key: 'pitch',     format: v => Math.round(v) },
+      { id: 'sim-param-freq',      valId: 'val-sim-freq',      key: 'freq',      format: v => Number(v).toFixed(2) },
+      { id: 'sim-param-lag',       valId: 'val-sim-lag',       key: 'lag',       format: v => Math.round(v) },
+      { id: 'sim-param-offset',    valId: 'val-sim-offset',    key: 'offset',    format: v => Math.round(v) },
+      { id: 'sim-param-bias',      valId: 'val-sim-bias',      key: 'bias',      format: v => Math.round(v) },
+      { id: 'sim-param-torque',    valId: 'val-sim-torque',    key: 'torque',    format: v => Number(v).toFixed(2) }
     ];
 
     sliderBindings.forEach(binding => {
@@ -238,11 +276,16 @@
         valSpan.textContent = binding.format(slider.value);
         simulationSettingsDirty = true;
       });
+      slider.addEventListener('change', () => applyLive(binding));
     });
 
     const lowpower = $('sim-param-lowpower');
     if (lowpower) {
       lowpower.addEventListener('change', () => { simulationSettingsDirty = true; });
+    }
+    const closedLoopEl = $('sim-param-closed-loop');
+    if (closedLoopEl) {
+      closedLoopEl.addEventListener('change', () => { simulationSettingsDirty = true; });
     }
 
     const btnApply = $('btn-sim-apply-physics');
@@ -254,7 +297,9 @@
           if (s) activeParams[b.key] = Number(s.value);
         });
         if (lowpower) activeParams.lowpower = lowpower.checked;
+        if (closedLoopEl) activeParams.closedLoop = closedLoopEl.checked;
         simulationSettingsDirty = false;
+        applyLive();
 
         const pill = $('sim-physics-applied-pill');
         if (pill) {
@@ -270,10 +315,13 @@
       btnReset.addEventListener('click', () => {
         syncUIWithParams(DEFAULT_PARAMS);
         simulationSettingsDirty = true;
+        activeParams.pitchFreqRatio = DEFAULT_PARAMS.pitchFreqRatio ?? 1;
+        applyLive();
 
         const pill = $('sim-physics-applied-pill');
         if (pill) {
-          pill.textContent = 'Defaults loaded; they apply when you start';
+          pill.textContent = window.latestGen3State?.execution === 'simulation' && window.latestGen3State.busy
+            ? 'Default settings requested for this simulation' : 'Defaults loaded for the next run';
           pill.style.display = 'block';
           clearTimeout(pill._timer);
           pill._timer = setTimeout(() => {
@@ -287,15 +335,22 @@
 
   function syncUIWithParams(params = activeParams) {
     const map = {
-      'sim-param-fric': [params.fric, 'val-sim-fric', v => Number(v).toFixed(1)],
+      'sim-param-lat-fric': [params.latFric ?? 0.80, 'val-sim-lat-fric', v => Number(v).toFixed(2)],
+      'sim-param-aniso-x': [params.anisoX ?? 0.10, 'val-sim-aniso-x', v => Number(v).toFixed(2)],
+      'sim-param-slope': [params.slope ?? 0.0, 'val-sim-slope', v => Number(v).toFixed(1)],
+      'sim-param-delay': [params.delay ?? 0.10, 'val-sim-delay', v => Number(v).toFixed(2)],
+      'sim-param-deadband': [params.deadband ?? 3.0, 'val-sim-deadband', v => Number(v).toFixed(1)],
+      'sim-param-mass-scale': [params.massScale ?? 1.00, 'val-sim-mass-scale', v => Number(v).toFixed(2)],
       'sim-param-yaw-amp': [params.yaw, 'val-sim-yaw-amp', v => Math.round(v)],
       'sim-param-pitch-amp': [params.pitch, 'val-sim-pitch-amp', v => Math.round(v)],
       'sim-param-freq': [params.freq, 'val-sim-freq', v => Number(v).toFixed(2)],
       'sim-param-lag': [params.lag, 'val-sim-lag', v => Math.round(v)],
       'sim-param-offset': [params.offset, 'val-sim-offset', v => Math.round(v)],
       'sim-param-bias': [params.bias, 'val-sim-bias', v => Math.round(v)],
-      'sim-param-torque': [params.torque, 'val-sim-torque', v => Number(v).toFixed(2)]
+      'sim-param-torque': [params.torque ?? 2.72, 'val-sim-torque', v => Number(v).toFixed(2)]
     };
+    const cl = $('sim-param-closed-loop');
+    if (cl && params.closedLoop !== undefined) cl.checked = Boolean(params.closedLoop);
 
     Object.entries(map).forEach(([sliderId, [val, spanId, format]]) => {
       const s = $(sliderId);
@@ -312,27 +367,100 @@
   function initPresets() {
     const controlSelect = $('operate-spatial-preset');
     if (controlSelect) {
-      // Controller-steered presets need the simulation controller; hardware gets waveforms only.
       for (const [key, preset] of Object.entries(PRESETS)) {
         if (key !== 'custom' && !preset.steer) controlSelect.add(new Option(preset.name, key));
       }
       controlSelect.addEventListener('change', () => {
         const preset = PRESETS[controlSelect.value];
         if (!preset || controlSelect.value === 'custom') return;
-        loadPresetToDraft({name: preset.name, yaw: preset.yaw, pitch: preset.pitch,
-          frequency: preset.freq, bias: preset.bias, lag: preset.lag, offset: preset.offset});
+        selectHardwarePreset({name: preset.name, yaw: preset.yaw, pitch: preset.pitch,
+          frequency: preset.freq, bias: preset.bias, lag: preset.lag, offset: preset.offset,
+          pitch_freq_ratio: preset.pitchFreqRatio ?? 1.0});
       });
     }
     const sel = $('sim-3d-preset');
-    const btn = $('btn-load-3d-preset');
     const summary = $('sim-preset-summary');
     const desc = $('sim-preset-description');
 
-    if (!sel) return;
-    for (const [key, preset] of Object.entries(PRESETS)) {
-      if (key !== 'custom') sel.add(new Option(preset.name, key), sel.querySelector('option[value="custom"]'));
+    function populatePresetDropdowns() {
+      if (controlSelect && typeof controlSelect.replaceChildren === 'function') {
+        const prev = controlSelect.value;
+        controlSelect.replaceChildren(new Option('Choose a 3D gait', ''));
+        for (const [key, preset] of Object.entries(PRESETS)) {
+          if (key !== 'custom' && !preset.steer) controlSelect.add(new Option(preset.name, key));
+        }
+        if (prev && PRESETS[prev]) controlSelect.value = prev;
+      }
+      if (sel) {
+        const prevSim = sel.value;
+        sel.replaceChildren();
+        for (const [key, preset] of Object.entries(PRESETS)) {
+          if (key !== 'custom') sel.add(new Option(preset.name, key));
+        }
+        sel.add(new Option(PRESETS.custom.name, 'custom'));
+        if (prevSim && PRESETS[prevSim]) sel.value = prevSim;
+      }
     }
 
+    const STAGE_TO_SIM_KEY = {
+      caterpillar_pitch: 'caterpillar',
+      reverse_undulation: 'lateral_undulation_reverse',
+      sidewinding_right: 'sidewinding',
+      sidewinding_left: 'sidewinding_mirror',
+      lateral_rolling: 'rolling',
+      turning_yaw: 'pivot_turn'
+    };
+
+    function applyTrainedStagesToPresets(stages, lastTrainedStage = null) {
+      if (!stages || typeof stages !== 'object') return;
+      const ordered = Object.entries(stages)
+        .map((entry, idx) => ({ stage: entry[0], rec: entry[1], idx }))
+        .sort((a, b) => {
+          const aLast = a.stage === lastTrainedStage ? 1 : 0;
+          const bLast = b.stage === lastTrainedStage ? 1 : 0;
+          if (aLast !== bLast) return bLast - aLast;
+          const aTime = a.rec?.trained_at || '';
+          const bTime = b.rec?.trained_at || '';
+          if (aTime !== bTime) return bTime.localeCompare(aTime);
+          return b.idx - a.idx;
+        });
+      const trainedEntries = {};
+      for (const { stage, rec } of ordered) {
+        const p = rec?.params;
+        if (!p || p.yaw === undefined) continue;
+        const key = STAGE_TO_SIM_KEY[stage] || stage;
+        const existing = PRESETS[key];
+        const baseName = existing ? existing.name.replace(/\s*\(trained\)\s*$/i, '') : stage.replace(/_/g, ' ');
+        const displayName = `${baseName.charAt(0).toUpperCase() + baseName.slice(1)} (trained)`;
+        trainedEntries[key] = gait(
+          displayName,
+          Number(p.yaw || 0), Number(p.pitch || 0), Number(p.frequency || 0.35),
+          Number(p.lag || 0), Number(p.offset || 0), Number(p.bias || 0),
+          `CMA-ES trained ${stage} across all friction regimes (score ${Number(rec.bench_score || 0).toFixed(2)}).`,
+          { pitchFreqRatio: Number(p.pitch_freq_ratio || 1.0) }
+        );
+      }
+      const rest = Object.fromEntries(Object.entries(PRESETS).filter(([k]) => !(k in trainedEntries) && k !== 'custom'));
+      const customPreset = PRESETS.custom;
+      for (const k of Object.keys(PRESETS)) delete PRESETS[k];
+      Object.assign(PRESETS, trainedEntries, rest, customPreset ? { custom: customPreset } : {});
+      populatePresetDropdowns();
+      if (typeof window !== 'undefined' && typeof window.loadPresets === 'function') {
+        window.loadPresets().catch(() => {});
+      }
+    }
+
+    populatePresetDropdowns();
+    fetch('/api/gen3/ml/gaits').then(r => r.ok ? r.json() : null).then(d => {
+      if (d?.available && d.stages) applyTrainedStagesToPresets(d.stages, d.last_trained_stage);
+    }).catch(() => {});
+    if (typeof window !== 'undefined') {
+      window.addEventListener('surge-ml-gaits-updated', ev => {
+        if (ev?.detail?.stages) applyTrainedStagesToPresets(ev.detail.stages, ev.detail.last_trained_stage);
+      });
+    }
+
+    if (!sel) return;
     function updatePresetInfo(key) {
       const p = PRESETS[key] || PRESETS.custom;
       if (summary) summary.textContent = p.yaw === undefined ? p.summary
@@ -340,32 +468,45 @@
       if (desc) desc.textContent = p.desc || '';
     }
 
+    function showPresetFeedback(message) {
+      const pill = $('sim-physics-applied-pill');
+      if (!pill) return;
+      pill.textContent = message;
+      pill.style.display = 'block';
+      clearTimeout(pill._timer);
+      pill._timer = setTimeout(() => { pill.style.display = 'none'; }, 5000);
+    }
+
+    async function applySelectedPreset(p) {
+      syncUIWithParams({...activeParams, ...p});
+      activeParams.pitchFreqRatio = p.pitchFreqRatio ?? 1;
+      simulationSettingsDirty = true;
+      steering3d = p.steer === true;
+      renderSteering(null);
+
+      const state = window.latestGen3State;
+      if (!statusOnline || !state?.busy || state.execution !== 'simulation' || p.steer) {
+        showPresetFeedback(`Loaded ${p.name} for the next run.`);
+        return;
+      }
+      sel.disabled = true;
+      try {
+        const result = await requestGaitTransition(state, {
+          yaw: p.yaw, pitch: p.pitch, bias: p.bias, frequency: p.freq,
+          pitch_freq_ratio: activeParams.pitchFreqRatio, lag: p.lag, offset: p.offset
+        });
+        showPresetFeedback(`Blending to ${p.name} over ${result.transition_duration}s.`);
+      } catch (err) {
+        showPresetFeedback(`Preset switch refused: ${err.message}`);
+      } finally {
+        sel.disabled = false;
+      }
+    }
+
     sel.addEventListener('change', () => {
       updatePresetInfo(sel.value);
+      if (sel.value !== 'custom' && PRESETS[sel.value]) void applySelectedPreset(PRESETS[sel.value]);
     });
-
-    if (btn) {
-      btn.addEventListener('click', () => {
-        const p = PRESETS[sel.value];
-        if (p && sel.value !== 'custom') {
-          syncUIWithParams({...activeParams, ...p});
-          simulationSettingsDirty = true;
-          steering3d = p.steer === true;
-          renderSteering(null);
-
-          const pill = $('sim-physics-applied-pill');
-          if (pill) {
-            pill.textContent = `Loaded ${p.name}; it applies when you start`;
-            pill.style.display = 'block';
-            clearTimeout(pill._timer);
-            pill._timer = setTimeout(() => {
-              pill.style.display = 'none';
-              pill.textContent = 'Settings ready for next run';
-            }, 2200);
-          }
-        }
-      });
-    }
 
     const saveSelect = $('save-preset-pattern');
     const saveDetails = $('save-preset-pattern-details');
@@ -383,6 +524,43 @@
     updatePresetInfo(sel.value || 'sidewinding');
   }
 
+  function syncPresets(apiPresets) {
+    const sel = $('sim-3d-preset');
+    if (!sel || !Array.isArray(apiPresets)) return;
+    for (const key of Object.keys(PRESETS)) if (key.startsWith('api:')) delete PRESETS[key];
+    const existingNames = new Set(Object.values(PRESETS).map(p => p.name));
+    for (const item of apiPresets) {
+      if (!item || !item.name || existingNames.has(item.name)) continue;
+      const key = `api:${item.name}`;
+      PRESETS[key] = {
+        name: item.name,
+        yaw: Number(item.yaw) || 0,
+        pitch: Number(item.pitch) || 0,
+        bias: Number(item.bias) || 0,
+        freq: Number(item.frequency) || 0.2,
+        lag: Number(item.lag) || 0,
+        offset: Number(item.offset) || 0,
+        pitchFreqRatio: item.pitch_freq_ratio ?? 1,
+        desc: item.description || '',
+      };
+      existingNames.add(item.name);
+    }
+    const prev = sel.value;
+    const customOpt = new Option('Custom', 'custom');
+    sel.replaceChildren();
+    for (const [key, preset] of Object.entries(PRESETS)) {
+      if (key !== 'custom') sel.add(new Option(preset.name, key));
+    }
+    sel.add(customOpt);
+    sel.value = PRESETS[prev] ? prev : 'sidewinding';
+    const active = PRESETS[sel.value] || PRESETS.custom;
+    const summary = $('sim-preset-summary');
+    const desc = $('sim-preset-description');
+    if (summary) summary.textContent = active.yaw === undefined ? active.summary
+      : `Yaw ${active.yaw}° · Pitch ${active.pitch}° · Lag ${active.lag}° · Offset ${active.offset}° · Bias ${active.bias}° · ${active.freq.toFixed(2)} Hz`;
+    if (desc) desc.textContent = active.desc || '';
+  }
+
   function updateSimulationControls() {
     const connect = $('btn-gen3-sim-connect');
     const start = $('btn-gen3-sim-start');
@@ -390,15 +568,30 @@
     connect.textContent = simulationState === 'connected' || simulationState === 'running'
       ? 'Disconnect simulation' : simulationState === 'connecting' ? 'Connecting…'
       : simulationState === 'disconnecting' ? 'Disconnecting…' : 'Connect simulation';
-    connect.disabled = !simulationAvailable || !simOperator || connectionPending || simulationState === 'unknown' ||
+    connect.disabled = !simulationAvailable || connectionPending || simulationState === 'unknown' ||
       simulationState === 'connecting' || simulationState === 'disconnecting' || (simulationBusy && simulationState !== 'running');
     // Connecting is the main action until the engine is up; then Start simulation takes over.
     const engineUp = simulationState === 'connected' || simulationState === 'running';
     connect.classList.toggle('btn-primary', !engineUp);
     connect.classList.toggle('btn-secondary', engineUp);
     connect.classList.toggle('btn-sm', engineUp);
-    start.disabled = !simOperator || connectionPending || simulationBusy || simulationState !== 'connected';
+    const routeTraining = Boolean(window.SurgeMLTraining?.isRunning());
+    start.disabled = connectionPending || simulationBusy || simulationState !== 'connected' || routeTraining;
     for (const id of ['sim-route-line', 'sim-route-curve', 'sim-route-draw', 'sim-route-clear', 'sim-route-apply', 'sim-route-points']) if ($(id)) $(id).disabled = simulationBusy;
+    const train = $('sim-route-train');
+    if (train) train.disabled = simulationBusy || routeTraining;
+    if (typeof renderMotionDock === 'function') renderMotionDock();
+  }
+
+  async function startRouteTraining() {
+    if (simulationBusy || window.SurgeMLTraining?.isRunning()) return;
+    try {
+      if (!window.SurgeMLTraining) throw new Error('ML Training workspace is still loading. Try again.');
+      await window.SurgeMLTraining.startAll();
+      document.getElementById('tab-ml-training')?.click();
+    } catch (error) {
+      $('sim-route-training-status').textContent = error.message;
+    }
   }
 
   // Simulation runs use the widest limits the server accepts (gen3.py start validation).
@@ -408,25 +601,41 @@
   window.getSimulationTracking = () => ({tracking_error: SIM_LIMITS.tracking_error, tracking_timeout: SIM_LIMITS.tracking_timeout, verified: true});
 
   window.SurgeSimulation = {
+    syncPresets,
+    observeStatus,
     startPayload() {
-      if (!simOperator || simulationBusy || simulationState !== 'connected') throw new Error('Connect an idle simulation engine first');
+      if (simulationBusy || simulationState !== 'connected') throw new Error('Connect an idle simulation engine first');
         if (simulationSettingsDirty) $('btn-sim-apply-physics')?.click();
         if (routeDraft.length === 1) throw new Error('Add a second route point or clear the route.');
         const tracking = window.getSimulationTracking();
-        return { request_id: crypto.randomUUID(), mode: 'gait', execution: 'simulation',
+        return { request_id: gen3RequestId(), mode: 'gait', execution: 'simulation',
           simulation_tracking: tracking,
+          simulation_dynamics: {
+            lateral_friction: activeParams.latFric ?? 0.80,
+            anisotropic_x: activeParams.anisoX ?? 0.10,
+            slope_deg: activeParams.slope ?? 0.0,
+            delay: activeParams.delay ?? 0.10,
+            deadband: activeParams.deadband ?? 3.0,
+            torque: activeParams.torque ?? 2.72,
+            mass_scale: activeParams.massScale ?? 1.00
+          },
+          closed_loop: Boolean(activeParams.closedLoop),
+          autonomous_brain: routeDraft.length >= 2,
+          pitch_freq_ratio: activeParams.pitchFreqRatio ?? 1.0,
           ...(routeDraft.length >= 2 ? { simulation_path: routeDraft } : {}),
           yaw: activeParams.yaw, pitch: activeParams.pitch, frequency: activeParams.freq,
           lag: activeParams.lag, offset: activeParams.offset, bias: activeParams.bias,
           duration: routeDraft.length >= 2 ? 120 : 30, ramp: 2, speed: window.getSimulationSpeed() };
     },
     draft() {
-      return Object.fromEntries(['yaw', 'pitch', 'frequency', 'lag', 'offset', 'bias'].map(key => {
+      const values = Object.fromEntries(['yaw', 'pitch', 'frequency', 'lag', 'offset', 'bias'].map(key => {
         const ids = {yaw: 'yaw-amp', pitch: 'pitch-amp', frequency: 'freq'};
         return [key, Number($(`sim-param-${ids[key] || key}`).value)];
       }));
+      return {...values, pitch_freq_ratio: activeParams.pitchFreqRatio ?? 1};
     },
     loadDraft(draft) {
+      activeParams.pitchFreqRatio = draft.pitch_freq_ratio ?? 1;
       syncUIWithParams({...activeParams, ...draft, freq: draft.frequency ?? activeParams.freq});
       simulationSettingsDirty = true;
       steering3d = false;
@@ -465,100 +674,88 @@
       }
     });
     $('btn-gen3-sim-start').addEventListener('click', async () => {
-      const button = $('btn-gen3-sim-start');
-      button.disabled = true;
       try {
-        await command('start', window.SurgeSimulation.startPayload());
-        const response = await fetch('/api/gen3/status');
-        if (!response.ok) throw new Error('Could not read simulation status');
-        const status = await response.json();
-        ownedRun = status.execution === 'simulation' ? status.run_id : null;
+        const request = window.SurgeSimulation.startPayload();
+        connectionPending = true;
+        updateSimulationControls();
+        await command('start', request);
         routeDirty = false;
         routeDrawing = false;
         $('sim-route-draw').setAttribute('aria-pressed', 'false');
         state.textContent = 'Starting PyBullet simulation';
+        await poll(true);
       } catch (error) {
         state.textContent = `Start failed: ${error.message}`;
-      } finally { updateSimulationControls(); }
+      } finally {
+        connectionPending = false;
+        updateSimulationControls();
+      }
     });
     $('btn-gen3-sim-reset').addEventListener('click', () => {
       resetCamera();
     });
   }
 
-    async function pollSimulation() {
-      if (typeof isSimulationVisible === 'function' && !isSimulationVisible()) {
-        isSimPolling = false;
-        simPollTimeout = null;
-        return;
-      }
-      isSimPolling = true;
-      const generation = simPollGeneration;
-      const state = $('hud-sim-state');
-      try {
-        const response = await fetch('/api/gen3/status');
-        if (!response.ok) throw new Error('Status unavailable');
-        const status = await response.json();
-        if (generation !== simPollGeneration) return;
-        isResumingSimulation = false;
-        simulationState = status.simulation_state || 'unknown';
-        simulationBusy = Boolean(status.busy);
-        $('simulation-workspace-status').textContent = status.busy && status.execution !== 'simulation'
-          ? 'Hardware run active; simulation start disabled. Stop the current job first.'
-          : `PyBullet ${simulationState}${status.busy ? ' · running' : ''}`;
-        simulationAvailable = status.simulation_available !== false;
-        renderSimulationStatus(status);
-        updateSimulationControls();
-        if (status.execution === 'simulation') syncRouteStatus(status);
-        if (status.execution === 'simulation' && ['connected', 'running'].includes(simulationState) && (status.busy || status.simulation_links)) {
-          simRunning = status.busy;
-          if (status.simulation_links) simulationLinks = status.simulation_links;
-          simulationPoses = status.simulation_poses || null;
-          simulationHead = status.simulation_head || null;
-          state.textContent = status.status;
-          if (status.telemetry) {
-            snapshotAvailable = true;
-            for (let i = 0; i < JOINT_SPECS.length; i++) {
-              const joint = JOINT_SPECS[i];
-              const row = status.telemetry[joint.id];
-              if (row && Number.isFinite(row.position)) {
-                measuredSamples[i] = { position: row.position, at: Date.now() / 1000.0, valid: row.valid !== false };
-                currentAngles[joint.id - 1] = (row.position - joint.zero) / (joint.sign * COUNTS_PER_DEGREE);
-              }
-            }
-          }
-        } else {
-          simRunning = false;
-          simulationLinks = null;
-          simulationPoses = null;
-          simulationHead = null;
-          snapshotAvailable = false;
-          if (state) state.textContent = simulationState === 'error' ? status.simulation_error || status.status : 'No active simulation';
+  function observeStatus(status) {
+    simulationState = status?.simulation_state || 'unknown';
+    simulationBusy = Boolean(status?.busy);
+    if (status) {
+      simulationAvailable = status.simulation_available !== false;
+      renderSimulationStatus(status);
+    } else {
+      setText($('sim-connection-status'), 'Simulation status unavailable');
+    }
+    updateSimulationControls();
+    if (!isSimulationVisible()) return;
+    const state = $('hud-sim-state');
+    const hadPose = snapshotAvailable;
+    if (status) {
+      setText($('simulation-workspace-status'), status.busy && status.execution !== 'simulation'
+        ? 'Hardware run active; simulation start disabled. Stop the current job first.'
+        : `PyBullet ${simulationState}${status.simulation_paused ? ' · paused' : status.busy ? ' · running' : ''}`);
+      if (status.execution === 'simulation') syncRouteStatus(status);
+      if (status.execution === 'simulation' && ['connected', 'running'].includes(simulationState) && (status.busy || status.simulation_links)) {
+        simRunning = status.busy;
+        simulationLinks = status.simulation_links || null;
+        simulationPoses = status.simulation_poses || null;
+        simulationHead = status.simulation_head || null;
+        setText(state, status.status);
+        snapshotAvailable = true;
+        for (let i = 0; i < JOINT_SPECS.length; i++) {
+          const joint = JOINT_SPECS[i];
+          const row = status.telemetry?.[joint.id];
+          const validPosition = row && Number.isFinite(row.position);
+          measuredSamples[i] = validPosition ? { position: row.position, at: status.feedback_at, valid: row.valid !== false } : null;
+          currentAngles[i] = validPosition ? (row.position - joint.zero) / (joint.sign * COUNTS_PER_DEGREE) : 0;
         }
-        if (typeof MotionState !== 'undefined') {
-          MotionState.render(['btn-gen3-sim-start'], MotionState.classify(status.status, Boolean(status.busy)));
-        }
-      } catch (_) {
-        if (generation !== simPollGeneration) return;
-        isResumingSimulation = false;
-        simulationState = 'unknown';
-        updateSimulationControls();
-        $('sim-connection-status').textContent = 'Simulation status unavailable';
-        snapshotAvailable = false;
-        simulationLinks = null; simulationPoses = null; simulationHead = null;
-        if (state) state.textContent = 'Simulation status unavailable';
-        if (typeof MotionState !== 'undefined') {
-          MotionState.render(['btn-gen3-sim-start'], 'unknown');
-        }
-      }
-      if (generation !== simPollGeneration) return;
-      if (typeof isSimulationVisible === 'function' && isSimulationVisible()) {
-        simPollTimeout = setTimeout(pollSimulation, 100);
       } else {
-        isSimPolling = false;
-        simPollTimeout = null;
+        simRunning = false;
+        simulationLinks = null;
+        simulationPoses = null;
+        simulationHead = null;
+        snapshotAvailable = false;
+        setText(state, simulationState === 'error' ? status.simulation_error || status.status : 'No active simulation');
+      }
+      if (typeof MotionState !== 'undefined') {
+        MotionState.render(['btn-gen3-sim-start'], MotionState.classify(status.status, Boolean(status.busy)));
+      }
+    } else {
+      simRunning = false;
+      setText($('simulation-workspace-status'), 'Dashboard offline · PyBullet status unknown');
+      snapshotAvailable = false;
+      simulationLinks = null; simulationPoses = null; simulationHead = null;
+      setText(state, 'Simulation status unavailable');
+      if (typeof MotionState !== 'undefined') {
+        MotionState.render(['btn-gen3-sim-start'], 'unknown');
       }
     }
+    if (!snapshotAvailable && hadPose) {
+      measuredSamples.fill(null);
+      currentAngles.fill(0);
+    }
+    updateTelemetryReadouts();
+    if (snapshotAvailable || hadPose) requestRender();
+  }
   // Engine availability and failures stay in the simulation context with a recovery step.
   function renderSimulationStatus(status) {
     renderSteering(status.execution === 'simulation' && status.busy ? status.controller?.steering : null);
@@ -566,12 +763,12 @@
     if (!el) return;
     el.classList?.toggle('is-error', !simulationAvailable || Boolean(status.simulation_error));
     if (!simulationAvailable) {
-      el.textContent = 'Simulation unavailable: this server has no PyBullet. Restart the dashboard from the conda “surge” environment.';
+      setText(el, 'Simulation unavailable: this server has no PyBullet. Restart the dashboard from the conda “surge” environment.');
     } else if (status.simulation_error) {
-      el.textContent = `Simulation stopped: ${status.simulation_error} Select Connect simulation to retry.`;
+      setText(el, `Simulation stopped: ${status.simulation_error} Select Connect simulation to retry.`);
     } else {
-      el.textContent = simulationState === 'connected' ? 'Simulation engine ready'
-        : simulationState === 'running' ? 'Simulation running' : `Simulation ${simulationState}`;
+      setText(el, simulationState === 'connected' ? 'Simulation engine ready'
+        : simulationState === 'running' ? 'Simulation running' : `Simulation ${simulationState}`);
     }
   }
 
@@ -623,7 +820,7 @@
       if (cameraMode === 'overview') overview();
       updateCameraHUD();
     });
-    $('sim-fullscreen-stop').addEventListener('click', () => $('floating-stop-btn').click());
+    $('sim-fullscreen-stop').addEventListener('click', () => stopGen3Motion());
     $('sim-fullscreen').addEventListener('click', async () => {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
@@ -645,6 +842,7 @@
       });
     }
     $('sim-route-clear').addEventListener('click', () => { if (!simulationBusy) setRouteDraft([]); });
+    $('sim-route-train').addEventListener('click', startRouteTraining);
     $('sim-route-draw').addEventListener('click', () => {
       if (simulationBusy) return;
       routeDrawing = !routeDrawing;
@@ -719,12 +917,19 @@
     }
   }
 
+  let cadUnavailable = false;
+  let cadFetch = null;
   async function loadCadVisuals() {
+    if (cadView || cadLoading || cadUnavailable) return;
+    cadLoading = true;
+    cadFetch = new AbortController();
+    const signal = cadFetch.signal;
     try {
       if (!window.THREE) throw new Error('3D library unavailable');
-      const response = await fetch('/static/models/gen3-cad.json');
+      const response = await fetch('/static/models/gen3-cad.json', {signal});
       if (!response.ok) throw new Error('CAD asset unavailable');
       const model = await response.json(), T = window.THREE;
+      if (signal.aborted || !isSimulationVisible()) return;
       const renderer = new T.WebGLRenderer({antialias: true});
       renderer.setClearColor(0x0f172a);
       renderer.domElement.className = 'sim-cad-layer';
@@ -761,13 +966,22 @@
       });
       cadView = {renderer, scene, bodies, geometries, materials: [...materials.values()], grid, camera: new T.PerspectiveCamera(50, 1, .05, 300)};
       renderer.domElement.addEventListener('webglcontextlost', event => {
-        event.preventDefault(); disposeCad();
+        event.preventDefault();
+        cadUnavailable = true;
+        disposeCad();
+        requestRender();
         $('sim-model-status').textContent = '3D context lost · simplified view available. Reload to restore CAD.';
       });
       $('sim-model-status').textContent = 'SolidWorks prototype · 1 head + 11 mid + 1 tail (13 connectors) · 12 motors · ID 12: Waveshare bus servo driver + ESP32. IDs 10–11 mid modules cloned until the 12-motor CAD is exported; fit, load, mass and contact unvalidated.';
+      requestRender();
     } catch (_) {
+      if (signal.aborted) return;
+      cadUnavailable = true;
       disposeCad();
       $('sim-model-status').textContent = 'CAD view unavailable · simplified model shown. Assembly, mass and contact remain illustrative.';
+    } finally {
+      cadLoading = false;
+      cadFetch = null;
     }
   }
 
@@ -985,6 +1199,7 @@
       const zoom = (1.6 / camera.distance).toFixed(1);
       anglesEl.textContent = `Yaw ${yawDeg}° | Pitch ${pitchDeg}° | Zoom ${zoom}x`;
     }
+    if (typeof requestRender === 'function') requestRender();
   }
 
   // 3D Math & Projection
@@ -1023,11 +1238,10 @@
   function samplePresentation(sample, nowMs) {
     const isAvail = typeof snapshotAvailable !== 'undefined' ? snapshotAvailable : false;
     const nowSec = (nowMs != null ? nowMs : Date.now()) / 1000.0;
-    if (!isAvail || !sample || sample.valid === false) {
+    if (!isAvail || !sample || sample.valid === false || !Number.isFinite(sample.at)) {
       return { label: 'Stale (no valid sample)', stale: true };
     }
-    const sampleTime = sample.at != null ? sample.at : nowSec;
-    const age = Math.max(0, nowSec - sampleTime);
+    const age = Math.max(0, nowSec - sample.at);
     if (age > 1.0) {
       return { label: `Stale (${age.toFixed(1)} s old)`, stale: true };
     }
@@ -1040,54 +1254,60 @@
     if (String(el.textContent) !== String(value)) el.textContent = value;
   }
 
+  function requestRender() {
+    needsRender = true;
+    if (!isRenderRunning && (typeof isSimulationVisible !== 'function' || isSimulationVisible())) {
+      isRenderRunning = true;
+      animFrameId = requestAnimationFrame(renderLoop);
+    }
+  }
+
   // Skip the canvas draw while it is scrolled out of view; telemetry keeps updating.
   let simCanvasOnScreen = true;
+  function isCadViewportVisible() {
+    const bounds = $('gen3SimCanvas').getBoundingClientRect();
+    return bounds.height > 0 && bounds.top < innerHeight && bounds.bottom > 0;
+  }
   if (typeof IntersectionObserver !== 'undefined' && typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
       const canvas = $('gen3SimCanvas');
-      if (canvas) new IntersectionObserver(([entry]) => { simCanvasOnScreen = entry.isIntersecting; }).observe(canvas);
+      if (canvas) {
+        new IntersectionObserver(([entry]) => {
+          simCanvasOnScreen = entry.isIntersecting;
+          if (simCanvasOnScreen && isSimulationVisible()) {
+            void loadCadVisuals();
+            requestRender();
+          }
+        }).observe(canvas);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => requestRender()).observe(canvas);
+        }
+      }
     });
   }
 
-  function renderLoop(now) {
-    if (typeof isSimulationVisible === 'function' && !isSimulationVisible()) {
-      if (typeof isRenderRunning !== 'undefined') isRenderRunning = false;
-      animFrameId = null;
-      return;
-    }
-    if (typeof isRenderRunning !== 'undefined') isRenderRunning = true;
-    const dt = Math.min(0.1, (now - lastFrameTime) / 1000.0);
-    lastFrameTime = now;
-
+  function updateTelemetryReadouts() {
     const samples = typeof measuredSamples !== 'undefined' ? measuredSamples : [];
     const nowMs = Date.now();
-
-    // Update Telemetry Grid Readouts
+    const cache = typeof telemetryEls !== 'undefined' ? telemetryEls : null;
     for (let i = 0; i < JOINT_SPECS.length; i++) {
       const joint = JOINT_SPECS[i];
+      const els = cache && cache[i];
       const ang = currentAngles[i];
       const sample = samples[i];
-      const angEl = $(`sim-ang-${joint.id}`);
-      const cntEl = $(`sim-cnt-${joint.id}`);
-      const barEl = $(`sim-bar-${joint.id}`);
-      const sampleEl = $(`sim-sample-${joint.id}`);
-
+      const angEl = els ? els.angEl : $(`sim-ang-${joint.id}`);
+      const cntEl = els ? els.cntEl : $(`sim-cnt-${joint.id}`);
+      const barEl = els ? els.barEl : $(`sim-bar-${joint.id}`);
+      const sampleEl = els ? els.sampleEl : $(`sim-sample-${joint.id}`);
       if (angEl) {
-        if (!sample) {
-          setText(angEl, 'Neutral (not measured)');
-        } else {
-          setText(angEl, `${ang >= 0 ? '+' : ''}${ang.toFixed(1)}°`);
-        }
+        if (!sample) setText(angEl, 'Neutral (not measured)');
+        else setText(angEl, `${ang >= 0 ? '+' : ''}${ang.toFixed(1)}°`);
       }
       if (cntEl) {
-        if (!sample) {
-          setText(cntEl, '-- (unsampled)');
-        } else {
-          setText(cntEl, sample.position != null ? sample.position : Math.round(joint.zero + joint.sign * ang * COUNTS_PER_DEGREE));
-        }
+        if (!sample) setText(cntEl, '-- (unsampled)');
+        else setText(cntEl, sample.position != null ? sample.position : Math.round(joint.zero + joint.sign * ang * COUNTS_PER_DEGREE));
       }
       if (barEl) {
-        // Percentage from -110° to +110°
         const pct = Math.max(0, Math.min(100, ((ang + 110) / 220) * 100));
         if (barEl.style.width !== `${pct}%`) barEl.style.width = `${pct}%`;
       }
@@ -1095,19 +1315,51 @@
         setText(sampleEl, samplePresentation(sample, nowMs).label);
       }
     }
+  }
 
-    if (cameraMode === 'follow' && !routeDrawing && !camera.isDragging && simulationHead) {
-      const p = simulationHead.position, alpha = 1 - Math.exp(-8 * Math.max(0, dt));
-      camera.target.x += (p[0] - camera.target.x) * alpha;
-      camera.target.y += (p[1] - camera.target.y) * alpha;
-      camera.target.z += (Math.max(.08, p[2]) - camera.target.z) * alpha;
+  function renderLoop(now) {
+    if (typeof isSimulationVisible === 'function' && !isSimulationVisible()) {
+      if (typeof isRenderRunning !== 'undefined') isRenderRunning = false;
+      if (typeof animFrameId !== 'undefined') animFrameId = null;
+      return;
     }
-    if (simCanvasOnScreen) draw3DScene();
+    const dt = Math.min(0.1, (now - lastFrameTime) / 1000.0);
+    lastFrameTime = now;
 
-    if (typeof animFrameId !== 'undefined') {
-      animFrameId = requestAnimationFrame(renderLoop);
+    // Fallback for isolated tests without cached telemetry elements.
+    if (typeof telemetryEls === 'undefined') {
+      updateTelemetryReadouts();
+    }
+
+    let following = false;
+    if (cameraMode === 'follow' && (typeof routeDrawing === 'undefined' || !routeDrawing) && (typeof camera === 'undefined' || !camera.isDragging) && typeof simulationHead !== 'undefined' && simulationHead) {
+      const p = simulationHead.position;
+      const tz = Math.max(.08, p[2]);
+      const dx = p[0] - camera.target.x, dy = p[1] - camera.target.y, dz = tz - camera.target.z;
+      if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005 || Math.abs(dz) > 0.0005) {
+        const alpha = 1 - Math.exp(-8 * Math.max(0, dt));
+        camera.target.x += dx * alpha;
+        camera.target.y += dy * alpha;
+        camera.target.z += dz * alpha;
+        if (typeof needsRender !== 'undefined') needsRender = true;
+        following = true;
+      }
+    }
+    if (simCanvasOnScreen && (typeof needsRender === 'undefined' || needsRender)) {
+      if (typeof needsRender !== 'undefined') needsRender = false;
+      draw3DScene();
+    }
+
+    const keepSpinning = simCanvasOnScreen && (following ||
+      (typeof camera !== 'undefined' && camera.isDragging) ||
+      (typeof routeDrawing !== 'undefined' && routeDrawing));
+    if (keepSpinning) {
+      if (typeof isRenderRunning !== 'undefined') isRenderRunning = true;
+      const id = requestAnimationFrame(renderLoop);
+      if (typeof animFrameId !== 'undefined') animFrameId = id;
     } else {
-      requestAnimationFrame(renderLoop);
+      if (typeof isRenderRunning !== 'undefined') isRenderRunning = false;
+      if (typeof animFrameId !== 'undefined') animFrameId = null;
     }
   }
 
@@ -1330,37 +1582,28 @@
     if (visible) {
       if (!wasSimVisible) {
         currentAngles.fill(0);
-        isResumingSimulation = true;
         const stateEl = $('hud-sim-state');
         if (stateEl) stateEl.textContent = 'Updating…';
       }
+      if (simCanvasOnScreen && isCadViewportVisible()) void loadCadVisuals();
+      if (typeof needsRender !== 'undefined') needsRender = true;
       if (!isRenderRunning) {
         isRenderRunning = true;
         animFrameId = requestAnimationFrame(renderLoop);
       }
-      if (!isSimPolling) {
-        if (simPollTimeout) clearTimeout(simPollTimeout);
-        pollSimulation();
-      }
     } else {
-      if (wasSimVisible) simPollGeneration++;
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
       }
       isRenderRunning = false;
-      if (simPollTimeout) {
-        clearTimeout(simPollTimeout);
-        simPollTimeout = null;
-      }
-      isSimPolling = false;
     }
     wasSimVisible = visible;
   }
 
   if (typeof document !== 'undefined') {
-    window.addEventListener('pagehide', disposeCad);
-    window.addEventListener('pageshow', event => { if (event.persisted && !cadView) loadCadVisuals(); });
+    window.addEventListener('pagehide', () => { cadFetch?.abort(); disposeCad(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) syncSimulationActivity(); });
     document.addEventListener('visibilitychange', syncSimulationActivity);
     if (typeof window !== 'undefined') {
       window.addEventListener('hashchange', () => setTimeout(syncSimulationActivity, 0));

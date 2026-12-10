@@ -33,11 +33,11 @@ class PlanarSimulator:
     def update_physics(self, *args): pass
 
 
-async def verify(base, gen3, planar, session_id):
+async def verify(base, gen3, planar):
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel='chrome', headless=True, args=['--enable-unsafe-swiftshader'])
-        context = await browser.new_context(extra_http_headers={'X-Session-ID': session_id}, viewport={'width': 1440, 'height': 1000})
+        context = await browser.new_context(viewport={'width': 1440, 'height': 1000})
         await context.add_init_script("""
           window.offlinePad = {id: 'Offline Xbox', index: 0, connected: true, mapping: 'standard', axes: [0,0,0,0],
             buttons: Array.from({length: 17}, () => ({pressed: false, value: 0}))};
@@ -176,17 +176,13 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         gen3.map_path = Path(temp) / 'joint_map.json'
         gen3.map_path.write_text(json.dumps(dict(json.loads((GEN / 'joint_map.json').read_text()), calibrated=True)))
-        session = gen3.sessions.get_or_create()
-        session.update(role='operator', name='Offline test')
-        gen3.sessions.active_operator = dict(session_id=session['session_id'], name=session['name'],
-                                             last_heartbeat=time.monotonic(), expires_at=time.monotonic() + 120)
         logging.getLogger('werkzeug').setLevel(logging.ERROR)
         server = make_server('127.0.0.1', 0, app, threaded=True)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
             OUT.mkdir(parents=True, exist_ok=True)
-            asyncio.run(verify(f'http://127.0.0.1:{server.server_port}', gen3, planar, session['session_id']))
+            asyncio.run(verify(f'http://127.0.0.1:{server.server_port}', gen3, planar))
             print('Both dashboards: streamed input, release Stop, no page errors or overflow at 1280/390/320 px. No hardware used.')
         finally:
             gen3.close()

@@ -1,0 +1,35 @@
+{
+  "straight:route_10025f754d4e": {
+    "seconds": 1.2029999999999745,
+    "progress_m": -0.04214430534254693,
+    "params": {
+      "yaw": 54.3443,
+      "pitch": 0.0,
+      "bias": 0.0,
+      "lag": 54.1353,
+      "offset": 0.0,
+      "frequency": 0.4576,
+      "pitch_freq_ratio": 1
+    }
+  },
+  "corner:sinus_lift_2_1_turn": {
+    "seconds": 2.9850000000001273,
+    "progress_m": 0.10610205260606526
+  },
+  "straight:diagonal_sidewind_right": {
+    "seconds": 0.06199999999989814,
+    "progress_m": 0.01613749632432737
+  },
+  "straight:lateral_undulation": {
+    "seconds": 0.06199999999989814,
+    "progress_m": 0.0023138231289365763
+  },
+  "stalled:sidewinding_right": {
+    "seconds": 0.6869999999998981,
+    "progress_m": 0.1903816249016514
+  },
+  "stalled:sidewinding_left": {
+    "seconds": 0.43800000000010186,
+    "progress_m": -0.002679722818090091
+  }
+}

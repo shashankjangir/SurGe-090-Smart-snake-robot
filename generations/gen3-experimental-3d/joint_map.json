@@ -97,7 +97,7 @@
       "max": 3300
     }
   ],
-  "speed": 2144,
+  "speed": 3000,
   "tracking_error": 492,
   "tracking_timeout": 0.5,
   "calibrated": true

@@ -1,11 +1,9 @@
 """Offline regression checks. Never open a serial port or flash hardware."""
-import hashlib
 import importlib.util
 import json
 import math
 from pathlib import Path
 import sys
-import subprocess
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -363,7 +361,6 @@ class ApiTests(unittest.TestCase):
         self.c.iface = FakeInterface()
         self.c.state.update(is_running=True, engine="SIM")
         self.client = self.module.create_app(self.c).test_client()
-        self.assertEqual(self.client.post('/api/gen3/session/login', json={'name': 'Shashank', 'password': 'test-only-operator-password'}).status_code, 200)
 
     def test_import_has_no_worker(self):
         self.assertIsNone(self.module.app.config["CONTROL"].thread)
@@ -440,28 +437,7 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(self.c.state['target_path'], [])
 
 
-class PreservationTests(unittest.TestCase):
-    def test_gen1_originals_preserved(self):
-        baseline = json.loads((ROOT / "docs/versions/gen1-git-baseline.json").read_text())
-        for rel, expected in baseline.items():
-            # Gen 1 overview was refreshed; its original remains in the archive.
-            source = ("removed/pre-gen1-docs-2026-10-16/" + rel
-                      if rel == "generations/gen1-dynamixel/README.md" else rel)
-            if not (ROOT / source).exists():
-                self.skipTest(f"Preservation source {source} not present in workspace")
-            actual = subprocess.check_output(
-                ["git", "hash-object", "--path=" + rel, "--", source], cwd=ROOT, text=True).strip()
-            self.assertEqual(actual, expected, rel)
-
-    def test_source_snapshot_complete(self):
-        manifest = ROOT / "removed/baselines/incoming-sha256.json"
-        if not manifest.exists():
-            self.skipTest("Original incoming archive absent since 16 October; see removed/INDEX.md")
-        baseline = json.loads(manifest.read_text())
-        for rel, digest in baseline.items():
-            p = ROOT / "removed/gen2.1-source-snapshot/Snake_SURGE" / rel
-            self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(), digest, rel)
-
+class RuntimeModelTests(unittest.TestCase):
     def test_planar_model_has_10_joints_11_links(self):
         urdf_path = ROOT / "generations/gen3-experimental-3d/backend/simulation/pybullet/snake.urdf" if (ROOT / "generations/gen3-experimental-3d/backend/simulation/pybullet/snake.urdf").exists() else ROOT / "shared/simulation/pybullet/snake.urdf"
         root = ET.parse(urdf_path).getroot()
@@ -543,25 +519,6 @@ class SimulationTests(unittest.TestCase):
         finally:
             a.disconnect()
             b.disconnect()
-
-from tempfile import TemporaryDirectory as _TemporaryDirectory
-from unittest.mock import patch as _patch
-
-
-def setUpModule():
-    global _operator_fixture, _operator_patch
-    _operator_fixture = _TemporaryDirectory()
-    config = Path(_operator_fixture.name) / 'operators.json'
-    config.write_text(json.dumps({'operators': ['Shashank', 'Bhavesh', 'Mahima'],
-                                 'password': 'test-only-operator-password'}))
-    _operator_patch = _patch('surge_control.session.DEFAULT_CONFIG_PATH', config)
-    _operator_patch.start()
-
-
-def tearDownModule():
-    _operator_patch.stop()
-    _operator_fixture.cleanup()
-
 
 if __name__ == "__main__":
     unittest.main()

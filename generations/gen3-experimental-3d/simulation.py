@@ -60,6 +60,9 @@ class SimulationInterface:
         self.p = None
         self.armed = False
         self.time = 0.
+        self.dynamics_blend = None
+        self.dynamics = dict(lateral_friction=.8, anisotropic_x=.1, slope_deg=0.0,
+                             delay=delay, deadband=deadband, torque=torque, mass_scale=1.0, restitution=0.0)
         self.pending = deque()  # (apply_at, positions, speed): commands still in flight
 
     def connect(self):
@@ -81,8 +84,47 @@ class SimulationInterface:
         for i in range(-1, NUM_JOINTS):
             self.p.changeDynamics(self.body, i, lateralFriction=.8,
                                   anisotropicFriction=[.1, 1, 1], restitution=0)
+        self._base_masses = [self.p.getDynamicsInfo(self.body, i)[0] for i in range(-1, NUM_JOINTS)]
         self.p.resetDebugVisualizerCamera(1.7, 35, -35, [.5, 0, 0])
         return True, 'Gen 3 prototype assembly; mass and contact illustrative'
+
+    def reset(self, lateral_friction=0.8, anisotropic_x=0.1, delay=None, deadband=None, torque=None,
+              mass_scale=1.0, slope_deg=0.0, restitution=0.0, origin=(0, 0), heading=0.0):
+        """Fast episode reset reusing the connected BulletClient and URDF body."""
+        if self.p is None or not hasattr(self, 'body'):
+            raise RuntimeError('Simulation is not connected')
+        self.stop()
+        self.time = 0.0
+        self.dynamics_blend = None
+        self.apply_dynamics(dict(lateral_friction=lateral_friction, anisotropic_x=anisotropic_x,
+                                 slope_deg=slope_deg, delay=self.delay if delay is None else delay,
+                                 deadband=self.deadband if deadband is None else deadband,
+                                 torque=self.torque if torque is None else torque,
+                                 mass_scale=mass_scale, restitution=restitution))
+        orientation = self.p.getQuaternionFromEuler([0, 0, heading])
+        self.p.resetBasePositionAndOrientation(self.body, [*origin, .06], orientation)
+        self.p.resetBaseVelocity(self.body, [0, 0, 0], [0, 0, 0])
+        for i in range(NUM_JOINTS):
+            self.p.resetJointState(self.body, i, targetValue=0.0, targetVelocity=0.0)
+            self.p.setJointMotorControl2(self.body, i, self.p.VELOCITY_CONTROL, force=0)
+
+    def apply_dynamics(self, settings):
+        self.dynamics = settings
+        self.delay = settings['delay']
+        self.deadband = settings['deadband']
+        self.torque = settings['torque']
+        slope_rad = math.radians(settings['slope_deg'])
+        self.p.setGravity(-9.81 * math.sin(slope_rad), 0.0, -9.81 * math.cos(slope_rad))
+        base_masses = getattr(self, '_base_masses', None)
+        for idx, link_idx in enumerate(range(-1, NUM_JOINTS)):
+            kwargs = dict(lateralFriction=settings['lateral_friction'],
+                          anisotropicFriction=[settings['anisotropic_x'], 1, 1], restitution=settings['restitution'])
+            if base_masses is not None:
+                kwargs['mass'] = base_masses[idx] * settings['mass_scale']
+            self.p.changeDynamics(self.body, link_idx, **kwargs)
+
+    def blend_dynamics(self, settings):
+        self.dynamics_blend = (self.time, self.dynamics, {**self.dynamics, **settings})
 
     def start(self):
         self.armed = True
@@ -109,10 +151,11 @@ class SimulationInterface:
         self.pending.append((self.time + self.delay, dict(positions), speed))
 
     def _apply(self, positions, speed):
+        states = self.p.getJointStates(self.body, list(range(NUM_JOINTS)))
         for i, joint in enumerate(self.config['joints']):
             if joint['id'] in positions:
                 angle = (positions[joint['id']] - joint['zero']) / (joint['sign'] * COUNTS_PER_RADIAN)
-                current = self.p.getJointState(self.body, i)[0]
+                current = states[i][0]
                 if abs(angle - current) * COUNTS_PER_RADIAN <= self.deadband:
                     angle = current  # inside the servo dead zone: hold where it is
                 self.p.setJointMotorControl2(self.body, i, self.p.POSITION_CONTROL,
@@ -120,16 +163,15 @@ class SimulationInterface:
 
     def link_positions(self):
         # World-space centers of the floating base and each child link.
-        return [list(self.p.getBasePositionAndOrientation(self.body)[0])] + [
-            list(self.p.getLinkState(self.body, i, computeForwardKinematics=True)[0])
-            for i in range(NUM_JOINTS)
-        ]
+        base_pos = list(self.p.getBasePositionAndOrientation(self.body)[0])
+        links = self.p.getLinkStates(self.body, list(range(NUM_JOINTS)), computeForwardKinematics=1)
+        return [base_pos] + [list(s[0]) for s in links]
 
     def link_poses(self):
         base = self.p.getBasePositionAndOrientation(self.body)
+        links = self.p.getLinkStates(self.body, list(range(NUM_JOINTS)), computeForwardKinematics=1)
         return [dict(position=list(base[0]), quaternion=list(base[1]))] + [
-            dict(position=list(s[0]), quaternion=list(s[1])) for s in
-            (self.p.getLinkState(self.body, i, computeForwardKinematics=True) for i in range(NUM_JOINTS))
+            dict(position=list(s[0]), quaternion=list(s[1])) for s in links
         ]
 
     def head_pose(self):
@@ -140,18 +182,31 @@ class SimulationInterface:
                     yaw=math.atan2(forward[3], forward[0]))
 
     def step(self, seconds):
+        if self.dynamics_blend:
+            started, old, new = self.dynamics_blend
+            progress = min(1., self.time - started)
+            weight = (1 - math.cos(math.pi * progress)) / 2
+            self.apply_dynamics({key: value + (new[key] - value) * weight for key, value in old.items()})
+            if progress >= 1:
+                self.dynamics_blend = None
         for _ in range(max(1, round(seconds / PHYSICS_DT))):
             while self.pending and self.pending[0][0] <= self.time:
                 self._apply(*self.pending.popleft()[1:])
             self.p.stepSimulation()
             self.time += PHYSICS_DT
 
+    def joint_torques_and_velocities(self):
+        """Return (velocities_rad_s, torques_nm) lists for all NUM_JOINTS in one Bullet call."""
+        states = self.p.getJointStates(self.body, list(range(NUM_JOINTS)))
+        return [s[1] for s in states], [s[3] for s in states]
+
     def read_telemetry(self, dt=.05):
         # Advances physics by dt (the control period by default; replay passes logged intervals).
         self.step(dt)
+        states = self.p.getJointStates(self.body, list(range(NUM_JOINTS)))
         state = {}
         for i, joint in enumerate(self.config['joints']):
-            position, velocity, _, _ = self.p.getJointState(self.body, i)
+            position, velocity, _, _ = states[i]
             state[joint['id']] = {'valid': True,
                 'position': round(joint['zero'] + joint['sign'] * position * COUNTS_PER_RADIAN),
                 'velocity': round(joint['sign'] * velocity * COUNTS_PER_RADIAN), 'load': None}

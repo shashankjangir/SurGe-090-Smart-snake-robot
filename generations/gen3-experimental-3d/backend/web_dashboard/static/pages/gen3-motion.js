@@ -1,14 +1,10 @@
 'use strict';
 
-// Start Gait Form with operator confirmation on custom factors
+// Start Gait Form with confirmation on custom factors
 const gaitForm = $('gait-form');
 if (gaitForm) {
   gaitForm.onsubmit = e => {
   e.preventDefault();
-  if (hardwareExecution() === 'hardware' && !currentIsOperator) {
-    showError(new Error('Operator mode required to start hardware motion trials.'));
-    return;
-  }
   action(async () => {
     const draft = getDraftSettings();
     const changes = [];
@@ -56,14 +52,14 @@ if (gaitForm) {
       });
     }
 
-    if (currentIsOperator && changes.length > 0) {
+    if (changes.length > 0) {
       const confirmed = await confirmParameterChanges(changes, 'Confirm Motion Trial Parameters');
       if (!confirmed) return;
     }
 
     const execution = hardwareExecution();
         await api('start', {
-      request_id: crypto.randomUUID(),
+      request_id: gen3RequestId(),
       mode: 'gait',
       execution,
       port: $('port').value,
@@ -74,13 +70,69 @@ if (gaitForm) {
   };
 }
 
-// Stop Button (Emergency & Normal Torque Release)
-$('floating-stop-btn').onclick = async () => {
+function motionDockStartButton() {
+  const state = window.latestGen3State;
+  if (!statusOnline || !state || state.busy || state.firmware?.is_busy || pendingAction ||
+      parameterConfirmationPending || window.SurgeMLTraining?.isRunning()) return null;
+  const simulation = $('tab-simulation').getAttribute('aria-selected') === 'true';
+  const hardware = $('tab-operate').getAttribute('aria-selected') === 'true';
+  const start = simulation ? $('btn-gen3-sim-start') : hardware ? $('btn-start') : null;
+  return start && !start.disabled ? start : null;
+}
+
+function renderMotionDock() {
+  const dock = $('floating-stop-btn');
+  const start = motionDockStartButton();
+  const label = start?.id === 'btn-gen3-sim-start' ? 'Start simulation'
+    : start ? 'Start trial' : 'STOP / torque off';
+  dock.classList.toggle('motion-dock-start', Boolean(start));
+  if ($('floating-motion-label').textContent !== label) $('floating-motion-label').textContent = label;
+  dock.title = start ? start.textContent : 'Emergency STOP / Torque Off';
+}
+
+async function stopGen3Motion() {
   try {
     await api('stop', {});
-    await poll();
+    await poll(true);
   } catch (err) {
     $('floating-stop-state').textContent = 'Stop unconfirmed';
     showError(err);
   }
+}
+
+$('floating-stop-btn').onclick = () => {
+  const start = motionDockStartButton();
+  if ($('floating-stop-btn').classList.contains('motion-dock-start') && start) start.click();
+  else void stopGen3Motion();
 };
+
+let simulationPausePending = false;
+document.addEventListener('keydown', async event => {
+  if (event.key !== ' ' || event.defaultPrevented || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = event.target;
+  if (target.closest(
+    'input, textarea, select, [contenteditable], [role="textbox"], [role="slider"], dialog[open]'
+  )) return;
+  const state = window.latestGen3State;
+  if (!statusOnline || !state) return;
+  if (state.busy && state.execution !== 'simulation') return;
+  if (!state.busy && ($('tab-simulation').getAttribute('aria-selected') !== 'true' || document.fullscreenElement)) return;
+  event.preventDefault();
+  if (event.repeat || simulationPausePending) return;
+  if (!state.busy) {
+    const start = $('btn-gen3-sim-start');
+    if (!start.disabled) start.click();
+    return;
+  }
+  if (!['motion', 'settle'].includes(state.stage) || state.controller || state.status.startsWith('Stop requested')) return;
+  simulationPausePending = true;
+  try {
+    await api('simulation/pause', {run_id: state.run_id, paused: !state.simulation_paused});
+    await poll(true);
+  } catch (error) {
+    showError(error);
+  } finally {
+    simulationPausePending = false;
+  }
+});

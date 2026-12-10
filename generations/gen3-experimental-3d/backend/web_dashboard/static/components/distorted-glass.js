@@ -80,13 +80,39 @@ function initDistortedGlass(options = {}) {
     const turbulence = document.getElementById('glass-turbulence');
     const hero = document.querySelector('.hero-section');
     if (turbulence && hero) {
-      hero.addEventListener('mousemove', (e) => {
-        const rect = hero.getBoundingClientRect();
-        const normX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const normY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      let cachedRect = null;
+      const updateRect = () => {
+        cachedRect = typeof hero.getBoundingClientRect === 'function' ? hero.getBoundingClientRect() : null;
+      };
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(updateRect).observe(hero);
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('scroll', () => { cachedRect = null; }, { passive: true });
+        window.addEventListener('resize', () => { cachedRect = null; }, { passive: true });
+      }
+      let rafId = 0;
+      let pendingX = 0;
+      let pendingY = 0;
+      const applyRefraction = () => {
+        rafId = 0;
+        if (!cachedRect) updateRect();
+        if (!cachedRect || !cachedRect.width || !cachedRect.height) return;
+        const normX = Math.max(0, Math.min(1, (pendingX - cachedRect.left) / cachedRect.width));
+        const normY = Math.max(0, Math.min(1, (pendingY - cachedRect.top) / cachedRect.height));
         const baseFreqX = (0.035 + normX * 0.015).toFixed(4);
         const baseFreqY = (0.075 + normY * 0.015).toFixed(4);
         turbulence.setAttribute('baseFrequency', `${baseFreqX} ${baseFreqY}`);
+      };
+      hero.addEventListener('mousemove', (e) => {
+        pendingX = e.clientX;
+        pendingY = e.clientY;
+        if (rafId) return;
+        if (typeof requestAnimationFrame === 'function') {
+          rafId = requestAnimationFrame(applyRefraction);
+        } else {
+          applyRefraction();
+        }
       });
     }
   }

@@ -9,7 +9,7 @@
   --lavender: var(--color-lavender);
   --ember: var(--color-ember);
   --sun: var(--color-sunburst);
-  --muted: #475569;
+  --muted: var(--color-slate-600);
   --radius-card: var(--radius-cards);
   --font-display: var(--font-lateral);
   --font-condensed: 'Antonio', system-ui, sans-serif;
@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; }
   color: var(--muted);
 }
 .run-state { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.1; }
-.run-state[data-busy="true"] { color: #15803d; }
+.run-state[data-busy="true"] { color: var(--color-success); }
 .run-detail { margin: 4px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .key-form { margin-top: 10px; }
@@ -286,7 +286,7 @@ button { font: inherit; color: inherit; }
   background: var(--lavender);
   border-top: 2px solid var(--carbon);
 }
-.hold.is-held { background: #f4e7ff; }
+.hold.is-held { background: var(--color-lavender); }
 .hold.is-held .hold-fill { background: var(--mint); }
 .hold-text {
   position: absolute;
@@ -328,19 +328,34 @@ button { font: inherit; color: inherit; }
 
 /* Phones held sideways: every pixel of height goes to the controls */
 @media (orientation: landscape) and (max-height: 500px) {
-  .hint { display: none; }
+  .hint { font-size: 12px; }
   .strip { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
-  .deck { padding-top: 8px; gap: 8px; }
+  .deck {
+    flex: 1 0 auto;
+    gap: 8px;
+    padding-top: 8px;
+    grid-template-rows: auto minmax(140px, 1fr);
+  }
   .zone { gap: 8px; }
   .card { padding: 8px 14px; }
   .run-state { font-size: 18px; }
   .stop { min-height: 46px; font-size: 19px; }
   .dpad {
-    grid-template-columns: repeat(3, clamp(32px, 10vmin, 48px));
-    grid-template-rows: repeat(3, clamp(32px, 10vmin, 48px));
+    grid-template-columns: repeat(3, clamp(44px, 10vmin, 48px));
+    grid-template-rows: repeat(3, clamp(44px, 10vmin, 48px));
   }
   .dpad-hub { font-size: 8px; }
 }
+
+[data-button]:focus-visible, .stick:focus-visible, .hold:focus-visible,
+.icon-btn:focus-visible, .pill:focus-visible, .key-form input:focus-visible {
+  outline: 2px solid var(--carbon);
+  outline-offset: 3px;
+}
+.strip .icon-btn:focus-visible { outline-color: var(--paper); }
+.phone-message { margin: 4px 16px; font-size: 14px; }
+.phone-message:empty { display: none; }
+.phone-sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   [data-button], .knob { transition: none; }

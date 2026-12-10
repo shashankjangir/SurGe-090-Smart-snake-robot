@@ -27,7 +27,6 @@ def verify(root=ROOT):
         with tempfile.TemporaryDirectory() as temporary, sync_playwright() as playwright:
             control.map_path = Path(temporary) / 'joint_map.json'
             control.map_path.write_bytes((root / 'joint_map.json').read_bytes())
-            control.sessions._config = {'password': 'recovery-test-only', 'configured': True}
             control.hardware_factory = lambda **kwargs: (_ for _ in ()).throw(AssertionError('Physical transport requested'))
             runs = control.map_path.parent / 'runs'
             runs.mkdir()
@@ -54,15 +53,12 @@ def verify(root=ROOT):
                         pending.append((route, route.fetch()))
                     else:
                         route.continue_()
-                elif route.request.method == 'GET' or path == '/api/gen3/session/heartbeat':
+                elif route.request.method == 'GET':
                     route.continue_()
                 else:
                     route.abort()
 
             page.route('**/*', intercept)
-            response = page.request.post(base + '/api/gen3/session/login', data={
-                'name': 'Shashank', 'password': 'recovery-test-only'})
-            assert response.ok
             for path in ('/', '/gen3'):
                 page.goto(base + path)
                 expect(page.locator('[data-gamepad="phone"] a').first).to_be_visible()
@@ -119,8 +115,47 @@ def verify(root=ROOT):
             fallback.wait_for_timeout(200)
             expect(fallback.locator('#status-text')).to_have_text('3D Viewer: WebGL unavailable')
             assert not errors, errors
+            fallback.close()
+
+            compact = browser.new_page(viewport={'width': 320, 'height': 850}, reduced_motion='reduce')
+            compact.on('pageerror', lambda error: errors.append(str(error)))
+            offline = False
+
+            def intercept_status(route):
+                url = urlsplit(route.request.url)
+                if not route.request.url.startswith(base + '/') or route.request.method != 'GET':
+                    route.abort()
+                elif offline and url.path == '/api/gen3/status':
+                    route.fulfill(status=503, json={'error': 'Test offline'})
+                else:
+                    route.continue_()
+
+            compact.route('**/*', intercept_status)
+            compact.goto(base + '/gen3', wait_until='domcontentloaded')
+            expect(compact.locator('#status')).to_contain_text('Idle')
+            expect(compact.locator('#gen3-announcements')).to_be_hidden()
+            compact.get_by_role('button', name='Gen 3 announcements').click()
+            expect(compact.locator('#gen3-announcements')).to_be_visible()
+            offline = True
+            expect(compact.locator('#sim-connection-status')).to_have_text('Simulation status unavailable')
+            expect(compact.locator('#floating-stop-state')).to_have_text('Status unknown')
+            expect(compact.locator('#floating-stop-btn')).to_be_enabled()
+            compact.locator('#tab-operate').click()
+            offline = False
+            expect(compact.locator('#status')).to_contain_text('Idle')
+            expect(compact.locator('#hardware-workspace-status')).to_contain_text('stopped')
+            expect(compact.locator('#sim-connection-status')).not_to_have_text('Simulation status unavailable')
+
+            dock = compact.locator('#floating-ds-btn')
+            close = compact.locator('#ds-panel-close')
+            dock.click()
+            expect(close).to_be_focused()
+            assert compact.locator('#ds-integrated-panel').evaluate('(panel) => panel.getBoundingClientRect().right <= innerWidth')
+            close.click()
+            expect(dock).to_be_focused()
+            assert not errors, errors
             browser.close()
-            print('Pairing links, draft refresh/filter/save recovery, clearing notes and WebGL fallback passed')
+            print('Pairing links, annotation recovery, WebGL fallback, shared status recovery and mobile focus passed')
     finally:
         server.shutdown()
         control.close()

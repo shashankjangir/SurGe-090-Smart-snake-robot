@@ -26,38 +26,22 @@ class Elements(HTMLParser):
 
 
 class TeamFooterTests(unittest.TestCase):
-    def test_contact_actions_and_unprovided_slots(self):
+    def test_team_links_to_public_profiles(self):
         env = Environment(loader=FileSystemLoader(WEB / 'templates'),
                           autoescape=select_autoescape())
         for template in ('index.html', 'gen3.html'):
             with self.subTest(template=template):
                 parsed = Elements(env.get_template('pages/' + template).render())
-                links = [attrs for tag, attrs in parsed.actions if tag == 'a']
-                buttons = [attrs for tag, attrs in parsed.actions if tag == 'button']
-                self.assertEqual(len(parsed.actions), 12)
-                self.assertEqual({attrs['href'] for attrs in links}, {
-                    'mailto:ee1241048@iitd.ac.in', 'tel:+918690604513',
+                self.assertEqual(len(parsed.actions), 3)
+                self.assertEqual({attrs['href'] for _, attrs in parsed.actions}, {
                     'https://github.com/shashankjangir',
-                    'https://www.instagram.com/shxnkg_/',
-                    'mailto:Bansiwalbhavesh@gmail.com', 'tel:+918233281016',
                     'https://github.com/bhaveshbanshiwal',
-                    'https://www.instagram.com/bhaveshbanshiwal/',
-                    'mailto:chotiyamahima@gmail.com', 'tel:+916376356392',
                     'https://github.com/chotiyamahima',
-                    'https://www.instagram.com/mahimaa.003/',
                 })
-                self.assertEqual(len(buttons), 0)
-                for attrs in links:
-                    if attrs['href'].startswith('https:'):
-                        self.assertEqual(attrs['target'], '_blank')
-                        self.assertEqual(attrs['rel'], 'noopener noreferrer')
-                visible = ' '.join(parsed.text)
-                for value in ('ee1241048@', 'me124xxxx@', '8690604513',
-                              '8233281016', '6376356392', 'shxnkg_',
-                              'https://github.com/shashankjangir',
-                              'Bansiwalbhavesh@', 'bhaveshbanshiwal',
-                              'chotiyamahima@', 'mahimaa.003'):
-                    self.assertNotIn(value, visible)
+                for tag, attrs in parsed.actions:
+                    self.assertEqual(tag, 'a')
+                    self.assertEqual(attrs['target'], '_blank')
+                    self.assertEqual(attrs['rel'], 'noopener noreferrer')
 
 
 if __name__ == '__main__':

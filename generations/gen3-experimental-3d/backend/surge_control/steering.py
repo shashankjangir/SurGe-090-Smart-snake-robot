@@ -42,9 +42,17 @@ GROUND_CLEARANCE = .01             # head counts as on the floor below this heig
 CELL = .005                        # path curvature sample spacing, metres
 
 
+_CAD_BODIES_CACHE = {}
+
+
 def joint_offsets(joints, path=CAD):
     """Distance in metres from the head reference to each joint, from the CAD assembly."""
-    bodies = json.loads(Path(path).read_text(encoding='utf-8'))['bodies']
+    cad_path = Path(path)
+    key = (str(cad_path), cad_path.stat().st_mtime_ns)
+    bodies = _CAD_BODIES_CACHE.get(key)
+    if bodies is None:
+        bodies = json.loads(cad_path.read_text(encoding='utf-8'))['bodies']
+        _CAD_BODIES_CACHE[key] = bodies
     if len(bodies) != len(joints) + 1:
         raise ValueError('CAD assembly does not match the joint map')
     return {j['id']: -bodies[i + 1]['origin'][0] for i, j in enumerate(joints)}

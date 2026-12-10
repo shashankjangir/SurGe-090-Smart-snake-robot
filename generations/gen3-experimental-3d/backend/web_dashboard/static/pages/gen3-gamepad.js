@@ -5,7 +5,7 @@ window.SurgeGamepad.mount($('hardware-controller'), {
   accepts: state => state.execution !== 'simulation',
   visible: () => $('tab-operate').getAttribute('aria-selected') === 'true',
   start: async (controller, freshInput) => {
-    if (!currentIsOperator || !statusOnline || pendingAction) throw Error('Operator connection required');
+    if (!statusOnline || pendingAction) throw Error('Connection required');
     if (Object.keys(readJointOverrides()).length) throw Error('Reset per-joint overrides before controller mode');
     const execution = hardwareExecution();
     const draft = getDraftSettings();
@@ -14,7 +14,7 @@ window.SurgeGamepad.mount($('hardware-controller'), {
       warning: `Hold LB throughout motion. Speed limit ${draft.speed} counts/s; duration ${draft.duration}s. Verify clearance and all twelve servo replies. Release or B stops.`
     }], 'Confirm Controller Motion'))) throw Error('Start cancelled');
     const input = freshInput();
-    return api('start', {request_id: crypto.randomUUID(), mode: 'gait', execution,
+    return api('start', {request_id: gen3RequestId(), mode: 'gait', execution,
       port: $('port').value, ...draft, controller, input});
   }
 });

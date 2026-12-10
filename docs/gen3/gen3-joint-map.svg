@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 432" role="img"
+     aria-labelledby="gen3-joint-map-title gen3-joint-map-desc" id="gen3-joint-map-root">
+  <title id="gen3-joint-map-title">SURGE-090 Gen 3 joint map</title>
+  <desc id="gen3-joint-map-desc">From head to tail, pitch joints 1, 3, 5, 7, 9 and 11 alternate with yaw joints 2, 4, 6, 8, 10 and 12, with configured sign +1 for pitch joint 1 and all yaw joints, and −1 for the other pitch joints.</desc>
+  <defs>
+      <style>#gen3-joint-map-root { color: #03070e; }
+      #gen3-joint-map-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#gen3-joint-map-root .diagram-container { overflow-x: visible; }
+}</style>
+  </defs>
+  <rect width="1120" height="432" fill="#ffffff"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="36" y="40" fill="#173953" font-size="16" font-weight="700" letter-spacing="2">SURGE-090 / GEN 3</text>
+    <text x="36" y="80" fill="#03070e" font-size="36" font-weight="700">Snake robot joint map</text>
+    <path d="M 36 96 H 1084" stroke="#cccccc"/>
+    <path d="M 56 240 H 1064" stroke="#173953" stroke-width="6"/>
+    <g fill="#e9e9e9" stroke="#4f5d75" stroke-width="1.5">
+      <path d="M 56 216 H 106 V 264 H 56 Q 40 264 36 252 V 228 Q 40 216 56 216 Z"/>
+      <path d="M 1014 220 H 1072 L 1084 232 V 248 L 1072 260 H 1014 Z"/>
+      <rect x="134" y="220" width="52" height="40" rx="8"/>
+      <rect x="214" y="220" width="52" height="40" rx="8"/>
+      <rect x="294" y="220" width="52" height="40" rx="8"/>
+      <rect x="374" y="220" width="52" height="40" rx="8"/>
+      <rect x="454" y="220" width="52" height="40" rx="8"/>
+      <rect x="534" y="220" width="52" height="40" rx="8"/>
+      <rect x="614" y="220" width="52" height="40" rx="8"/>
+      <rect x="694" y="220" width="52" height="40" rx="8"/>
+      <rect x="774" y="220" width="52" height="40" rx="8"/>
+      <rect x="854" y="220" width="52" height="40" rx="8"/>
+      <rect x="934" y="220" width="52" height="40" rx="8"/>
+    </g>
+    <g fill="#173953" font-size="16" font-weight="700" text-anchor="middle">
+      <text x="72" y="204">HEAD</text>
+      <text x="1048" y="204">TAIL</text>
+    </g>
+    <g text-anchor="middle">
+    <g id="servo-1">
+      <path d="M 120 240 V 176" fill="none" stroke="#9f320e" stroke-width="1.5"/>
+      <circle cx="120" cy="240" r="11" fill="#fb4903" stroke="#9f320e" stroke-width="2"/>
+      <circle cx="120" cy="240" r="2.5" fill="#9f320e"/>
+      <text x="120" y="136" fill="#03070e" font-size="20" font-weight="700">ID 1</text>
+      <text x="120" y="160" fill="#9f320e" font-size="18" font-weight="600">Pitch +1</text>
+    </g>
+    <g id="servo-2">
+      <path d="M 200 240 V 304" fill="none" stroke="#174d85" stroke-width="1.5"/>
+      <circle cx="200" cy="240" r="11" fill="#4da2ff" stroke="#174d85" stroke-width="2"/>
+      <circle cx="200" cy="240" r="2.5" fill="#174d85"/>
+      <text x="200" y="328" fill="#03070e" font-size="20" font-weight="700">ID 2</text>
+      <text x="200" y="352" fill="#174d85" font-size="18" font-weight="600">Yaw +1</text>
+    </g>
+    <g id="servo-3">
+      <path d="M 280 240 V 176" fill="none" stroke="#9f320e" stroke-width="1.5"/>
+      <circle cx="280" cy="240" r="11" fill="#fb4903" stroke="#9f320e" stroke-width="2"/>
+      <circle cx="280" cy="240" r="2.5" fill="#9f320e"/>
+      <text x="280" y="136" fill="#03070e" font-size="20" font-weight="700">ID 3</text>
+      <text x="280" y="160" fill="#9f320e" font-size="18" font-weight="600">Pitch −1</text>
+    </g>
+    <g id="servo-4">
+      <path d="M 360 240 V 304" fill="none" stroke="#174d85" stroke-width="1.5"/>
+      <circle cx="360" cy="240" r="11" fill="#4da2ff" stroke="#174d85" stroke-width="2"/>
+      <circle cx="360" cy="240" r="2.5" fill="#174d85"/>
+      <text x="360" y="328" fill="#03070e" font-size="20" font-weight="700">ID 4</text>
+      <text x="360" y="352" fill="#174d85" font-size="18" font-weight="600">Yaw +1</text>
+    </g>
+    <g id="servo-5">
+      <path d="M 440 240 V 176" fill="none" stroke="#9f320e" stroke-width="1.5"/>
+      <circle cx="440" cy="240" r="11" fill="#fb4903" stroke="#9f320e" stroke-width="2"/>
+      <circle cx="440" cy="240" r="2.5" fill="#9f320e"/>
+      <text x="440" y="136" fill="#03070e" font-size="20" font-weight="700">ID 5</text>
+      <text x="440" y="160" fill="#9f320e" font-size="18" font-weight="600">Pitch −1</text>
+    </g>
+    <g id="servo-6">
+      <path d="M 520 240 V 304" fill="none" stroke="#174d85" stroke-width="1.5"/>
+      <circle cx="520" cy="240" r="11" fill="#4da2ff" stroke="#174d85" stroke-width="2"/>
+      <circle cx="520" cy="240" r="2.5" fill="#174d85"/>
+      <text x="520" y="328" fill="#03070e" font-size="20" font-weight="700">ID 6</text>
+      <text x="520" y="352" fill="#174d85" font-size="18" font-weight="600">Yaw +1</text>
+    </g>
+    <g id="servo-7">
+      <path d="M 600 240 V 176" fill="none" stroke="#9f320e" stroke-width="1.5"/>
+      <circle cx="600" cy="240" r="11" fill="#fb4903" stroke="#9f320e" stroke-width="2"/>
+      <circle cx="600" cy="240" r="2.5" fill="#9f320e"/>
+      <text x="600" y="136" fill="#03070e" font-size="20" font-weight="700">ID 7</text>
+      <text x="600" y="160" fill="#9f320e" font-size="18" font-weight="600">Pitch −1</text>
+    </g>
+    <g id="servo-8">
+      <path d="M 680 240 V 304" fill="none" stroke="#174d85" stroke-width="1.5"/>
+      <circle cx="680" cy="240" r="11" fill="#4da2ff" stroke="#174d85" stroke-width="2"/>
+      <circle cx="680" cy="240" r="2.5" fill="#174d85"/>
+      <text x="680" y="328" fill="#03070e" font-size="20" font-weight="700">ID 8</text>
+      <text x="680" y="352" fill="#174d85" font-size="18" font-weight="600">Yaw +1</text>
+    </g>
+    <g id="servo-9">
+      <path d="M 760 240 V 176" fill="none" stroke="#9f320e" stroke-width="1.5"/>
+      <circle cx="760" cy="240" r="11" fill="#fb4903" stroke="#9f320e" stroke-width="2"/>
+      <circle cx="760" cy="240" r="2.5" fill="#9f320e"/>
+      <text x="760" y="136" fill="#03070e" font-size="20" font-weight="700">ID 9</text>
+      <text x="760" y="160" fill="#9f320e" font-size="18" font-weight="600">Pitch −1</text>
+    </g>
+    <g id="servo-10">
+      <path d="M 840 240 V 304" fill="none" stroke="#174d85" stroke-width="1.5"/>
+      <circle cx="840" cy="240" r="11" fill="#4da2ff" stroke="#174d85" stroke-width="2"/>
+      <circle cx="840" cy="240" r="2.5" fill="#174d85"/>
+      <text x="840" y="328" fill="#03070e" font-size="20" font-weight="700">ID 10</text>
+      <text x="840" y="352" fill="#174d85" font-size="18" font-weight="600">Yaw +1</text>
+    </g>
+    <g id="servo-11">
+      <path d="M 920 240 V 176" fill="none" stroke="#9f320e" stroke-width="1.5"/>
+      <circle cx="920" cy="240" r="11" fill="#fb4903" stroke="#9f320e" stroke-width="2"/>
+      <circle cx="920" cy="240" r="2.5" fill="#9f320e"/>
+      <text x="920" y="136" fill="#03070e" font-size="20" font-weight="700">ID 11</text>
+      <text x="920" y="160" fill="#9f320e" font-size="18" font-weight="600">Pitch −1</text>
+    </g>
+    <g id="servo-12">
+      <path d="M 1000 240 V 304" fill="none" stroke="#174d85" stroke-width="1.5"/>
+      <circle cx="1000" cy="240" r="11" fill="#4da2ff" stroke="#174d85" stroke-width="2"/>
+      <circle cx="1000" cy="240" r="2.5" fill="#174d85"/>
+      <text x="1000" y="328" fill="#03070e" font-size="20" font-weight="700">ID 12</text>
+      <text x="1000" y="352" fill="#174d85" font-size="18" font-weight="600">Yaw +1</text>
+    </g>
+    </g>
+    <path d="M 36 384 H 1084" stroke="#cccccc"/>
+    <text x="36" y="412" fill="#173953" font-size="16">Configured sign multiplies the joint angle in the servo position conversion.</text>
+    <text x="1084" y="412" fill="#173953" font-size="16" text-anchor="end">Schematic, not to scale</text>
+  </g>
+</svg>

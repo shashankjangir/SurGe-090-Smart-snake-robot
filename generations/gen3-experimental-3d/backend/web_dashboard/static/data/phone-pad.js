@@ -4,13 +4,15 @@ window.SurgePhonePad = (() => {
   let pad = null, link = null;
   const waiting = [];
   async function poll() {
-    try {
-      const response = await fetch('/api/phone/pad', {cache: 'no-store', signal: AbortSignal.timeout(500)});
-      const data = await response.json();
-      pad = data.pad ? {id: 'SURGE phone controller', index: 99, connected: true, mapping: 'standard',
-        axes: data.pad.axes, buttons: data.pad.buttons.map(value => ({pressed: value > .5, value}))} : null;
-    } catch (_) { pad = null; }
-    setTimeout(poll, pad ? 50 : 500);
+    if (!document.hidden) {
+      try {
+        const response = await fetch('/api/phone/pad', {cache: 'no-store', signal: AbortSignal.timeout(500)});
+        const data = await response.json();
+        pad = data.pad ? {id: 'SURGE phone controller', index: 99, connected: true, mapping: 'standard',
+          axes: data.pad.axes, buttons: data.pad.buttons.map(value => ({pressed: value > .5, value}))} : null;
+      } catch (_) { pad = null; }
+    }
+    setTimeout(poll, (!document.hidden && pad) ? 50 : 500);
   }
   if (local) {
     void poll();

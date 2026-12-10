@@ -63,7 +63,7 @@ console.log('Testing Finding 07: Marquee banner accessibility & session memory..
   const name = i === 0 ? 'index.html' : 'gen3.html';
   assert(html.includes('id="marquee-toggle"'), `${name} must include marquee-toggle button`);
   assert(html.includes('aria-pressed='), `${name} marquee-toggle must include aria-pressed`);
-  assert(html.includes('aria-label="Pause announcement ticker"'), `${name} marquee-toggle must have descriptive label`);
+  assert(html.includes('aria-label="Play announcement ticker"'), `${name} marquee-toggle must have descriptive label`);
 });
 
 assert(styleCss.includes('.marquee-banner:hover .marquee-track'), 'style.css must pause on hover');

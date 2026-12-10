@@ -52,19 +52,15 @@ assert(gen3SimSource.includes('function syncSimulationActivity()'), 'gen3-sim.js
 assert(gen3SimSource.includes('document.addEventListener(\'visibilitychange\', syncSimulationActivity)'), 'gen3-sim.js must listen to visibilitychange');
 assert(gen3SimSource.includes('new MutationObserver'), 'gen3-sim.js must observe tab panel attribute mutations');
 
-// Check that renderLoop and pollSimulation pause when invisible
+// Check that the canvas and status rendering pause when invisible.
 assert(gen3SimSource.includes('!isSimulationVisible()') && gen3SimSource.includes('isRenderRunning = false;'), 'renderLoop must stop when simulation is invisible');
-assert(gen3SimSource.includes('!isSimulationVisible()') && gen3SimSource.includes('isSimPolling = false;'), 'pollSimulation must stop when simulation is invisible');
+assert.match(gen3SimSource, /if \(!isSimulationVisible\(\)\) return;\s*const state = \$\('hud-sim-state'\)/, 'Hidden Simulation defers its canvas and HUD updates');
 assert(gen3SimSource.includes('cancelAnimationFrame(animFrameId)'), 'syncSimulationActivity must cancel animation frame on hide');
 
 console.log('  PASS: Gen 3 simulation loop & polling visibility guards and clean pause/resume verified');
 
-// 3. morphing-button.css will-change check
-const morphingCss = readAsset(path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/static/morphing-button.css'), 'utf8');
-
-assert(!morphingCss.includes('will-change: transform;'), 'morphing-button.css must NOT permanently set will-change: transform');
-assert(!morphingCss.includes('will-change: max-width, transform;'), 'morphing-button.css must NOT permanently set will-change: max-width, transform');
-
-console.log('  PASS: morphing-button.css permanent will-change removed');
+// The old animated login should no longer load on either generation page.
+const shared = readAsset('generations/gen3-experimental-3d/backend/web_dashboard/templates/components/dashboard-scripts.html');
+assert(!shared.includes('morphing-button.js'), 'Removed login animation must not load');
 
 console.log('\nAll Finding 20 checks passed successfully!');

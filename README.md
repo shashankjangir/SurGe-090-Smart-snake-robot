@@ -1,33 +1,26 @@
 # SURGE-090 smart snake robot
 
-SURGE-090 contains the CAD, ESP32 firmware, browser dashboard, Python controls and experiment records for a snake robot developed during SURGE 2026 at IIT Delhi under Prof. Amartansh Dubey. Shashank Jangir, Bhavesh Bansiwal and Mahima Chotiya are the named dashboard operators.
+I worked on SURGE-090 during SuRGE 2026 at IIT Delhi under Prof. Amartansh Dubey. I use this repository to develop the robot’s control software, run locomotion experiments in simulation, and track the mechanical design.
 
-The maintained Gen 3 robot has 12 ST3215 joints that alternate pitch and yaw. This checkout includes a planar Gen 2.1 simulator, a Gen 3 PyBullet simulator and hardware commissioning tools. Repeatable physical travel and autonomous navigation remain experimental.
+The Gen 3 runtime models 12 ST3215 servo joints with alternating pitch and yaw. The Flask dashboard runs a PyBullet simulation, accepts gamepad input and records telemetry. I added head-position inverse kinematics and a simulation workflow for training and comparing gaits under different friction, slopes and actuator conditions. Route-based automatic gait selection is experimental.
 
-Documentation reviewed on **17 November 2026**.
+## Run a simulation
 
-| Start with… | Guide |
-| --- | --- |
-| Installation and first simulation | [Start here](docs/START_HERE.md) |
-| The robot's development | [Project story](docs/PROJECT.md) |
-| Parts, wiring and calibration | [Hardware](docs/hardware/README.md) |
-| Frontend and backend structure | [Software](docs/SOFTWARE.md) |
-| Physical operation | [Operating guide](docs/operations/1_APP_USAGE_MANUAL.md) |
-| Verification and remaining work | [Current status](docs/CURRENT_STATUS.md) |
-| Source folders and checks | [Repository layout](docs/REPOSITORY_LAYOUT.md) |
+Use Python 3.11. From the repository root, run:
 
-After installing the dependencies, run this command from the repository root.
+```powershell
+python -m pip install -r generations/gen3-experimental-3d/backend/web_dashboard/requirements.txt
+python generations/gen3-experimental-3d/backend/web_dashboard/web_app.py
+```
 
-~~~powershell
-conda run --no-capture-output -n surge python generations/gen3-experimental-3d/backend/web_dashboard/web_app.py
-~~~
+Open [Gen 3](http://127.0.0.1:5000/gen3), select **Simulation**, and try a short built-in gait. The root page has the planar Gen 2.1 controls. Simulation needs no serial port or robot.
 
-Open [Gen 2.1](http://127.0.0.1:5000/) or [Gen 3](http://127.0.0.1:5000/gen3). The setup guide explains operator access and the first simulation.
+## Design and verification
 
-The [refined dashboard](generations/gen3-dashboard-refined/README.md) is an independent copy on port 5001. The [Raspberry Pi package](generations/rasp_pi/README.md) contains the older 10-joint code and map. Use the maintained Gen 3 code and matching map for the current robot.
+- [Gen 3 development notes](generations/gen3-experimental-3d/README.md) cover gait training and inverse kinematics.
+- [CAD notes](gen3-experimental-3d/cad/segments_v1/README.md) point to the SolidWorks assembly and parametric generator.
+- [Firmware notes](generations/gen2-st3215/firmware/README.md) list the maintained ESP32 build targets.
+- [Hardware handoff](docs/GEN3_HANDOFF.md) records the calibration and commissioning limits. The current 12-motor receiver build requires a physical check before use.
+- [Repository layout and checks](docs/REPOSITORY_LAYOUT.md) lists the source folders and offline commands.
 
-Read the [handoff](docs/GEN3_HANDOFF.md) and [joint map](generations/gen3-experimental-3d/joint_map.json) before physical work. The last confirmed USB setup, recorded on 3 November, used COM6 for the receiver and COM8 for the transmitter. The OTA-capable pair was installed that day. The later 12-motor, wider-limit and Stop fixes still need a firmware installation and physical check. Support the pitch links when releasing torque.
-
-The 17 November checks passed in a publication-only export using the existing Windows development environment. [Current status](docs/CURRENT_STATUS.md) records the Python, Node, layout and documentation results. The [offline CI workflow](.github/workflows/python-package.yml) repeats these checks on GitHub with Python 3.11 and Node 22. Its GitHub run remains pending.
-
-Earlier guides remain in the [dated archive](docs/archive/2026-11-03/README.md).
+Shashank Jangir, Bhavesh Bansiwal and Mahima Chotiya are named in the project’s dashboard.

@@ -304,10 +304,13 @@
     update(dt) {
       this.waveTime += dt;
 
-      // Check if user prefers reduced motion
-      const prefersReduced = typeof window !== 'undefined' &&
-        window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Check if user prefers reduced motion (cached once per instance)
+      if (this._reducedMotionQuery === undefined) {
+        this._reducedMotionQuery = (typeof window !== 'undefined' && window.matchMedia)
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+      }
+      const prefersReduced = Boolean(this._reducedMotionQuery?.matches);
       const speedScale = prefersReduced ? 0.3 : 1.0;
 
       // 1. Strict Boundary Repulsion Field

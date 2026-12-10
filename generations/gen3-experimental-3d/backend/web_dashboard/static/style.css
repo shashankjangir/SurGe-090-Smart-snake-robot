@@ -61,17 +61,43 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-    transform: none;
+  .marquee-banner { height: auto; }
+  .marquee-track { width: 100%; animation: none; transform: none; }
+  .marquee-track .marquee-content { flex-wrap: wrap; gap: 4px 16px; padding: 6px 12px; white-space: normal; }
+  .marquee-content[aria-hidden="true"], #marquee-toggle { display: none; }
+}
+
+.marquee-compact-toggle { display: none; }
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .gen3 .marquee-banner { flex-direction: column; align-items: stretch; }
+  .gen3 .marquee-compact-toggle:not([hidden]) {
+    display: block;
+    min-height: 44px;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    padding: 0 var(--spacing-12);
   }
+  .gen3 .marquee-compact-toggle:focus-visible { outline-offset: -4px; }
+  .gen3 .marquee-compact-toggle:not([hidden])[aria-expanded="false"] + .marquee-track { display: none; }
+}
+@media (max-width: 420px) and (prefers-reduced-motion: reduce) {
+  .gen3 .marquee-track .marquee-content {
+    gap: 2px 8px;
+    padding: 3px 6px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .gen3 .marquee-banner { max-height: 120px; overflow-y: auto; }
 }
 
 .marquee-toggle-btn {
   position: absolute;
   right: var(--spacing-12, 12px);
   top: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
   z-index: 10;
   display: inline-flex;
   align-items: center;
@@ -260,7 +286,7 @@ body {
   padding: 8px 16px;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -533,7 +559,7 @@ button, .btn {
   border-radius: var(--radius-buttons);
   border: 1px solid var(--color-carbon);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -638,15 +664,15 @@ button, .btn {
 
 #btn-stop, #floating-stop-btn {
   position: fixed;
-  z-index: 100;
-  right: 16px;
-  bottom: 16px;
-  background: #b91c1c;
-  color: #fff;
-  border: 2px solid #000;
-  box-shadow: 0 3px 0 #000;
+  z-index: var(--z-dropdown);
+  right: var(--spacing-16);
+  bottom: var(--spacing-16);
+  background: var(--color-stop-danger);
+  color: var(--color-paper-white);
+  border: 2px solid var(--color-carbon);
+  box-shadow: 0 3px 0 var(--color-carbon);
 }
-#btn-stop:hover, #floating-stop-btn:hover { background: #991b1b; }
+#btn-stop:hover, #floating-stop-btn:hover { background: var(--color-stop-danger); filter: brightness(0.9); }
 
 @media (max-width: 1200px) {
   .main-content {
@@ -1010,7 +1036,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   align-items: center;
 }
 
-#btn-vis-preset { grid-column: 2; grid-row: 1; }
+#btn-vis-preset { grid-column: 2; grid-row: 1; min-inline-size: 0; flex-wrap: wrap; gap: 2px; padding-inline: 6px; font-size: var(--text-caption, 12px); }
 #btn-vis-reverse { grid-column: 1; grid-row: 2; }
 #btn-vis-stop { grid-column: 3; grid-row: 2; }
 #btn-vis-start { grid-column: 2; grid-row: 3; }
@@ -1024,7 +1050,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   padding: 4px;
   text-align: center;
   border-radius: var(--radius-pills);
-  transition: all 0.1s;
+  transition: background-color 0.1s, color 0.1s, transform 0.1s, box-shadow 0.1s;
   user-select: none;
 }
 
@@ -1349,6 +1375,20 @@ canvas#pathCanvas {
   padding: var(--spacing-20);
 }
 
+dialog.modal-overlay {
+  box-sizing: border-box;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+dialog.modal-overlay:not([open]) { display: none; }
+dialog.modal-overlay::backdrop { background: rgb(0 0 0 / 45%); }
+
 .modal-content {
   width: 640px;
   max-width: 95vw;
@@ -1489,16 +1529,16 @@ canvas#pathCanvas {
 .stop-unconfirmed-banner {
   position: fixed;
   bottom: 84px;
-  right: 24px;
-  z-index: 1001;
-  background: #dc2626;
-  color: #ffffff;
+  right: var(--spacing-24);
+  z-index: var(--z-modal);
+  background: var(--color-stop-danger);
+  color: var(--color-paper-white);
   padding: 10px 18px;
   border-radius: 8px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-size: 13px;
   box-shadow: 0 8px 24px rgba(220, 38, 38, 0.4);
-  border: 1.5px solid #ffffff;
+  border: 1.5px solid var(--color-paper-white);
   text-align: center;
   max-width: min(90vw, 420px);
 }

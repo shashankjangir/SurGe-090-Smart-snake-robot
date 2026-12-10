@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "author": "SURGE-090",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 290,
+      "left": 235,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": 295,
+      "left": 450,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu",
+      "top": 390,
+      "left": 475,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar",
+      "top": 395,
+      "left": 60,
+      "attrs": {
+        "distance": "100"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j1",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "horn": "cross",
+        "hornColor": "orange"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j2",
+      "top": 120,
+      "left": 0,
+      "attrs": {
+        "horn": "single",
+        "hornColor": "blue"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j3",
+      "top": 0,
+      "left": 105,
+      "attrs": {
+        "horn": "cross",
+        "hornColor": "orange"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j4",
+      "top": 120,
+      "left": 105,
+      "attrs": {
+        "horn": "single",
+        "hornColor": "blue"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j5",
+      "top": 0,
+      "left": 210,
+      "attrs": {
+        "horn": "cross",
+        "hornColor": "orange"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j6",
+      "top": 120,
+      "left": 210,
+      "attrs": {
+        "horn": "single",
+        "hornColor": "blue"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j7",
+      "top": 0,
+      "left": 315,
+      "attrs": {
+        "horn": "cross",
+        "hornColor": "orange"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j8",
+      "top": 120,
+      "left": 315,
+      "attrs": {
+        "horn": "single",
+        "hornColor": "blue"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j9",
+      "top": 0,
+      "left": 420,
+      "attrs": {
+        "horn": "cross",
+        "hornColor": "orange"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j10",
+      "top": 120,
+      "left": 420,
+      "attrs": {
+        "horn": "single",
+        "hornColor": "blue"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j11",
+      "top": 0,
+      "left": 525,
+      "attrs": {
+        "horn": "cross",
+        "hornColor": "orange"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "j12",
+      "top": 120,
+      "left": 525,
+      "attrs": {
+        "horn": "single",
+        "hornColor": "blue"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "imu:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "sonar:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:21",
+      "green",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:22",
+      "blue",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "imu:SDA",
+      "esp:21",
+      "green",
+      []
+    ],
+    [
+      "imu:SCL",
+      "esp:22",
+      "blue",
+      []
+    ],
+    [
+      "imu:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "sonar:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "sonar:TRIG",
+      "esp:5",
+      "green",
+      []
+    ],
+    [
+      "sonar:ECHO",
+      "esp:18",
+      "blue",
+      []
+    ],
+    [
+      "j1:PWM",
+      "esp:13",
+      "orange",
+      []
+    ],
+    [
+      "j1:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j2:PWM",
+      "esp:14",
+      "blue",
+      []
+    ],
+    [
+      "j2:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j2:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j3:PWM",
+      "esp:16",
+      "orange",
+      []
+    ],
+    [
+      "j3:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j3:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j4:PWM",
+      "esp:17",
+      "blue",
+      []
+    ],
+    [
+      "j4:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j4:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j5:PWM",
+      "esp:19",
+      "orange",
+      []
+    ],
+    [
+      "j5:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j5:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j6:PWM",
+      "esp:23",
+      "blue",
+      []
+    ],
+    [
+      "j6:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j6:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j7:PWM",
+      "esp:25",
+      "orange",
+      []
+    ],
+    [
+      "j7:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j7:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j8:PWM",
+      "esp:26",
+      "blue",
+      []
+    ],
+    [
+      "j8:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j8:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j9:PWM",
+      "esp:27",
+      "orange",
+      []
+    ],
+    [
+      "j9:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j9:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j10:PWM",
+      "esp:32",
+      "blue",
+      []
+    ],
+    [
+      "j10:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j10:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j11:PWM",
+      "esp:33",
+      "orange",
+      []
+    ],
+    [
+      "j11:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j11:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "j12:PWM",
+      "esp:4",
+      "blue",
+      []
+    ],
+    [
+      "j12:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "j12:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  },
+  "dependencies": {}
+}

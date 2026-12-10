@@ -113,9 +113,10 @@ def validate_pose(config, degrees):
     return targets
 
 
-def validate_gait(config, yaw, pitch, bias, frequency, lag, offset, duration, ramp, speed=None, overrides=None):
+def validate_gait(config, yaw, pitch, bias, frequency, lag, offset, duration, ramp, speed=None, overrides=None, pitch_freq_ratio=1.0):
     validate_map(config)
     effective_speed = config["speed"] if speed is None else number(speed, "speed", 1, 3000)
+    ratio = number(pitch_freq_ratio, "pitch_freq_ratio", 0.5, 2.5)
     angle_limit = math.radians(GAIT_ANGLE_LIMIT_DEG)
     for name, value in (("yaw", yaw), ("pitch", pitch)):
         number(value, name, 0, angle_limit)
@@ -135,19 +136,21 @@ def validate_gait(config, yaw, pitch, bias, frequency, lag, offset, duration, ra
         if min(ends) < j["min"] or max(ends) > j["max"]:
             raise ValueError(f"Gait exceeds calibrated limits for joint {j['id']}")
         # Include the derivative of the cosine startup/shutdown envelope.
-        peak_speed = COUNTS_PER_RADIAN * (2 * math.pi * abs(frequency) * amplitude + math.pi / (2 * ramp) * (amplitude + abs(center)))
+        freq_eff = abs(frequency) * (ratio if j["axis"] == "pitch" else 1.0)
+        peak_speed = COUNTS_PER_RADIAN * (2 * math.pi * freq_eff * amplitude + math.pi / (2 * ramp) * (amplitude + abs(center)))
         if peak_speed > effective_speed:
             raise ValueError(f"Gait exceeds speed envelope for joint {j['id']}: {peak_speed:.1f} > {effective_speed}")
 
 
-def calc_peak_speed(config, yaw, pitch, bias, frequency, ramp, overrides=None):
+def calc_peak_speed(config, yaw, pitch, bias, frequency, ramp, overrides=None, pitch_freq_ratio=1.0):
     """Returns the peak instantaneous speed demand across all joints in counts/s."""
     max_demand = 0.0
     for j in config["joints"]:
         center, amplitude = joint_wave((overrides or {}).get(j["id"]),
                                        bias if j["axis"] == "yaw" else 0,
                                        yaw if j["axis"] == "yaw" else pitch)
-        speed_demand = COUNTS_PER_RADIAN * (2 * math.pi * abs(frequency) * amplitude + math.pi / (2 * ramp) * (amplitude + abs(center)))
+        freq_eff = abs(frequency) * (pitch_freq_ratio if j["axis"] == "pitch" else 1.0)
+        speed_demand = COUNTS_PER_RADIAN * (2 * math.pi * freq_eff * amplitude + math.pi / (2 * ramp) * (amplitude + abs(center)))
         if speed_demand > max_demand:
             max_demand = speed_demand
     return max_demand
@@ -158,7 +161,7 @@ def envelope(t, duration, ramp):
     return (1 - math.cos(math.pi * fraction)) / 2
 
 
-def targets_at(t, config, yaw, pitch, bias, frequency, lag, offset, duration, ramp, overrides=None):
+def targets_at(t, config, yaw, pitch, bias, frequency, lag, offset, duration, ramp, overrides=None, pitch_freq_ratio=1.0):
     scale = envelope(t, duration, ramp)
     phase = 2 * math.pi * frequency * t
     indices = {"yaw": 0, "pitch": 0}
@@ -170,8 +173,8 @@ def targets_at(t, config, yaw, pitch, bias, frequency, lag, offset, duration, ra
         override = (overrides or {}).get(j["id"])
         center, amplitude = joint_wave(override, bias if axis == "yaw" else 0, yaw if axis == "yaw" else pitch)
         shift = override["phase"] if override else 0
-        angle = scale * (center + amplitude *
-                         math.sin(phase - k * lag + (offset if axis == "pitch" else 0) + shift))
+        wave_arg = (pitch_freq_ratio * (phase - k * lag) + offset + shift) if axis == "pitch" else (phase - k * lag + shift)
+        angle = scale * (center + amplitude * math.sin(wave_arg))
         target = round(j["zero"] + j["sign"] * angle * COUNTS_PER_RADIAN)
         if not j["min"] <= target <= j["max"]:
             raise ValueError(f"Target outside joint {j['id']} limits")

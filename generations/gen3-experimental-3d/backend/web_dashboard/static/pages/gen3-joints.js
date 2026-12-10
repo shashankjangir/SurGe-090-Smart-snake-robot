@@ -201,10 +201,6 @@ $('btn-overrides-reset').onclick = () => {
 $('pose-form').onsubmit = e => {
   e.preventDefault();
   const execution = hardwareExecution();
-  if (execution === 'hardware' && !currentIsOperator) {
-    showError(new Error('Operator mode required to start hardware motion trials.'));
-    return;
-  }
   action(async () => {
     const pose = readPose();
     if (execution === 'hardware') {
@@ -215,7 +211,7 @@ $('pose-form').onsubmit = e => {
       if (!(await confirmParameterChanges(moved, 'Confirm Pose'))) return;
     }
         await api('start', {
-      request_id: crypto.randomUUID(),
+      request_id: gen3RequestId(),
       mode: 'pose',
       execution,
       port: $('port').value,

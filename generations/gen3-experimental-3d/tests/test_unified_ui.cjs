@@ -26,11 +26,9 @@ console.log('Testing SURGE 090 Unified UI Acceptance Gates...');
   assert(html.includes('logo-badge distorted-glass-logo'), `${route} must include logo-badge distorted-glass-logo`);
   assert(html.includes('SURGE 090') && html.includes('Smart Snake System'), `${route} must include brand header`);
   assert(html.includes('id="sys-cpu"') && html.includes('id="sys-ram"') && html.includes('id="sys-temp"'), `${route} must include system stats`);
-  assert(html.includes('id="mode-badge"') && html.includes('id="operator-login-form"'), `${route} must include operator login controls`);
-  assert(html.includes('id="active-operator-badge"') && html.includes('id="lease-badge"'), `${route} must include lease badges`);
-  assert(html.includes('class="morphing-button-container"'), `${route} must include morphing password button`);
+  assert(!html.includes('id="operator-login-form"'), `${route} must not require operator login`);
 });
-console.log('  PASS: Gate 1 — Shared header, brand, and operator login morphing controls verified');
+console.log('  PASS: Gate 1 — Shared header, brand, and local-only controls verified');
 
 // Gate 2: Shared Hero & Generation Switch with Rich Info Cards
 [indexHtml, gen3Html].forEach((html, idx) => {

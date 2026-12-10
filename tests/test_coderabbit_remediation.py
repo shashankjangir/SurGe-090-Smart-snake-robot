@@ -21,7 +21,6 @@ sys.path.insert(0, str(ROOT / "shared"))
 
 # Gen 3 Backend imports
 from web_dashboard.web_app import create_app
-from surge_control.session import SessionManager, load_operators_config
 from surge_control.runtime import ControlRuntime
 
 
@@ -292,33 +291,6 @@ class CodeRabbitRemediationTests(unittest.TestCase):
     # =======================================================================
     # CR-03 & CR-07: Backend Authorization & Fail-Closed Credentials
     # =======================================================================
-    def test_cr03_connect_transitions_require_operator_role(self):
-        app = create_app()
-        client = app.test_client()
-        runtime = app.config['CONTROL']
-        runtime.state['engine'] = 'ST3215'
-        runtime.state['is_running'] = True
-
-        with patch.object(runtime, 'disconnect') as mock_disconnect:
-            # Viewer attempt to disconnect/switch fails 403
-            res = client.post('/api/connect', json={'engine': 'SIM'})
-            self.assertEqual(res.status_code, 403)
-            mock_disconnect.assert_not_called()
-
-        runtime.state['is_running'] = False
-        runtime.state['engine'] = 'SIM'
-
-    def test_cr07_missing_config_fails_closed_without_hardcoded_fallback(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            missing_cfg = os.path.join(tmpdir, "nonexistent.json")
-            sm = SessionManager(config_path=missing_cfg)
-            ok, _, err = sm.authenticate("Shashank", "test-only-operator-password")
-            self.assertFalse(ok)
-            self.assertIn("not configured", err)
-
-    # =======================================================================
-    # CR-04: Strict Framing, Delimiters & Sensor Schema
-    # =======================================================================
     def test_cr04_transmitter_rejects_embedded_delimiters_and_fake_control(self):
         receiver_mac = bytes([0x28, 0x05, 0xA5, 0x4E, 0x01, 0x38])
         other_mac = bytes([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC])
@@ -382,44 +354,6 @@ class CodeRabbitRemediationTests(unittest.TestCase):
     # =======================================================================
     # CR-08: Remote Operator Sessions & Untrusted X-Forwarded-Proto Protection
     # =======================================================================
-    def test_cr08_untrusted_x_forwarded_proto_is_ignored(self):
-        app = create_app()
-        client = app.test_client()
-
-        # Remote client sending fake X-Forwarded-Proto: https from untrusted IP
-        res = client.post('/api/gen3/session/login',
-                          environ_base={'REMOTE_ADDR': '192.168.1.50'},
-                          headers={'X-Forwarded-Proto': 'https'},
-                          base_url='http://192.168.1.50:5000',
-                          json={'name': 'Shashank', 'password': 'any'})
-        self.assertEqual(res.status_code, 403)
-        self.assertIn('remote plaintext HTTP', res.get_json()['error'])
-
-    def test_cr08_trusted_proxy_allows_forwarded_https(self):
-        app = create_app()
-        client = app.test_client()
-
-        # Loopback proxy (127.0.0.1) in TRUSTED_PROXIES forwarding https
-        res = client.post('/api/gen3/session/login',
-                          environ_base={'REMOTE_ADDR': '127.0.0.1'},
-                          headers={'X-Forwarded-Proto': 'https'},
-                          base_url='http://127.0.0.1:5000',
-                          json={'name': 'Shashank', 'password': 'bad'})
-        # Reaches authentication (401 invalid credentials, not 403 forbidden transport)
-        self.assertEqual(res.status_code, 401)
-
-    def test_cr08_secure_cookie_attributes_on_https(self):
-        app = create_app()
-        client = app.test_client()
-        res = client.get('/api/gen3/session', base_url='https://localhost')
-        cookie = res.headers.get('Set-Cookie', '')
-        self.assertIn('HttpOnly', cookie)
-        self.assertIn('SameSite=Lax', cookie)
-        self.assertIn('Secure', cookie)
-
-    # =======================================================================
-    # CR-09: Bounded Computation & Cache Key Invalidation
-    # =======================================================================
     def test_cr09_report_bounded_computation_and_cache_keys(self):
         app = create_app()
         client = app.test_client()
@@ -449,25 +383,6 @@ class CodeRabbitRemediationTests(unittest.TestCase):
         res3 = client.get('/api/report')
         self.assertEqual(res3.status_code, 200)
         self.assertEqual(res3.get_json()['path_progress'], 0.6)
-
-
-from tempfile import TemporaryDirectory as _TemporaryDirectory
-from unittest.mock import patch as _patch
-
-
-def setUpModule():
-    global _operator_fixture, _operator_patch
-    _operator_fixture = _TemporaryDirectory()
-    config = Path(_operator_fixture.name) / 'operators.json'
-    config.write_text(json.dumps({'operators': ['Shashank', 'Bhavesh', 'Mahima'],
-                                 'password': 'test-only-operator-password'}))
-    _operator_patch = _patch('surge_control.session.DEFAULT_CONFIG_PATH', config)
-    _operator_patch.start()
-
-
-def tearDownModule():
-    _operator_patch.stop()
-    _operator_fixture.cleanup()
 
 
 if __name__ == '__main__':

@@ -2,6 +2,16 @@ const container = document.getElementById('canvas-container');
 const statusText = document.getElementById('status-text');
 const statusDot = document.getElementById('status-dot');
 const btnResetCam = document.getElementById('btn-reset-cam');
+const pathMessage = document.getElementById('path-message');
+const pathCount = document.getElementById('path-count');
+const backLink = document.getElementById('viewer-back');
+if (backLink && window.opener && !window.opener.closed) {
+    backLink.textContent = 'Close viewer';
+    backLink.addEventListener('click', event => {
+        window.close();
+        if (window.closed) event.preventDefault();
+    });
+}
 
 // Setup Scene — Sky Wash pastel background
 const scene = new THREE.Scene();
@@ -37,6 +47,7 @@ let following = true;
 let drawing = false;
 let pointer = null;
 let draft = [];
+let savingPath = false;
 const drawButton = document.getElementById('btn-draw');
 const useButton = document.getElementById('btn-use-path');
 const cancelButton = document.getElementById('btn-cancel-path');
@@ -50,6 +61,7 @@ if (!controls) {
 }
 followButton.addEventListener('click', () => {
     following = !following;
+    followButton.setAttribute('aria-pressed', String(following));
     followButton.textContent = `Follow head: ${following ? 'on' : 'off'}`;
 });
 
@@ -57,6 +69,7 @@ if (btnResetCam) {
     btnResetCam.addEventListener('click', () => {
         camera.position.copy(DEFAULT_CAM_POS);
         if (controls) controls.target.set(0, 0, 0);
+        requestRender();
     });
 }
 
@@ -100,38 +113,69 @@ const previewLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBas
 scene.add(previewLine);
 const raycaster = new THREE.Raycaster();
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function updateDraft(message = '') {
+    pathMessage.textContent = message;
+    const count = `${draft.length} ${draft.length === 1 ? 'point' : 'points'}`;
+    if (pathCount.textContent !== count) pathCount.textContent = count;
+    updatePath(draftLine, draft);
+}
+
 function setDrawing(value) {
-    if (!controls) return;
+    if (!controls || savingPath) return;
     drawing = value;
     controls.enabled = !value;
+    drawButton.setAttribute('aria-pressed', String(value));
     drawButton.textContent = value ? 'Drawing on ground' : 'Draw path';
     useButton.hidden = !value;
     cancelButton.hidden = !value;
     waypointInput.hidden = !value;
-    if (!value) { pointer = null; draft = []; updatePath(draftLine, draft); }
+    pathCount.hidden = !value;
+    if (!value) { pointer = null; draft = []; }
+    updateDraft();
 }
 drawButton.addEventListener('click', () => setDrawing(!drawing));
-cancelButton.addEventListener('click', () => setDrawing(false));
-document.getElementById('add-waypoint').addEventListener('click', () => {
-    const xInput = document.getElementById('waypoint-x');
-    const yInput = document.getElementById('waypoint-y');
-    const x = xInput.valueAsNumber, y = yInput.valueAsNumber;
-    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 100 || Math.abs(y) > 100 || draft.length >= 5000) {
-        statusText.textContent = 'Enter waypoint coordinates within ±100 m'; return;
+cancelButton.addEventListener('click', () => { setDrawing(false); drawButton.focus(); });
+waypointInput.addEventListener('submit', event => {
+    event.preventDefault();
+    if (savingPath) return;
+    const x = document.getElementById('waypoint-x').valueAsNumber;
+    const y = document.getElementById('waypoint-y').valueAsNumber;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 100 || Math.abs(y) > 100) {
+        pathMessage.textContent = 'Enter X and Y coordinates between −100 and 100 m.';
+        return;
     }
-    draft.push([x, y]); updatePath(draftLine, draft);
+    if (draft.length >= 5000) {
+        pathMessage.textContent = 'The draft already has 5,000 points.';
+        return;
+    }
+    draft.push([x, y]);
+    updateDraft();
 });
 useButton.addEventListener('click', async () => {
-    if (draft.length < 2) { statusText.textContent = 'Draw at least two points'; return; }
+    if (savingPath) return;
+    if (draft.length < 2) { pathMessage.textContent = 'Add at least two points.'; return; }
+    savingPath = true;
+    useButton.disabled = true;
+    pathMessage.textContent = 'Saving path…';
     try {
-        const response = await fetch('/api/set_path', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path:draft})});
+        const response = await fetch('/api/set_path', {method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({path: draft}), signal: AbortSignal.timeout(5000)});
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'Path rejected');
+        savingPath = false;
         setDrawing(false);
-    } catch (e) { statusText.textContent = e.message; }
+        drawButton.focus();
+        pathMessage.textContent = 'Path saved.';
+        refreshPoll();
+    } catch (error) {
+        pathMessage.textContent = error.name === 'TimeoutError' ? 'Save unconfirmed. Check the dashboard before retrying.' : error.message;
+    } finally {
+        savingPath = false;
+        useButton.disabled = false;
+    }
 });
 function addDraftPoint(event) {
-    if (!renderer) return;
+    if (!renderer || savingPath) return;
     const rect = renderer.domElement.getBoundingClientRect();
     const coord = new THREE.Vector2(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
     raycaster.setFromCamera(coord, camera);
@@ -141,41 +185,78 @@ function addDraftPoint(event) {
     const last = draft[draft.length - 1];
     if (!last || Math.hypot(next[0] - last[0], next[1] - last[1]) >= 0.05) {
         if (draft.length < 5000) draft.push(next);
-        updatePath(draftLine, draft);
+        updateDraft();
     }
 }
 if (renderer) {
-    renderer.domElement.addEventListener('pointerdown', event => {
-        if (!drawing || pointer !== null || event.button !== 0) return;
-        draft = []; pointer = event.pointerId;
+    const canvas = renderer.domElement;
+    canvas.tabIndex = 0;
+    canvas.setAttribute('aria-label', '3D snake view');
+    canvas.setAttribute('aria-describedby', 'camera-help');
+    canvas.addEventListener('keydown', event => {
+        const {key, shiftKey} = event;
+        if (drawing || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Home'].includes(key)) return;
+        event.preventDefault();
+        if (key === 'Home') { btnResetCam.click(); return; }
+        const offset = camera.position.clone().sub(controls.target);
+        if (shiftKey && (key === 'ArrowUp' || key === 'ArrowDown')) {
+            const pan = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+                .multiplyScalar(key === 'ArrowUp' ? 0.05 : -0.05);
+            camera.position.add(pan);
+            controls.target.add(pan);
+        } else {
+            const orbit = new THREE.Spherical().setFromVector3(offset);
+            if (key === 'ArrowLeft') orbit.theta -= 0.08;
+            if (key === 'ArrowRight') orbit.theta += 0.08;
+            if (key === 'ArrowUp') orbit.phi -= 0.08;
+            if (key === 'ArrowDown') orbit.phi += 0.08;
+            if (['+', '=', '-'].includes(key)) orbit.radius = THREE.MathUtils.clamp(orbit.radius * (key === '-' ? 1.1 : 0.9), 0.25, 50);
+            camera.position.copy(offset.setFromSpherical(orbit.makeSafe()).add(controls.target));
+        }
+        requestRender();
+    });
+    canvas.addEventListener('pointerdown', event => {
+        if (!drawing || savingPath || pointer !== null || event.button !== 0) return;
+        draft = []; updateDraft(); pointer = event.pointerId;
         renderer.domElement.setPointerCapture(pointer);
         addDraftPoint(event);
     });
     renderer.domElement.addEventListener('pointermove', event => { if (drawing && event.pointerId === pointer) addDraftPoint(event); });
     renderer.domElement.addEventListener('pointerup', event => { if (event.pointerId === pointer) { addDraftPoint(event); pointer = null; } });
-    renderer.domElement.addEventListener('pointercancel', () => { pointer = null; draft = []; updatePath(draftLine, draft); });
+    canvas.addEventListener('pointercancel', event => {
+        if (event.pointerId !== pointer) return;
+        pointer = null;
+        draft = [];
+        updateDraft();
+    });
+    canvas.addEventListener('lostpointercapture', event => { if (event.pointerId === pointer) pointer = null; });
 }
 window.addEventListener('blur', () => { pointer = null; });
 window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== window.parent) return;
     if (event.data?.type === 'reset-view') {
-        setDrawing(false); updatePath(previewLine, []); camera.position.copy(DEFAULT_CAM_POS); if (controls) controls.target.set(0, 0, 0); firstFrame = true;
+        setDrawing(false); updatePath(previewLine, []); camera.position.copy(DEFAULT_CAM_POS); if (controls) controls.target.set(0, 0, 0); firstFrame = true; requestRender();
     } else if (event.data?.type === 'preview-path' && Array.isArray(event.data.path) && event.data.path.length <= 5000 &&
         event.data.path.every(p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && Math.abs(v) <= 100))) {
         updatePath(previewLine, event.data.path);
     }
 });
 
-function updatePath(lineObj, pathData) {
-    if (!pathData || pathData.length < 2) {
-        lineObj.geometry.setFromPoints([]);
-        return;
-    }
-    const points = [];
-    for (let i = 0; i < pathData.length; i++) {
-        points.push(new THREE.Vector3(pathData[i][0], 0.015, -pathData[i][1]));
-    }
-    lineObj.geometry.setFromPoints(points);
+function updatePath(line, path) {
+    const count = path?.length >= 2 ? path.length : 0;
+    let positions = line.geometry.getAttribute('position');
+    if (!positions && count === 0) return;
+    if (!positions || positions.count !== count) {
+        line.geometry.dispose();
+        line.geometry = new THREE.BufferGeometry();
+        positions = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+        line.geometry.setAttribute('position', positions);
+        line.frustumCulled = false;
+    } else if ((count === 0 || path.every(([x, y], i) =>
+        positions.getX(i) === Math.fround(x) && positions.getZ(i) === Math.fround(-y)))) return;
+    for (let i = 0; i < count; i++) positions.setXYZ(i, path[i][0], 0.015, -path[i][1]);
+    positions.needsUpdate = true;
+    requestRender();
 }
 
 // Snake Segments Array
@@ -210,12 +291,13 @@ function createSegmentMesh(isHead) {
 async function poll3DStatus() {
     if (!controls) return;
     try {
-        const res = await fetch('/api/3d_status');
+        const res = await fetch('/api/3d_status', {signal: AbortSignal.timeout(1500)});
+        if (!res.ok) throw Error('Stream request failed');
         const data = await res.json();
 
         if (data.segments && data.segments.length > 0) {
-            statusText.textContent = "Live 3D Stream (PyBullet)";
-            statusDot.className = "hud-status-dot active";
+            setStreamStatus('Live 3D stream (PyBullet)', true);
+            requestRender();
 
             while (segments.length < data.segments.length) {
                 const isHead = segments.length === 0;
@@ -247,34 +329,59 @@ async function poll3DStatus() {
             }
 
         } else {
-            statusText.textContent = "Waiting for Simulation Engine...";
-            statusDot.className = "hud-status-dot";
-            segments.forEach(m => m.visible = false);
+            setStreamStatus('Connect the engine in Gen 2.1 to see live motion.');
+            if (segments.some(mesh => mesh.visible)) {
+                segments.forEach(mesh => { mesh.visible = false; });
+                requestRender();
+            }
         }
         updatePath(targetLine, data.target_path);
         updatePath(actualLine, data.actual_path);
-    } catch (e) {
-        statusText.textContent = "Stream Disconnected";
-        statusDot.className = "hud-status-dot";
+        return Boolean(data.segments?.length);
+    } catch (_) {
+        setStreamStatus('3D stream disconnected. Retrying…');
+        return false;
     }
 }
 
-// Chain polls so a slow response never stacks requests; idle while the tab is hidden.
-async function pollLoop() {
-    if (!document.hidden) await poll3DStatus();
-    setTimeout(pollLoop, 50);
+function setStreamStatus(message, live = false) {
+    if (statusText.textContent !== message) statusText.textContent = message;
+    statusDot.classList.toggle('active', live);
 }
-pollLoop();
 
-function animate() {
-    requestAnimationFrame(animate);
-    if (controls) controls.update();
-    if (renderer) renderer.render(scene, camera);
+// Poll active streams at their original cadence and idle viewers only when visible.
+let pollTimer = 0, polling = false;
+async function refreshPoll() {
+    clearTimeout(pollTimer);
+    if (polling || document.hidden || !controls) return;
+    polling = true;
+    const live = await poll3DStatus();
+    polling = false;
+    if (!document.hidden) pollTimer = setTimeout(refreshPoll, live ? 50 : 750);
 }
-animate();
+document.addEventListener('visibilitychange', () => {
+    refreshPoll();
+    if (!document.hidden) requestRender();
+});
+refreshPoll();
+
+// OrbitControls keeps requesting frames while damping changes the camera.
+let renderFrame = 0;
+function requestRender() {
+    if (renderFrame || !renderer || document.hidden) return;
+    renderFrame = requestAnimationFrame(() => {
+        renderFrame = 0;
+        controls.update();
+        renderer.render(scene, camera);
+    });
+}
+controls?.addEventListener('change', requestRender);
+requestRender();
 
 new ResizeObserver(() => {
+    if (!renderer || !container.clientWidth || !container.clientHeight) return;
     camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
-    if (renderer) renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    requestRender();
 }).observe(container);

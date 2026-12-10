@@ -1,6 +1,5 @@
-/* Snake-strike generation switch. A normal document navigation owns each dashboard and its
- * polling lifecycle; the overlay starts on the source page and resumes on the destination,
- * keyed to the click time, so both halves read as one continuous transition. */
+/* Snake-strike generation switch. Navigation begins under the source overlay. The destination
+ * plays the CAD animation when its renderer is ready and waits for the dashboard before revealing. */
 (() => {
   'use strict';
 
@@ -13,6 +12,7 @@
   const EXIT_MS = 150;             // overlay fade/scale out
   const REDUCED_MS = 500;          // reduced-motion crossfade, split between fade in and out
   const DEADLINE_MS = 10000;
+  const CAD_LOAD_BUDGET_MS = 850;
   const SEGMENTS = 18;
   const MESSAGES = { '/gen3': 'Switching to Gen 3', '/': 'Switching to Gen 2.1' };
   const EASE = {
@@ -23,11 +23,13 @@
   };
 
   const KEY = 'surge-generation-transition';
+  const controllerUrl = new URL(document.currentScript.src);
   const TAU = Math.PI * 2;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let active = null;
   let readiness = 'pending';
   let incoming;
+  let cadAssets;
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY));
     sessionStorage.removeItem(KEY);
@@ -47,12 +49,40 @@
   const clamp01 = v => Math.min(1, Math.max(0, v));
   const lerp = (a, b, p) => a + (b - a) * p;
 
+  function assetUrl(path) {
+    const url = new URL(path, controllerUrl);
+    url.search = controllerUrl.search;
+    return url.href;
+  }
+
+  function prepareCad() {
+    if (!cadAssets) {
+      const threeReady = window.THREE ? Promise.resolve() : new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = assetUrl('../vendor/three-r128.min.js');
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); reject(new Error('Three.js unavailable')); };
+        document.head.append(script);
+      });
+      cadAssets = Promise.all([
+        import(assetUrl('generation-transition-cad.js')),
+        fetch(assetUrl('../models/generation-transition-cad.json')).then(response => {
+          if (!response.ok) throw new Error('Transition CAD unavailable');
+          return response.json();
+        }),
+        threeReady,
+      ]).catch(error => { cadAssets = undefined; throw error; });
+    }
+    return cadAssets;
+  }
+
   // One controller for both variants: timing, message, input blocking, deadline and cleanup.
   function playSnakeTransition(record, arriving) {
     if (active) return;
     const root = document.documentElement;
     const stage = document.createElement('dialog');
     stage.className = 'generation-stage';
+    stage.classList.toggle('generation-preparing-cad', !reduced.matches);
     stage.dataset.variant = record.to === '/gen3' ? 'gen3' : 'gen2';
     stage.setAttribute('aria-labelledby', 'generation-status');
     stage.innerHTML = `<div class="generation-caption"><p id="generation-status" role="status" aria-live="polite">${MESSAGES[record.to]}<span class="generation-ellipsis" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p></div>
@@ -63,7 +93,8 @@
     root.classList.remove('generation-entering', 'generation-entering-covered');
 
     let renderer = null, frame = 0, disposed = false, failed = false, exiting = false;
-    const elapsed = () => Date.now() - record.at;
+    let preparing = !reduced.matches, cadDeadline, rendererStartedAt;
+    const elapsed = () => performance.now() - rendererStartedAt;
     const timeout = setTimeout(() => arriving && readiness === 'ready' ? exit() : fail(), DEADLINE_MS);
 
     function dropRenderer() {
@@ -72,10 +103,16 @@
       renderer?.dispose();
       renderer = null;
     }
+    function stopPreparing() {
+      preparing = false;
+      clearTimeout(cadDeadline);
+      stage.classList.remove('generation-preparing-cad');
+    }
     function cleanup(focus = false) {
       if (disposed) return;
       disposed = true;
       clearTimeout(timeout);
+      stopPreparing();
       dropRenderer();
       reduced.removeEventListener('change', reduceMotion);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -89,18 +126,22 @@
       if (disposed || failed || exiting) return;
       exiting = true;
       clearTimeout(timeout);
+      stopPreparing();
       cancelAnimationFrame(frame);
-      const duration = renderer ? EXIT_MS : REDUCED_MS / 2;
+      const duration = renderer ? renderer.exitDuration || EXIT_MS : REDUCED_MS / 2;
       setTimeout(() => cleanup(true), duration + 100);
       try {
-        stage.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.04)' }],
-          { duration, easing: EASE.exit, fill: 'forwards' }).onfinish = () => cleanup(true);
+        const frames = renderer && !renderer.exitDuration
+          ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.04)' }]
+          : [{ opacity: 1 }, { opacity: 0 }];
+        stage.animate(frames, { duration, easing: EASE.exit, fill: 'forwards' }).onfinish = () => cleanup(true);
       } catch (_) { cleanup(true); }
     }
     function fail() {
       if (disposed || failed) return;
       failed = true;
       clearTimeout(timeout);
+      stopPreparing();
       // The source page keeps its navigation running; the overlay only offers recovery links.
       try { sessionStorage.removeItem(KEY); } catch (_) {}
       dropRenderer();
@@ -112,21 +153,30 @@
     }
     // The destination reveals once the timeline has finished and the dashboard reports ready.
     function settle() {
-      if (disposed || failed || !arriving || readiness !== 'ready') return;
-      if (!renderer || elapsed() >= TRANSITION_MS) exit();
+      if (disposed || failed || preparing || !arriving || readiness !== 'ready') return;
+      if (!renderer || elapsed() >= renderer.duration) exit();
+    }
+    function useCanvasFallback() {
+      stopPreparing();
+      try { renderer = createSnakeRenderer(stage, record.to === '/gen3'); } catch (_) { renderer = null; }
+      rendererStartedAt = performance.now();
+      if (renderer && !document.hidden) tick();
+      else settle();
     }
     function tick() {
       frame = 0;
-      if (disposed || failed || exiting || !renderer) return;
+      if (disposed || failed || exiting || !renderer || document.hidden) return;
       const t = elapsed();
       try {
         renderer.draw(t);
       } catch (_) {
+        const wasCad = stage.classList.contains('generation-cad');
         dropRenderer();
-        settle();
+        if (wasCad) useCanvasFallback();
+        else settle();
         return;
       }
-      if (t >= TRANSITION_MS) settle();
+      if (t >= renderer.duration) settle();
       else frame = requestAnimationFrame(tick);
     }
     function onVisibility() {
@@ -135,6 +185,7 @@
     }
     function reduceMotion() {
       if (!reduced.matches || failed) return;
+      stopPreparing();
       dropRenderer();
       settle();
     }
@@ -157,14 +208,24 @@
     if (!arriving) {
       try {
         stage.animate([{ opacity: 0 }, { opacity: 1 }],
-          { duration: reduced.matches ? REDUCED_MS / 2 : APPROACH_START_MS, easing: 'ease-out' });
+          { duration: reduced.matches ? REDUCED_MS / 2 : 95, easing: 'ease-out' });
       } catch (_) { /* Opaque immediately. */ }
     }
-    if (!reduced.matches) {
-      try { renderer = createSnakeRenderer(stage, record.to === '/gen3'); } catch (_) { renderer = null; }
+    if (preparing) {
+      // Keep the complete approach on the arriving page even when navigation is slow.
+      if (!arriving) return;
+      cadDeadline = setTimeout(() => { if (preparing) useCanvasFallback(); }, CAD_LOAD_BUDGET_MS);
+      prepareCad().then(([module, model]) => {
+        if (!preparing) return;
+        renderer = module.createCadTransition(stage, record.to === '/gen3', model);
+        rendererStartedAt = performance.now();
+        stopPreparing();
+        if (!document.hidden) tick();
+        else settle();
+      }).catch(() => { if (preparing) useCanvasFallback(); });
+    } else {
+      settle();
     }
-    if (renderer) tick();
-    else settle();
   }
 
   // Draws the approaching snake on one 2D canvas. `solid` selects the shaded 3D variant;
@@ -390,6 +451,7 @@
     }
 
     return {
+      duration: TRANSITION_MS,
       draw,
       dispose() {
         removeEventListener('resize', resize);
@@ -411,6 +473,13 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     if (incoming) playSnakeTransition(incoming, true);
+    else {
+      const warmCad = () => { if (!reduced.matches) void prepareCad().catch(() => {}); };
+      const switcher = document.querySelector('.generation-switch');
+      switcher?.addEventListener('pointerenter', warmCad, { once: true });
+      switcher?.addEventListener('focusin', warmCad, { once: true });
+      if ('requestIdleCallback' in window) requestIdleCallback(warmCad, { timeout: 1800 });
+    }
     document.addEventListener('click', event => {
       const link = event.target.closest('.generation-switch a');
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;

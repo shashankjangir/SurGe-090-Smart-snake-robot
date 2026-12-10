@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
         statusPollTimer = setTimeout(updateStatus, delay);
     }
     async function updateStatus() {
-        // Display-only poll: idle while the tab is hidden (the operator heartbeat is separate).
+        // Display-only poll: idle while the tab is hidden.
         if (document.hidden) { scheduleStatusPoll(500); return; }
         if (statusInFlight) return;
         statusInFlight = true;
@@ -594,31 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Operator-only actions. The server refuses these for viewers (connection_owner in
-    // web_app.py), so viewers see them locked; hovering one flips it to say why (components.css).
-    // Stop buttons are never locked.
-    const OPERATOR_ONLY = ['btn-start', 'btn-hero-start', 'btn-canvas-start', 'btn-connect',
-        'btn-clear', 'btn-apply-physics', 'btn-use-generated'];
-    let viewerLocked = true;
-    function applyOperatorLock() {
-        for (const id of OPERATOR_ONLY) {
-            const btn = document.getElementById(id);
-            if (!btn) continue;
-            btn.dataset.operatorRequired = String(viewerLocked);
-            if (viewerLocked) {
-                btn.disabled = true;
-                btn.setAttribute('aria-description', 'Operator mode required');
-            } else {
-                btn.removeAttribute('aria-description');
-                btn.disabled = id === 'btn-use-generated' ? !generatedPath : false;
-            }
-        }
-    }
-    window.addEventListener('surge-session', event => {
-        viewerLocked = !event.detail?.is_current_operator;
-        applyOperatorLock();
-    });
-
     const btnGenerate = document.getElementById('btn-generate');
     const useGenerated = document.getElementById('btn-use-generated');
     const cancelGenerated = document.getElementById('btn-cancel-generated');
@@ -639,7 +614,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('math-a').valueAsNumber, document.getElementById('math-b').valueAsNumber,
                 document.getElementById('math-scale').valueAsNumber);
             document.getElementById('tracker-3d')?.contentWindow?.postMessage({type: 'preview-path', path: generatedPath}, location.origin);
-            useGenerated.disabled = viewerLocked;
+            useGenerated.disabled = false;
             cancelGenerated.disabled = false;
         } catch (e) {
             clearGeneratedPreview();

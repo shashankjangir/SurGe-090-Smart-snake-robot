@@ -140,6 +140,32 @@ class RoutePhysicsTest(unittest.TestCase):
         self.follow(True)
 
     def test_console_execution_publishes_head_and_saves_actual_route(self):
+        self.run_console_route({})
+
+    def test_autonomous_route_keeps_progressing_between_checkpoints(self):
+        self.run_console_route({'autonomous_brain': True})
+
+    def test_live_physics_blends_without_resetting_simulation_time(self):
+        from simulation import SimulationInterface
+        sim = SimulationInterface(load_map(), torque=2, headless=True)
+        sim.connect()
+        self.addCleanup(sim.disconnect)
+        sim.reset(origin=(1, 2), heading=math.pi / 2)
+        head = sim.head_pose()
+        self.assertEqual(head['position'][:2], [1, 2])
+        self.assertAlmostEqual(head['yaw'], math.pi / 2)
+        sim.blend_dynamics({'torque': 3, 'lateral_friction': 1.2})
+        for _ in range(12):
+            sim.step(.05)
+        self.assertGreater(sim.time, .5)
+        self.assertGreater(sim.torque, 2)
+        self.assertLess(sim.torque, 3)
+        for _ in range(10):
+            sim.step(.05)
+        self.assertIsNone(sim.dynamics_blend)
+        self.assertAlmostEqual(sim.torque, 3)
+
+    def run_console_route(self, route_options):
         from simulation import SimulationInterface
         from surge_control.gen3 import Gen3Control, runner
         with tempfile.TemporaryDirectory() as directory:
@@ -166,7 +192,7 @@ class RoutePhysicsTest(unittest.TestCase):
                         simulation_path=[[-.05, 0], [.95, 0]],
                         simulation_tracking=dict(verified=True, tracking_error=216, tracking_timeout=.5))  # measured setting; the servo model now lags like hardware
             with patch.object(runner, 'run_motion', accelerated):
-                control.start(body)
+                control.start(dict(body, **route_options))
                 control.thread.join(30)
                 self.assertFalse(control.thread.is_alive())
             snapshot = control.snapshot()
@@ -176,7 +202,13 @@ class RoutePhysicsTest(unittest.TestCase):
             self.assertEqual(len(snapshot['simulation_poses']), 13)
             self.assertEqual(snapshot['simulation_head']['position'], snapshot['simulation_links'][0])
             trace_file = map_path.parent / 'runs/routes' / (snapshot['run_id'] + '.json')
-            self.assertGreater(len(json.loads(trace_file.read_text())['actual_path']), 20)
+            trace = json.loads(trace_file.read_text())['actual_path']
+            self.assertAlmostEqual(trace[0][0], -.05, places=4)
+            self.assertAlmostEqual(trace[0][1], 0, places=4)
+            self.assertLess(math.dist(trace[-1][:2], [.95, 0]), .12)
+            if route_options.get('autonomous_brain'):
+                learned = json.loads((map_path.parent / 'training' / 'route_gaits.json').read_text())
+                self.assertTrue(any(row['seconds'] > 0 for row in learned.values()))
             self.assertEqual(len(control.list_runs()), 1)
             self.assertEqual(load_map(map_path), load_map())
 

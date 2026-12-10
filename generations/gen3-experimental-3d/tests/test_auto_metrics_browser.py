@@ -27,10 +27,6 @@ async def verify(base, hardware):
         await page.goto(base + '/gen3')
         await page.wait_for_function("document.querySelector('#port').value === 'FAKE'")
         assert hardware.reads == 0, 'Viewer/Simulation must not sample hardware'
-        response = await page.request.post(base + '/api/gen3/session/login', data={
-            'name': 'Shashank', 'password': 'browser-test-only'})
-        assert response.ok
-        await page.reload()
         await page.locator('#tab-operate').click()
         await page.wait_for_function("document.querySelector('#grid-metric-voltage').textContent === '11.9 V'")
         await page.wait_for_function("document.querySelector('#grid-metric-rate').textContent.endsWith('Hz')")
@@ -78,10 +74,7 @@ def main():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     with tempfile.TemporaryDirectory() as temporary:
-        config = Path(temporary) / 'operators.json'
-        config.write_text(json.dumps({'operators': ['Shashank'], 'password': 'browser-test-only'}))
-        with patch('surge_control.session.DEFAULT_CONFIG_PATH', config):
-            app = module.create_app()
+        app = module.create_app()
         hardware = Hardware()
         map_path = Path(temporary) / 'joint_map.json'
         map_path.write_text(json.dumps(dict(json.loads((ROOT / 'joint_map.json').read_text()), calibrated=True)))

@@ -22,7 +22,7 @@ def create_payload(stick_x, stick_y, buttons, previous_buttons, throttle=0., hea
                 yaw_up=edge(15), yaw_down=edge(14), pitch_up=edge(12), pitch_down=edge(13))
 
 
-def run_controller(url="http://127.0.0.1:5000", generation="3", mock=False, operator=None, port=None):
+def run_controller(url="http://127.0.0.1:5000", generation="3", mock=False, port=None):
     import requests
 
     base_url = url.rstrip("/")
@@ -39,19 +39,7 @@ def run_controller(url="http://127.0.0.1:5000", generation="3", mock=False, oper
             pass
         return 0
 
-    if not operator:
-        raise ValueError('Use --operator NAME to authenticate before controlling motion')
-    import getpass
     client = requests.Session()
-    response = client.post(f'{base_url}/api/gen3/session/login', json={
-        'name': operator, 'password': getpass.getpass('Operator password: ')}, timeout=3)
-    if response.status_code == 401:
-        client.close()
-        raise RuntimeError(response.json().get('error', 'Operator login rejected'))
-    response.raise_for_status()
-    if response.json().get('role') != 'operator':
-        client.close()
-        raise RuntimeError(response.json().get('message', 'Operator lease unavailable'))
 
     try:
         if not gen3:
@@ -78,14 +66,7 @@ def run_controller(url="http://127.0.0.1:5000", generation="3", mock=False, oper
         previous = None
         sequence = 0
         run_id = None
-        last_heartbeat = 0.
         while True:
-            if time.monotonic() - last_heartbeat >= 1:
-                heartbeat = client.post(f'{base_url}/api/gen3/session/heartbeat', json={}, timeout=.4)
-                heartbeat.raise_for_status()
-                if not heartbeat.json().get('active'):
-                    raise RuntimeError('Operator lease expired; stopping')
-                last_heartbeat = time.monotonic()
             events = pygame.event.get()
             if any(event.type == pygame.JOYDEVICEREMOVED and event.instance_id == instance_id
                    for event in events):
@@ -104,7 +85,7 @@ def run_controller(url="http://127.0.0.1:5000", generation="3", mock=False, oper
             sequence += 1
             payload['sequence'] = sequence
             if payload['btn_stop'] or (run_id and not payload['deadman']):
-                client.post(f"{base_url}/api/stop", json={}, timeout=.4).raise_for_status()
+                client.post(f"{base_url}{stop_endpoint}", json={}, timeout=.4).raise_for_status()
                 run_id = None
             elif payload['btn_start'] and payload['deadman'] and run_id is None:
                 if gen3:
@@ -134,10 +115,6 @@ def run_controller(url="http://127.0.0.1:5000", generation="3", mock=False, oper
             pygame.quit()
         except Exception:
             pass
-        try:
-            client.post(f'{base_url}/api/gen3/session/logout', json={}, timeout=.5).raise_for_status()
-        except requests.RequestException:
-            pass
         client.close()
     return 0
 
@@ -147,11 +124,10 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:5000", help="Web dashboard base URL")
     parser.add_argument("--gen", choices=["2.1", "3"], default="3", help="Target robot generation (default: 3)")
     parser.add_argument("--mock", action="store_true", help="Run self-test without physical gamepad")
-    parser.add_argument("--operator", help="Operator name; password is prompted without echo")
     parser.add_argument("--port", help="Gen 2.1 transmitter port for hardware; otherwise the helper connects simulation")
     args = parser.parse_args()
     try:
-        return run_controller(url=args.url, generation=args.gen, mock=args.mock, operator=args.operator, port=args.port)
+        return run_controller(url=args.url, generation=args.gen, mock=args.mock, port=args.port)
     except RuntimeError as exc:
         print(f'Controller: {exc}', file=sys.stderr)
         return 1

@@ -218,6 +218,22 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.fake.sent[-1], {i: 2048 for i in range(1, 13)})
         self.assertIn('settle', self.output.getvalue())
 
+    def test_paused_gait_freezes_commands_and_motion_clock(self):
+        targets = []
+        neutral = {joint['id']: joint['zero'] for joint in self.config['joints']}
+
+        def target_at(t):
+            targets.append((self.clock.now(), t))
+            return neutral
+
+        runner.run_motion(self.fake, self.config, target_at, 2, self.writer,
+                          clock=self.clock.now, sleep=self.clock.sleep,
+                          is_paused=lambda: .5 <= self.clock.now() < 1.5)
+        self.assertFalse(any(.5 <= wall < 1.5 for wall, _ in targets))
+        first_resumed = next(i for i, (wall, _) in enumerate(targets) if wall >= 1.5)
+        self.assertAlmostEqual(targets[first_resumed][1] - targets[first_resumed - 1][1], runner.PERIOD)
+        self.assertAlmostEqual(targets[-1][1], 2)
+
     def test_missing_joint_blocks_arming(self):
         self.fake.missing = 4
         with self.assertRaisesRegex(RuntimeError, 'Joint 4'): self.run_gait()

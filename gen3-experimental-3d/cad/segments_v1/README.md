@@ -1,30 +1,11 @@
-# Gen 3 segments v1: parametric prototype
+# Gen 3 CAD
 
-**PROTOTYPE: fit and load validation required.** This is Phase 1 of
-[hardware research](../../../docs/research/GEN3_WAVESHARE_HARDWARE_RESEARCH.md). Start with the [saved checklist](reports/checklist.md).
+I use the [SolidWorks V2 folder](../../../generations/gen3-experimental-3d/cad/3D_motion_parts/V2/) for the latest native assembly and parts. The dashboard’s separate mesh has been extended to match the 12-joint simulation. Its geometry still needs a fit check against the physical build.
 
-This generator still describes the original ten-joint prototype, while the maintained robot map contains twelve joints. It uses the first ten joint signs. Fit and clearance for the expanded robot require a new assembly review.
+This directory is the parametric design for the original 10-joint prototype. It generates the head, mid and tail shells. The geometry uses the [ST3215 reference](../../../generations/gen3-experimental-3d/cad/ST3215.step) and [ESP32 driver-board reference](../../../generations/gen3-experimental-3d/cad/Servo%20Driver%20with%20ESP32.step). To regenerate the prototype geometry, install build123d, trimesh and NumPy, then run this from the repository root:
 
-Use a Python environment with build123d, trimesh, and numpy installed. From the repository root, run:
-
-```bash
+```powershell
 python gen3-experimental-3d/cad/segments_v1/export.py
 ```
 
-## Files
-
-| File | Contents |
-|---|---|
-| `params.py` | Every value used in the geometry, by parameter name, tagged VENDOR, STEP, PROV, ASSUMED, DERIVED or MAP, with "BLOCKS RELEASE" where it applies |
-| `servo_ref.py` | Official ST3215 STEP placed in the servo frame. Raises if the drawing checks fail. Computes the crossbar radius |
-| `board_ref.py` | Official driver-board STEP and connector datums placed in the tail |
-| `features.py` | Shared round shell, cradle, clevis and cable grooves |
-| `head.py` `mid.py` `tail.py` | One function per part, each returning one solid |
-| `assembly.py` | B0–B10 transforms for any joint angles, using the joint_map signs, and the neutral STEP |
-| `export.py` | Writes `out/` |
-| `reports/` | Saved prototype reports, CSV and JSON |
-
-`out/_cache/` holds regenerated meshes; delete it after changing the geometry. The official STEP files
-are read from `generations/gen3-experimental-3d/cad/`: `ST3215.step` and
-`Servo Driver with ESP32.step`. Include both files when exporting the generator.
-The joint signs come from `generations/gen3-experimental-3d/joint_map.json`.
+Check fits, cable clearance and loads before fabrication.

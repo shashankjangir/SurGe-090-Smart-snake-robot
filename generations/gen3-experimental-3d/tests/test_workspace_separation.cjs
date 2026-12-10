@@ -14,9 +14,9 @@ test('simulation button and controller share a fixed, serial-free payload and re
     'sim-param-offset': {value: '45'}, 'sim-param-bias': {value: '2'}
   };
   const context = vm.createContext({window: {getSimulationTracking: () => ({verified: true}), getSimulationSpeed: () => 1500},
-    $: id => elements[id], crypto: {randomUUID: () => 'request'}, simOperator: true, simulationBusy: false,
+    $: id => elements[id], gen3RequestId: () => 'request', simulationBusy: false,
     simulationState: 'connected', simulationSettingsDirty: false, routeDraft: [[0, 0], [1, 0]],
-    activeParams: {yaw: 7, pitch: 8, freq: .12, lag: 90, offset: 45, bias: 2}, syncUIWithParams() {}});
+    activeParams: {yaw: 7, pitch: 8, freq: .12, lag: 90, offset: 45, bias: 2}, syncUIWithParams() {}, syncPresets() {}, observeStatus() {}});
   vm.runInContext(source, context);
   const api = context.window.SurgeSimulation;
   const payload = api.startPayload();
@@ -26,6 +26,9 @@ test('simulation button and controller share a fixed, serial-free payload and re
   assert.equal(payload.speed, 1500);
   assert.equal(payload.duration, 120);
   assert.equal(payload.simulation_path.length, 2);
+  assert.equal(payload.autonomous_brain, true, 'Drawn routes enable the gait brain');
+  context.activeParams.autoBrain = true;
+  assert.equal(api.startPayload().autonomous_brain, true);
   assert.equal(api.draft().frequency, .12);
   context.simulationBusy = true;
   assert.throws(() => api.startPayload(), /idle simulation/);

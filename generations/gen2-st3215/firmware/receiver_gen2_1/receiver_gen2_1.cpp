@@ -81,7 +81,7 @@ void OnDataRecv(const uint8_t *mac, const uint8_t *data, int len) {
     return;
   }
 
-  if (strcmp(cmd.text, "HELLO") == 0 || strcmp(cmd.text, "RUN") == 0 ||
+  if (strcmp(cmd.text, "HELLO") == 0 || strcmp(cmd.text, "PROFILE") == 0 || strcmp(cmd.text, "RUN") == 0 ||
       strcmp(cmd.text, "T") == 0 || strcmp(cmd.text, "D") == 0 ||
       strncmp(cmd.text, "P,", 2) == 0 || strncmp(cmd.text, "I,", 2) == 0 ||
       strncmp(cmd.text, "MAINT,", 6) == 0) {
@@ -154,6 +154,35 @@ static bool selectReplyPeer(const uint8_t *mac) {
     if (esp_now_add_peer(&peer) != ESP_OK) return false;
   }
   memcpy(replyAddress, mac, 6);
+  return true;
+}
+
+static String deferredUsb;
+
+static bool serviceStopRequest() {
+  uint8_t sender[6];
+  portENTER_CRITICAL(&stopMux);
+  const bool radioStop = stopRequested;
+  stopRequested = false;
+  memcpy(sender, stopSender, 6);
+  portEXIT_CRITICAL(&stopMux);
+
+  String incoming;
+  bool usbStop = false;
+  if (!radioStop && readCommand(Serial, incoming)) {
+    lastUsbTime = millis();
+    usbStop = incoming == "STOP" || deferredUsb.length() != 0;
+    if (!usbStop) deferredUsb = incoming;
+  }
+  if (!radioStop && !usbStop) return false;
+
+  if (radioStop) selectReplyPeer(sender);
+  deferredUsb = "";
+  if (commandQueue) xQueueReset(commandQueue);
+  const bool stopped = enterStop();
+  if (commandQueue) xQueueReset(commandQueue);
+  readCommand(Serial, incoming, true);
+  reply(stopped ? "OK,STOP" : "ERR,STOP,TORQUE_OFF_UNCONFIRMED");
   return true;
 }
 
@@ -283,6 +312,13 @@ void processCommand(String req) {
     return;
   }
 
+  if (req == "PROFILE") {
+    char profile[48];
+    snprintf(profile, sizeof(profile), "PROFILE,1,%d,%d,%d,gen3-12", NUM_MOTORS, POS_MIN, POS_MAX);
+    reply(profile);
+    return;
+  }
+
   if (req == "RUN") {
     if (!armed) {
       armed = true;
@@ -334,6 +370,7 @@ void processCommand(String req) {
     }
     if (!count || req.endsWith(",")) { enterStop(); reply("ERR,TARGET"); return; }
     for (unsigned j = 0; j < count; ++j) {
+      if (serviceStopRequest()) return;
       int id = ids[j];
       const char *operation = "WRITE";
       int result = st.WritePosEx(id, positions[j], speeds[j], 50);
@@ -345,6 +382,7 @@ void processCommand(String req) {
         }
       }
       if (result > 0 && st.Error == 0 && !torqueOn[id - 1]) {
+        if (serviceStopRequest()) return;
         operation = "TORQUE";
         result = writeTorqueVerified(id, true);
       }
@@ -391,38 +429,55 @@ void processCommand(String req) {
     reply("ID_SET_OK");
   } else if (req == "D") {
     if (armed) { reply("ERR,DIAGNOSTIC,STOP_FIRST"); return; }
-    String response = "D,";
+    char response[250] = "D,";
+    size_t used = 2;
     for (int i = 1; i <= NUM_MOTORS; ++i) {
+      if (serviceStopRequest()) return;
       int reg8 = st.readByte(i, 8);
-      if (st.Error != 0) reg8 = -1;
+      if (st.Error != 0 || reg8 < 0 || reg8 > 255) reg8 = -1;
       int torque = st.readByte(i, SMS_STS_TORQUE_ENABLE);
-      if (st.Error != 0) torque = -1;
+      if (st.Error != 0 || (torque != 0 && torque != 1)) torque = -1;
       int result = st.FeedBack(i);
-      int status = st.Error;
-      int voltage = result != -1 ? st.ReadVoltage(-1) : -1;
-      int temperature = result != -1 ? st.ReadTemper(-1) : -1;
-      response += String(i) + ":" + String(reg8) + ":" + String(torque) + ":" +
-                  String(voltage) + ":" + String(temperature) + ":" + String(status) + ",";
+      const int status = (uint8_t)st.Error;
+      const bool feedbackValid = result != -1 && status == 0;
+      int voltage = feedbackValid ? st.ReadVoltage(-1) : -1;
+      int temperature = feedbackValid ? st.ReadTemper(-1) : -1;
+      if (voltage < 0 || voltage > 255) voltage = -1;
+      if (temperature < 0 || temperature > 255) temperature = -1;
+      const size_t available = sizeof(response) - used;
+      const int added = snprintf(response + used, available, "%d:%d:%d:%d:%d:%d,",
+                                 i, reg8, torque, voltage, temperature, status);
+      if (added < 0 || static_cast<size_t>(added) >= available) { reply("ERR,DIAGNOSTIC,FRAME_SIZE"); return; }
+      used += added;
     }
+    if (serviceStopRequest()) return;
     reply(response);
   } else if (req == "T") {
-    String response = "T,";
+    char response[250] = "T,";
+    size_t used = 2;
     int currentMaxLoad = -1;
     int respondedCount = 0;
 
     for (int i = 1; i <= NUM_MOTORS; i++) {
+      if (serviceStopRequest()) return;
       if (st.FeedBack(i) != -1 && st.Error == 0) {
-        respondedCount++;
         int pos = st.ReadPos(-1);
         int vel = st.ReadSpeed(-1);
         int load = st.ReadLoad(-1);
+        if (pos < 0 || pos > 4095 || vel < -32767 || vel > 32767 || load < -1023 || load > 1023)
+          continue; // Corrupt register values must not become valid telemetry or overflow a frame.
+        respondedCount++;
         if (abs(load) > currentMaxLoad)
           currentMaxLoad = abs(load);
 
-        response += String(i) + ":" + String(load) + ":" + String(vel) + ":" +
-                    String(pos) + ",";
+        const size_t available = sizeof(response) - used;
+        const int added = snprintf(response + used, available, "%d:%d:%d:%d,", i, load, vel, pos);
+        if (added < 0 || static_cast<size_t>(added) >= available) { reply("ERR,TELEMETRY,FRAME_SIZE"); return; }
+        used += added;
       }
     }
+
+    if (serviceStopRequest()) return;
 
     if (respondedCount == 0) {
       globalMaxLoad = -1;
@@ -446,24 +501,10 @@ void processCommand(String req) {
 
 void loop() {
   if (surgeOtaActive) { ArduinoOTA.handle(); delay(1); return; }
-  unsigned long now = millis();
-
-  String req;
-  const bool usbCommand = readCommand(Serial, req);
-  bool radioStop;
-  uint8_t sender[6];
-  portENTER_CRITICAL(&stopMux);
-  radioStop = stopRequested; stopRequested = false; memcpy(sender, stopSender, 6);
-  portEXIT_CRITICAL(&stopMux);
-  if (radioStop || (usbCommand && req == "STOP")) {
-    if (radioStop) selectReplyPeer(sender);
-    if (usbCommand) lastUsbTime = now;
-    processCommand("STOP");
-    if (commandQueue) xQueueReset(commandQueue);
-    readCommand(Serial, req, true);
-    return;
-  }
-  if (usbCommand) {
+  if (serviceStopRequest()) return;
+  String req = deferredUsb;
+  deferredUsb = "";
+  if (req.length() > 0) {
     if (req == "OTA") {
       if (armed) { reply("ERR,OTA,STOP_FIRST"); return; }
       if (!enterStop()) { reply("ERR,STOP,TORQUE_OFF_UNCONFIRMED"); return; }
@@ -471,9 +512,9 @@ void loop() {
       if (beginSurgeOta("SURGE-Receiver") && commandQueue) xQueueReset(commandQueue);
       return;
     }
-    lastUsbTime = now;
     processCommand(req);
   }
+  if (serviceStopRequest()) return;
   RadioCommand cmd;
   if (commandQueue && xQueueReceive(commandQueue, &cmd, 0) == pdTRUE) {
     lastEspNowTime = millis();
@@ -481,7 +522,7 @@ void loop() {
     else { enterStop(); reply("ERR,RADIO,PEER"); }
   }
   // Re-read time AFTER commands: using loop-entry time here underflows on RUN/P.
-  now = millis();
+  const unsigned long now = millis();
   if (armed) {
     bool timeout = false;
     if (lastAcceptedPositionTime == 0) {

@@ -7,6 +7,9 @@ import math
 import os
 import time
 
+GEN3_PROFILE = 'PROFILE,1,12,796,3300,gen3-12'
+SENSOR_FIELDS = ('T', 'P', 'D', 'X', 'Y', 'Z', 'BMP', 'MPU')
+
 
 class ST3215Interface:
     def __init__(self, num_motors=10, port=None, baudrate=115200):
@@ -15,6 +18,7 @@ class ST3215Interface:
         self.baudrate = baudrate
         self.serial_port = None
         self.is_connected = False
+        self.profile = None
         self.armed = False
         self.last_positions = {}  # commanded positions, NOT measured positions
         self.sensors = {}
@@ -30,11 +34,15 @@ class ST3215Interface:
         if not line.startswith("T:"):
             return False
         try:
-            values = dict(part.split(":", 1) for part in line.split())
-            self.sensors = {key: float(value) for key, value in values.items()}
-            self.sensor_time = time.monotonic()
+            fields = [part.split(':', 1) for part in line.split()]
+            keys = tuple(key for key, _ in fields)
+            values = {key: float(value) for key, value in fields}
         except ValueError:
-            pass
+            return True
+        if keys in (('T',), SENSOR_FIELDS) and all(math.isfinite(value) for value in values.values()):
+            if keys == ('T',) or (values['BMP'] in (0, 1) and values['MPU'] in (0, 1)):
+                self.sensors = values
+                self.sensor_time = time.monotonic()
         return True
 
     def _wait(self, prefix, timeout=0.35):
@@ -56,6 +64,7 @@ class ST3215Interface:
                 self.armed = False
                 if prefix != "OK,STOP":
                     raise RuntimeError("Receiver watchdog stopped motion")
+                return line
             if self._sensor(line):
                 continue
             if line.startswith(prefix):
@@ -67,6 +76,7 @@ class ST3215Interface:
             return False, "Select a serial port or set SURGE_PORT."
         try:
             import serial
+            self.profile = None
             self.serial_port = serial.Serial()
             self.serial_port.port = self.port_name
             self.serial_port.baudrate = self.baudrate
@@ -82,7 +92,14 @@ class ST3215Interface:
                 if self._wait("SURGE,2.1", 0.5):
                     self.is_connected = True
                     self.stop()
-                    return True, "Gen 2.1 connected; torque off"
+                    if self.num_motors == 12:
+                        self._send('PROFILE')
+                        profile = self._wait('PROFILE,')
+                        if profile != GEN3_PROFILE:
+                            detail = 'mismatch' if profile else 'unavailable on this receiver'
+                            raise RuntimeError(f'Gen 3 receiver profile {detail}; 12-joint hardware is disabled')
+                        self.profile = profile
+                    return True, f"{'Gen 3' if self.profile else 'Gen 2.1'} connected; torque off"
             raise RuntimeError("No Gen 2.1 handshake. Flash receiver_gen2_1 (and transmitter_gen2_1 for wireless).")
         except Exception as exc:
             if self.serial_port:
@@ -93,6 +110,8 @@ class ST3215Interface:
     def start(self):
         if not self.is_connected:
             raise RuntimeError("Not connected")
+        if self.num_motors == 12 and self.profile != GEN3_PROFILE:
+            raise RuntimeError('Gen 3 receiver profile was not confirmed')
         self._send("RUN")
         if self._wait("OK,RUN") is None:
             raise RuntimeError("RUN was not acknowledged")
@@ -115,6 +134,7 @@ class ST3215Interface:
             self.serial_port = None
             self.is_connected = False
             self.armed = False
+            self.profile = None
 
     def write_positions(self, positions_dict, speed=600):
         if not self.is_connected or not self.armed:

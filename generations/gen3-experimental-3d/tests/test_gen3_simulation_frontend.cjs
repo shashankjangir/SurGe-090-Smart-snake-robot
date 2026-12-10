@@ -63,7 +63,7 @@ assert(simPanelContent.includes('id="sim-3d-preset"'), 'Must have 3D Spatial Gai
 for (const key of ['sidewinding', 'rolling', 'lateral_undulation', 'sinus_lifting', 'corkscrew']) {
   assert(new RegExp(`\n    ${key}: `).test(gen3SimJs), `Must have ${key} preset`);
 }
-assert(simPanelContent.includes('id="btn-load-3d-preset"'), 'Must have Load Gait Preset button');
+assert(!simPanelContent.includes('id="btn-load-3d-preset"'), 'Must auto-load presets without a Load preset button');
 console.log('  PASS: Left column verified (Preview notice & 5 spatial presets)');
 
 // 5. Verify Center Column (Interactive 3D Simulation Canvas & Actions)

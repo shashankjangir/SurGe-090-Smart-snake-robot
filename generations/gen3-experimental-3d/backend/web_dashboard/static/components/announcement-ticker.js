@@ -25,4 +25,12 @@ function initMarqueeToggle() {
     BrowserPreferences.saveTickerPause(isPaused);
     applyState(isPaused);
   });
+  const compact = banner.querySelector('.marquee-compact-toggle');
+  if (compact) {
+    compact.hidden = false;
+    compact.addEventListener('click', () => {
+      const expanded = compact.getAttribute('aria-expanded') === 'true';
+      compact.setAttribute('aria-expanded', String(!expanded));
+    });
+  }
 }

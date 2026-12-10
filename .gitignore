@@ -1,59 +1,21 @@
-# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 *.egg-info/
-
-# Virtual environments
-venv/
 .venv/
-snake_env/
-
-# Visual Studio
-.vs/
-
-# OS
-Thumbs.db
-desktop.ini
-.DS_Store
-
-# PlatformIO
+venv/
 .pio/
-
-# Flask / Web
+.vs/
+.vscode/
+node_modules/
 instance/
 *.log
-
-# Claude / AI tools
-.claude/
-.gemini/
-skills-lock.json
-
-# Raw historical checkout metadata (history is also in the preserved .bundle).
-removed/baselines/control-checkout-git/
-
-# Local full-resolution videos and other unselected media
-/generations/gen2-st3215/media/local-only/
-
-# Separate environment for historical-source inspection
-/.venv-archive/
-
-# Backups and presentation build artifacts
-previous backups/
-**/.build-v3/
-node_modules/
-generations/gen3-experimental-3d/operators.json
-generations/gen2-st3215/firmware/common/surge_credentials.h
-generations/gen2-st3215/firmware/common/ota_config.h
-
-# Local scratch and graphify transient caches
-.scratch/
-artifacts/graphify-out/cache/
-
-# Machine-specific transmitter USB socket hint
-generations/gen3-experimental-3d/transmitter_port.json
-
-# Run logs, operator credentials and port hints in any copy (main, refined, Raspberry Pi)
-generations/**/runs/
+**/runs/
 **/operators.json
 **/transmitter_port.json
+**/ota_config.h
+**/surge_credentials.h
+.scratch/
+.agents/
+.claude/
+artifacts/
+**/segments_v1/out/

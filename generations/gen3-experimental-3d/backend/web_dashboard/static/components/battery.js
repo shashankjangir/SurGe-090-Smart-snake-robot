@@ -13,7 +13,7 @@ window.SurgeBattery = (() => {
       ? `${sample.voltage.toFixed(2)} V average · ${sample.sample_count} servos · sampled ${Math.round(sample.age_s)}s ago.`
       : 'No valid voltage feedback.';
     const hint = fresh ? (percent <= 20 ? 'Recharge soon.' : 'Voltage-based reserve estimate; not measured remaining mAh.')
-      : 'Open Gen 3 Hardware as Operator for automatic stopped diagnostics. Voltage sampling pauses during motion.';
+      : 'Open Gen 3 Hardware for automatic stopped diagnostics. Voltage sampling pauses during motion.';
     const description = `${text} battery reserve. 2200 mAh 3S LiPo. ${details} ${hint} 12.6 V = 100%; 11.1 V = recharge.`;
     const key = `${level}|${description}`;
     if (key === previous) return;

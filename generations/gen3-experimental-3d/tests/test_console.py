@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'generations/gen3-experimental-3d/backend'))
 WEB_APP_PATH = ROOT / 'generations/gen3-experimental-3d/backend/web_dashboard/web_app.py' if (ROOT / 'generations/gen3-experimental-3d/backend/web_dashboard/web_app.py').exists() else WEB_APP_PATH
 from surge_control.gen3 import Gen3Control, GaitMotionGenerator, runner
-from surge_control.session import SessionManager
 
 
 class ConsoleTests(unittest.TestCase):
@@ -174,64 +173,6 @@ class ConsoleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'shutdown ramp'):
             gen.request_update("req-late", 1, {'yaw': 6}, 9.0)
 
-    def test_stale_heartbeat_stops_motion_but_keeps_login(self):
-        mgr = SessionManager(lease_timeout=60.0, motion_timeout=0.1)
-        s = mgr.get_or_create()
-        mgr.login(s['session_id'], name="Shashank", password="test-only-operator-password")
-        self.assertTrue(mgr.is_driving(s['session_id']))
-        time.sleep(0.15)
-        self.assertTrue(mgr.is_operator(s['session_id']))
-        self.assertFalse(mgr.is_driving(s['session_id']))
-        mgr.heartbeat(s['session_id'])
-        self.assertTrue(mgr.is_driving(s['session_id']))
-
-    def test_operator_sessions_lease_and_heartbeat(self):
-        mgr = SessionManager(heartbeat_interval=0.5, lease_timeout=1.0)
-        s1 = mgr.get_or_create()
-        s2 = mgr.get_or_create()
-
-        # Login as Shashank
-        res1 = mgr.login(s1['session_id'], name="Shashank", password="test-only-operator-password")
-        self.assertTrue(res1['success'])
-        self.assertEqual(res1['role'], "operator")
-        self.assertTrue(mgr.is_operator(s1['session_id']))
-        self.assertFalse(mgr.is_operator(s2['session_id']))
-
-        # Bhavesh logging in while Shashank is active becomes a viewer
-        res2 = mgr.login(s2['session_id'], name="Bhavesh", password="test-only-operator-password")
-        self.assertTrue(res2['success'])
-        self.assertEqual(res2['role'], "viewer")
-        self.assertIn("Shashank is currently operating", res2['message'])
-
-        # Heartbeat keeps lease alive for operator, viewers cannot renew
-        hb1 = mgr.heartbeat(s1['session_id'])
-        self.assertTrue(hb1['active'])
-        hb2 = mgr.heartbeat(s2['session_id'])
-        self.assertFalse(hb2['active'])
-
-        # Logout releases lease
-        mgr.logout(s1['session_id'])
-        self.assertFalse(mgr.is_operator(s1['session_id']))
-
-        # Now Bhavesh can login and become active operator
-        res3 = mgr.login(s2['session_id'], name="Bhavesh", password="test-only-operator-password")
-        self.assertTrue(res3['success'])
-        self.assertEqual(res3['role'], "operator")
-        self.assertTrue(mgr.is_operator(s2['session_id']))
-
-    def test_lease_expiry_detection(self):
-        mgr = SessionManager(heartbeat_interval=0.1, lease_timeout=0.2)
-        s1 = mgr.get_or_create()
-        mgr.login(s1['session_id'], name="Mahima", password="test-only-operator-password")
-        self.assertTrue(mgr.is_operator(s1['session_id']))
-
-        # Wait for timeout to expire
-        time.sleep(0.3)
-        expired, info = mgr.check_lease_expiry()
-        self.assertTrue(expired)
-        self.assertEqual(info['name'], "Mahima")
-        self.assertFalse(mgr.is_operator(s1['session_id']))
-
     def test_calibration_optimistic_concurrency(self):
         data = self.control.load_map_with_revision()
         rev1 = data['revision']
@@ -314,25 +255,7 @@ class ConsoleTests(unittest.TestCase):
         self.addCleanup(app.config['GEN3'].close)
         client = app.test_client()
 
-        # Session bootstrap (starts as Viewer)
-        res = client.get('/api/gen3/session')
-        self.assertEqual(res.status_code, 200)
-        session_data = res.get_json()
-        self.assertIn('current_user', session_data)
-        user = session_data['current_user']
-        sid = user['session_id']
-        headers = {'X-Session-ID': sid}
-
-        # Login as operator
-        login_res = client.post('/api/gen3/session/login', json={'name': 'Shashank', 'password': 'test-only-operator-password'}, headers=headers)
-        self.assertEqual(login_res.status_code, 200)
-        self.assertTrue(login_res.get_json()['success'])
-        self.assertEqual(login_res.get_json()['role'], 'operator')
-
-        # Heartbeat
-        hb_res = client.post('/api/gen3/session/heartbeat', json={}, headers=headers)
-        self.assertEqual(hb_res.status_code, 200)
-        self.assertTrue(hb_res.get_json()['active'])
+        self.assertEqual(client.get('/api/gen3/session').status_code, 404)
 
         # Presets route
         presets_res = client.get('/api/gen3/presets')
@@ -344,10 +267,10 @@ class ConsoleTests(unittest.TestCase):
         self.assertEqual(fw_res.status_code, 200)
 
         # Stop is always available to all users
-        stop_res = client.post('/api/gen3/stop', json={}, headers=headers)
+        stop_res = client.post('/api/gen3/stop', json={})
         self.assertEqual(stop_res.status_code, 200)
 
-    def test_unauthorized_actions_rejected(self):
+    def test_open_local_actions_without_login(self):
         spec = importlib.util.spec_from_file_location('gen3_auth_test', WEB_APP_PATH)
         web = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(web)
@@ -355,23 +278,10 @@ class ConsoleTests(unittest.TestCase):
         self.addCleanup(app.config['GEN3'].close)
         client = app.test_client()
 
-        # Session without logging in as operator (viewer mode)
-        res = client.get('/api/gen3/session')
-        user = res.get_json()['current_user']
-        viewer_headers = {'X-Session-ID': user['session_id']}
-
-        # Viewer trying to start hardware motion
-        hw_res = client.post('/api/gen3/start', json={'mode': 'gait', 'execution': 'hardware', 'port': 'COM6'}, headers=viewer_headers)
-        self.assertEqual(hw_res.status_code, 403)
-        self.assertIn('Operator mode required', hw_res.get_json()['error'])
-
-        # Viewer trying to apply live tuning
-        apply_res = client.post('/api/gen3/apply', json={'settings': {'yaw': 5}}, headers=viewer_headers)
-        self.assertEqual(apply_res.status_code, 403)
-        self.assertIn('Operator mode required', apply_res.get_json()['error'])
-
-        # Viewer CAN press stop
-        stop_res = client.post('/api/gen3/stop', json={}, headers=viewer_headers)
+        self.assertNotIn('Set-Cookie', client.get('/api/gen3/status').headers)
+        hw_res = client.post('/api/gen3/start', json={'mode': 'gait', 'execution': 'hardware', 'port': 'COM6'})
+        self.assertNotEqual(hw_res.status_code, 403)
+        stop_res = client.post('/api/gen3/stop', json={})
         self.assertEqual(stop_res.status_code, 200)
 
     def test_log_traversal_protection(self):
@@ -430,25 +340,6 @@ class ConsoleTests(unittest.TestCase):
         snap = self.control.snapshot()
         self.assertIn('torque-off acknowledgement failed', snap['status'])
         self.assertIn('Disconnect robot power', snap['status'])
-
-
-from tempfile import TemporaryDirectory as _TemporaryDirectory
-from unittest.mock import patch as _patch
-
-
-def setUpModule():
-    global _operator_fixture, _operator_patch
-    _operator_fixture = _TemporaryDirectory()
-    config = Path(_operator_fixture.name) / 'operators.json'
-    config.write_text(json.dumps({'operators': ['Shashank', 'Bhavesh', 'Mahima'],
-                                 'password': 'test-only-operator-password'}))
-    _operator_patch = _patch('surge_control.session.DEFAULT_CONFIG_PATH', config)
-    _operator_patch.start()
-
-
-def tearDownModule():
-    _operator_patch.stop()
-    _operator_fixture.cleanup()
 
 
 if __name__ == '__main__':

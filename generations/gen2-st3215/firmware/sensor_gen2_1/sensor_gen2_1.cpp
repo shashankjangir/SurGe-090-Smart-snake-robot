@@ -8,6 +8,7 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include "../common/sensor_frame.h"
 
 // --- HOTSPOT SETTINGS ---
 const char* ssid = "NF-07-STATS";
@@ -249,9 +250,10 @@ void loop() {
 
     // 4. ESP-NOW Broadcast
     char payload[150];
-    snprintf(payload, sizeof(payload), "T:%.1f P:%.1f D:%.1f X:%.1f Y:%.1f Z:%.1f BMP:%d MPU:%d",
-             bmpTemp, bmpPressure, currentDistance, accelX, accelY, accelZ, bmpReady, mpuReady);
-    esp_now_send(broadcastAddress, (uint8_t *)payload, strlen(payload));
+    const int length = formatSensorFrame(payload, sizeof(payload), bmpTemp, bmpPressure,
+                                         currentDistance, accelX, accelY, accelZ, bmpReady, mpuReady);
+    if (length > 0 && length < (int)sizeof(payload) && isSensorFrame(payload))
+      esp_now_send(broadcastAddress, (const uint8_t *)payload, length);
 
     // 5. Update OLED (Max Data Design)
     if (displayReady) {

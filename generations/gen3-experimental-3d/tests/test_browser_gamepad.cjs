@@ -35,7 +35,6 @@ function setup(generation = '3') {
     start: async (options, fresh) => { starts.push({options, input: fresh()}); return {run_id: 'run-1'}; }});
   const state = generation === '3' ? {busy: false} : {is_running: true, is_paused: true};
   context.window.SurgeGamepad.observe(state);
-  events['surge-session']({detail: {is_current_operator: true}});
   async function enable() { elements['gamepad-enable'].onclick(); await tick(); }
   async function press(...indexes) { pad.buttons.forEach((b, i) => { b.pressed = indexes.includes(i); b.value = b.pressed ? 1 : 0; }); await tick(); }
   return {context, elements, calls, starts, events, docEvents, pad, tick, enable, press, storage, state,
@@ -80,15 +79,14 @@ for (const reason of ['offline', 'hidden', 'tab', 'blur']) {
   });
 }
 
-for (const reason of ['viewer', 'disconnect', 'mapping']) {
-  test(`active controller stops on ${reason}; only losing operator disables it`, async () => {
+for (const reason of ['disconnect', 'mapping']) {
+  test(`active controller stops on ${reason}`, async () => {
     const h = setup(); await h.enable(); await h.press(0, 4);
-    if (reason === 'viewer') h.events['surge-session']({detail: {is_current_operator: false}});
     if (reason === 'disconnect') h.pad.connected = false;
     if (reason === 'mapping') h.pad.mapping = '';
     await h.tick(); await h.press(0, 4);
     assert.equal(h.starts.length, 1); assert.equal(h.calls.at(-1).url, '/api/stop');
-    assert.equal(h.elements['gamepad-enable']['aria-pressed'], reason === 'viewer' ? 'false' : 'true');
+    assert.equal(h.elements['gamepad-enable']['aria-pressed'], 'true');
   });
 }
 
@@ -142,7 +140,6 @@ test('two roots retain independent status and enforce one enabled controller', a
   assert.equal(second['gamepad-preset'].textContent, 'Controller stopped');
   h.context.window.SurgeGamepad.observe({busy: false});
   assert.equal(h.elements['gamepad-preset'].textContent, 'Controller stopped');
-  h.events['surge-session']({detail: {is_current_operator: true}});
   await h.enable();
   second['gamepad-enable'].onclick();
   assert.match(second['gamepad-status'].textContent, /other workspace/);

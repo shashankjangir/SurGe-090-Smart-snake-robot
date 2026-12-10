@@ -44,7 +44,7 @@ let metricsRefreshInFlight = false;
 let metricsRefreshDelay = 3000;
 
 async function refreshHardwareMetrics(state) {
-  if (document.hidden || !currentIsOperator || pendingAction || state.busy || state.firmware?.is_busy ||
+  if (document.hidden || pendingAction || state.busy || state.firmware?.is_busy ||
       $('tab-operate').getAttribute('aria-selected') !== 'true' || !$('port').value ||
       metricsRefreshInFlight || Date.now() - metricsRefreshAt < metricsRefreshDelay) return;
   metricsRefreshInFlight = true;

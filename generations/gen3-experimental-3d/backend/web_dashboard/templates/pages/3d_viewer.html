@@ -101,6 +101,32 @@
             background-color: var(--color-lavender);
         }
 
+        .hud-btn:focus-visible, #waypoint-input :focus-visible {
+            outline: 2px solid var(--color-carbon);
+            outline-offset: 3px;
+        }
+        #canvas-container canvas:focus-visible {
+            outline: 2px solid var(--color-carbon);
+            outline-offset: -3px;
+        }
+        #viewer-back { color: var(--color-carbon); text-decoration: none; }
+        #path-message, #camera-help {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            max-width: calc(50% - 240px);
+            z-index: 10;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+        #path-message { bottom: 76px; }
+        #path-message:empty { display: none; }
+        @media (max-width: 1100px) {
+            #path-message, #camera-help { max-width: calc(100% - 32px); bottom: 52px; }
+            #path-message { bottom: 90px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } }
+
         [hidden] { display: none !important; }
 
         /* Bottom Legend */
@@ -127,6 +153,7 @@
         }
         {% if embedded %}
         body { display: flex; flex-direction: column; height: 100vh; }
+        #path-message, #camera-help { position: static; flex: none; max-width: none; margin: 0 8px 4px; align-self: flex-start; }
         .hud-overlay { position: static; flex: none; padding: 8px; flex-wrap: wrap; gap: 6px; }
         .hud-left, .hud-right { gap: 5px; }
         .hud-title { display: none; }
@@ -142,30 +169,33 @@
             <div class="hud-pill hud-title">SURGE 090 • 3D ENVIRONMENT</div>
             <div class="hud-pill" id="status-pill">
                 <span class="hud-status-dot" id="status-dot"></span>
-                <span id="status-text">Connecting to 3D Stream...</span>
+                <span id="status-text" role="status">Connecting to the 3D stream…</span>
             </div>
         </div>
         <div class="hud-right">
-            <button class="hud-pill hud-btn" id="btn-draw">Draw path</button>
+            <button class="hud-pill hud-btn" id="btn-draw" aria-pressed="false">Draw path</button>
             <button class="hud-pill hud-btn" id="btn-use-path" hidden>Use path</button>
             <button class="hud-pill hud-btn" id="btn-cancel-path" hidden>Cancel</button>
-            <label class="hud-pill" id="waypoint-input" hidden>Waypoint x, y (m)
+            <form class="hud-pill" id="waypoint-input" novalidate hidden>Waypoint X, Y (m)
                 <input id="waypoint-x" type="number" step="any" aria-label="Waypoint X in meters" style="width:4em">
                 <input id="waypoint-y" type="number" step="any" aria-label="Waypoint Y in meters" style="width:4em">
-                <button id="add-waypoint" type="button">Add</button>
-            </label>
-            <button class="hud-pill hud-btn" id="btn-follow">Follow head: on</button>
+                <button id="add-waypoint" type="submit">Add</button>
+            </form>
+            <span class="hud-pill" id="path-count" role="status" hidden></span>
+            <button class="hud-pill hud-btn" id="btn-follow" aria-pressed="true">Follow head: on</button>
             <button class="hud-pill hud-btn" id="btn-reset-cam">Reset View</button>
             {% if not embedded %}
-            <button class="hud-pill hud-btn" onclick="window.close()" style="background-color: var(--color-carbon); color: var(--color-paper-white);">Close</button>
+            <a class="hud-pill hud-btn" id="viewer-back" href="/">Back to dashboard</a>
             {% endif %}
         </div>
     </div>
 
+    <p class="hud-pill" id="path-message" role="status"></p>
+    <p class="hud-pill" id="camera-help">Focus the view. Arrow keys orbit, Shift + Up/Down pans, +/− zooms, Home resets.</p>
     <div class="hud-legend">
-        <span class="legend-tag" style="background-color: var(--color-electric-blue); color: #fff;">● Inflatable Blue Body</span>
-        <span class="legend-tag" style="background-color: var(--color-ember); color: #fff;">● Ember Head</span>
-        <span class="legend-tag" style="background-color: var(--color-sunburst);">● Target Trajectory</span>
+        <span class="legend-tag" style="background-color: var(--color-electric-blue); color: var(--color-carbon);">● Body</span>
+        <span class="legend-tag" style="background-color: var(--color-ember); color: var(--color-carbon);">● Head</span>
+        <span class="legend-tag" style="background-color: var(--color-sunburst);">● Planned path</span>
     </div>
 
     <div id="canvas-container"></div>

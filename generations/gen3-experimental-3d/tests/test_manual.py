@@ -134,15 +134,12 @@ class ControllerApiTests(unittest.TestCase):
         self.addCleanup(self.c.close)
         self.addCleanup(self.planar.close)
         self.client = self.app.test_client()
-        session = self.c.sessions.get_or_create(None)
-        session.update(role='operator', name='offline-test')
-        self.c.sessions.active_operator = dict(session_id=session['session_id'], name='offline-test', last_heartbeat=time.monotonic(), expires_at=time.monotonic() + 30)
-        self.headers = {'X-Session-ID': session['session_id']}
+        self.headers = {}
 
-    def test_viewer_cannot_write_input_or_localization(self):
-        viewer = self.app.test_client()
+    def test_open_local_input_or_localization_without_login(self):
+        client = self.app.test_client()
         for endpoint in ('/api/gen3/controller', '/api/controller', '/api/localization'):
-            self.assertEqual(viewer.post(endpoint, json={}).status_code, 403)
+            self.assertNotEqual(client.post(endpoint, json={}).status_code, 403)
 
     def start_preview(self):
         result = self.client.post('/api/gen3/start', json=dict(mode='gait', execution='preview', request_id='test',
@@ -167,8 +164,8 @@ class ControllerApiTests(unittest.TestCase):
         first = self.start_preview()
         self.c.stop()
         self.c.thread.join(2)
-        original = self.c.start_requests[(self.headers['X-Session-ID'], 'test')]
-        self.c.start(dict(original, request_id='second', input=packet()), session_id=self.headers['X-Session-ID'])
+        original = self.c.start_requests['test']
+        self.c.start(dict(original, request_id='second', input=packet()))
         self.assertNotEqual(first, self.c.active_run_id)
         result = self.client.post('/api/gen3/start', json=original, headers=self.headers)
         self.assertEqual(result.status_code, 202)

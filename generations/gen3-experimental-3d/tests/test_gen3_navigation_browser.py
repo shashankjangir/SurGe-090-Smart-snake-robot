@@ -31,9 +31,6 @@ async def verify(base, initial):
         async def status(route):
             await route.fulfill(json=state)
 
-        async def session(route):
-            await route.fulfill(json=dict(is_current_operator=True,
-                                         current_user=dict(name='Offline UI test', role='operator', session_id='offline-test')))
 
         async def start(route):
             payload = route.request.post_data_json
@@ -41,6 +38,8 @@ async def verify(base, initial):
             positions = [[.2 + b['origin'][0] + b['center'][0] - MODEL['bodies'][0]['center'][0],
                           .05 + b['center'][1], .04 + b['center'][2]] for b in MODEL['bodies']]
             state.update(execution='simulation', busy=True, status='Running', run_id='browser-sim',
+                         stage='motion', simulation_paused=False,
+                         active_settings={'yaw': payload['yaw'], 'pitch': payload['pitch']}, settings_revision=1,
                          simulation_head=dict(position=[.2, .05, .04], quaternion=[0, 0, 0, 1], yaw=0),
                          simulation_links=positions,
                          simulation_poses=[dict(position=position, quaternion=[0, 0, 0, 1]) for position in positions],
@@ -50,19 +49,29 @@ async def verify(base, initial):
 
         async def stop(route):
             state['busy'] = False
+            state['simulation_paused'] = False
             state['status'] = 'Stopped'
             state['simulation_route']['state'] = 'stopped'
             await route.fulfill(json={'success': True})
 
+        async def pause(route):
+            assert route.request.post_data_json['run_id'] == state['run_id']
+            paused = route.request.post_data_json['paused']
+            state.update(simulation_paused=paused, status='Paused' if paused else 'Running')
+            await route.fulfill(json={'success': True})
+
         await page.route('**/api/gen3/status', status)
-        await page.route('**/api/gen3/session', session)
-        await page.route('**/api/gen3/session/heartbeat', session)
         await page.route('**/api/gen3/start', start)
         await page.route('**/api/gen3/stop', stop)
+        await page.route('**/api/gen3/simulation/pause', pause)
+        await page.route('**/api/gen3/apply', lambda route: route.fulfill(
+            json={'status': 'accepted', 'revision': 2, 'transition_duration': 1.5}))
+        await page.route('**/api/gen3/simulation/settings', lambda route: route.fulfill(status=202, json={'success': True}))
         await page.goto(base + '/gen3')
-        await page.wait_for_function("document.querySelector('#sim-model-status').textContent.includes('11 connectors')")
+        await page.locator('#gen3SimCanvas').scroll_into_view_if_needed()
+        await page.wait_for_function("document.querySelector('#sim-model-status').textContent.includes('13 connectors')")
         assert await page.locator('.sim-cad-layer').count() == 1
-        assert 'ID 10: Waveshare bus servo driver + ESP32' in await page.locator('#sim-model-status').text_content()
+        assert 'ID 12: Waveshare bus servo driver + ESP32' in await page.locator('#sim-model-status').text_content()
         canvas = page.locator('#gen3SimCanvas')
         for _ in range(4):
             await canvas.press('+')
@@ -74,15 +83,42 @@ async def verify(base, initial):
         await page.locator('#sim-route-line').click()
         assert len((await page.locator('#sim-route-points').input_value()).splitlines()) == 41
         await page.locator('#sim-camera-mode').select_option('follow')
-        await page.evaluate("window.dispatchEvent(new CustomEvent('surge-session',{detail:{is_current_operator:true}}))")
-        await page.locator('#btn-gen3-sim-start').click()
+        dock = page.locator('#floating-stop-btn')
+        await page.wait_for_function("document.querySelector('#floating-motion-label').textContent === 'Start simulation'")
+        assert await dock.evaluate("el => getComputedStyle(el).backgroundColor") == 'rgb(21, 128, 61)'
+        route_points = page.locator('#sim-route-points')
+        await route_points.evaluate("el => { if (el.closest('details')) el.closest('details').open = true; }")
+        await route_points.focus()
+        assert await route_points.evaluate('el => document.activeElement === el')
+        await page.keyboard.press('Space')
+        assert not writes
+        await page.locator('#sim-route-line').click()
+        await canvas.press('Space')
         await page.wait_for_function("document.querySelector('#sim-route-status').textContent.includes('20%')")
+        assert await dock.evaluate("el => !el.classList.contains('motion-dock-start')")
+        assert await page.locator('#floating-motion-label').text_content() == 'STOP / torque off'
+        await canvas.press('Space')
+        await page.wait_for_function("document.querySelector('#hud-sim-state').textContent === 'Paused'")
+        assert state['busy']
+        await canvas.press('Space')
+        await page.wait_for_function("document.querySelector('#hud-sim-state').textContent === 'Running'")
         assert len(writes) == 1
         assert writes[0]['execution'] == 'simulation'
-        assert writes[0]['speed'] == 1500
+        assert writes[0]['speed'] == 3000
+        assert writes[0]['autonomous_brain'] is True
         assert writes[0]['duration'] == 120
         assert len(writes[0]['simulation_path']) == 41
         assert await page.locator('#sim-route-clear').is_disabled()
+        async with page.expect_request(lambda req: req.url.endswith('/api/gen3/apply')) as gait:
+            await page.locator('#sim-param-yaw-amp').evaluate(
+                "el => { el.value = '25'; el.dispatchEvent(new Event('change', {bubbles:true})); }")
+        assert (await gait.value).post_data_json['settings']['yaw'] == 25
+        async with page.expect_request(lambda req: req.url.endswith('/api/gen3/simulation/settings')) as physics:
+            await page.locator('#sim-param-slope').evaluate(
+                "el => { el.value = '4'; el.dispatchEvent(new Event('change', {bubbles:true})); }")
+        assert (await physics.value).post_data_json == {'run_id': 'browser-sim', 'settings': {'slope_deg': 4}}
+        assert await page.locator('#tab-progress').count() == 0
+        assert await page.locator('#panel-ml-training #ml-btn-train-hardware').count() == 1
         await page.locator('#sim-fullscreen').click()
         await page.wait_for_function('!!document.fullscreenElement')
         assert await page.locator('#sim-fullscreen-stop').is_visible()
@@ -90,6 +126,21 @@ async def verify(base, initial):
         await page.wait_for_function("document.querySelector('#sim-route-status').textContent.includes('stopped')")
         await page.locator('#sim-fullscreen').click()
         await page.wait_for_function('!document.fullscreenElement')
+        await page.wait_for_function("document.querySelector('#floating-motion-label').textContent === 'Start simulation'")
+        await page.locator('#tab-operate').click()
+        assert await page.locator('#floating-motion-label').text_content() == 'Start trial'
+        await page.locator('#tab-simulation').click()
+        await page.evaluate('document.activeElement.blur()')
+        await page.keyboard.down('Space')
+        await page.wait_for_function("document.querySelector('#floating-motion-label').textContent === 'STOP / torque off'")
+        await page.keyboard.down('Space')
+        await page.keyboard.up('Space')
+        assert state['busy']
+        await page.locator('#tab-operate').click()
+        async with page.expect_request(lambda req: req.url.endswith('/api/gen3/stop')):
+            await dock.click()
+        assert len(writes) == 2
+        await page.locator('#tab-simulation').click()
         await page.locator('#sim-camera-mode').select_option('overview')
         await page.locator('#sim-canvas-hub').screenshot(path=str(OUT / 'navigation-desktop.png'))
         for width in [1280, 1024, 768, 390, 320]:

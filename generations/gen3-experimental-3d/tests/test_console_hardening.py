@@ -1,5 +1,4 @@
 """Regression checks for the independent console review; no physical transport."""
-import copy
 import importlib.util
 import json
 import math
@@ -35,13 +34,6 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.addCleanup(self.control.close)
         self.client = self.app.test_client()
 
-    def operator(self, name='Shashank'):
-        user = self.client.get('/api/gen3/session').get_json()['current_user']
-        headers = {'X-Session-ID': user['session_id']}
-        res = self.client.post('/api/gen3/session/login', json={'name': name, 'password': 'test-only-operator-password'}, headers=headers)
-        self.assertEqual(res.status_code, 200)
-        return user, headers
-
     def generator(self):
         p = dict(yaw=math.radians(5), pitch=0, bias=0, frequency=.1, lag=0, offset=0, speed=100)
         gen = GaitMotionGenerator(self.config, p, 30, 2)
@@ -49,64 +41,28 @@ class ConsoleHardeningTests(unittest.TestCase):
             gen.evaluate(i / 100)
         return gen
 
-    def test_viewer_calling_mutating_endpoints_rejected(self):
-        user = self.client.get('/api/gen3/session').get_json()['current_user']
-        viewer_headers = {'X-Session-ID': user['session_id']}
+    def test_local_mutating_endpoints_accessible_without_login(self):
         for endpoint in ('start', 'apply', 'map', 'presets', 'firmware/build', 'diagnostics', 'center'):
-            res = self.client.post('/api/gen3/' + endpoint, json={}, headers=viewer_headers)
-            self.assertEqual(res.status_code, 403)
-            self.assertIn('Operator mode required', res.get_json()['error'])
-        del_res = self.client.delete('/api/gen3/presets/test', headers=viewer_headers)
-        self.assertEqual(del_res.status_code, 403)
-        self.assertIn('Operator mode required', del_res.get_json()['error'])
+            res = self.client.post('/api/gen3/' + endpoint, json={})
+            self.assertNotEqual(res.status_code, 403)
 
-        # Shared hardware port and motion require operator
-        connect_hw = self.client.post('/api/connect', json={'engine': 'HARDWARE', 'port': 'COM6'}, headers=viewer_headers)
-        self.assertEqual(connect_hw.status_code, 403)
-        self.assertIn('Operator mode required', connect_hw.get_json()['error'])
-        self.app.config['CONTROL'].state['engine'] = 'HARDWARE'
-        start_hw = self.client.post('/api/start', json={}, headers=viewer_headers)
-        self.assertEqual(start_hw.status_code, 403)
-        self.assertIn('Operator mode required', start_hw.get_json()['error'])
-        self.app.config['CONTROL'].state['engine'] = 'SIM'
-
-        connect_st3215 = self.client.post('/api/connect', json={'engine': 'ST3215'}, headers=viewer_headers)
-        self.assertEqual(connect_st3215.status_code, 403)
-        self.app.config['CONTROL'].state['engine'] = 'ST3215'
-        for endpoint in ('start', 'controller', 'params'):
-            self.assertEqual(self.client.post('/api/' + endpoint, json={}, headers=viewer_headers).status_code, 403)
-        self.app.config['CONTROL'].state['engine'] = 'SIM'
-        for endpoint in ('start', 'controller', 'params', 'set_path'):
-            self.assertEqual(self.client.post('/api/' + endpoint, json={}, headers=viewer_headers).status_code, 403)
-
-    def test_planar_connection_requires_operator_for_both_engines_and_disconnect(self):
-        viewer = self.client.get('/api/gen3/session').get_json()['current_user']
-        headers = {'X-Session-ID': viewer['session_id']}
+    def test_planar_connection_disconnects_on_engine_switch(self):
         runtime = self.app.config['CONTROL']
         with patch.object(runtime, 'connect', return_value=(True, 'Connected')) as connect, \
              patch.object(runtime, 'disconnect') as disconnect:
-            for payload in ({}, {'engine': 'SIM'}, {'engine': 'HARDWARE', 'port': 'COM6'}):
-                self.assertEqual(self.client.post('/api/connect', json=payload, headers=headers).status_code, 403)
-            runtime.state['is_running'] = True
-            self.assertEqual(self.client.post('/api/connect', json={}, headers=headers).status_code, 403)
-            disconnect.assert_not_called()
-            runtime.state['is_running'] = False
-            _, operator_headers = self.operator()
             for engine in ('SIM', 'HARDWARE'):
-                self.assertEqual(self.client.post('/api/connect', json={'engine': engine}, headers=operator_headers).status_code, 200)
+                self.assertEqual(self.client.post('/api/connect', json={'engine': engine}).status_code, 200)
             self.assertEqual(connect.call_count, 2)
             runtime.state['is_running'] = True
-            self.assertEqual(self.client.post('/api/connect', json={}, headers=operator_headers).status_code, 200)
+            self.assertEqual(self.client.post('/api/connect', json={}).status_code, 200)
             disconnect.assert_called_once()
             runtime.state['is_running'] = False
 
-    def test_viewer_stop_works(self):
-        user = self.client.get('/api/gen3/session').get_json()['current_user']
-        viewer_headers = {'X-Session-ID': user['session_id']}
-        res1 = self.client.post('/api/gen3/stop', json={}, headers=viewer_headers)
+    def test_public_stop_works(self):
+        res1 = self.client.post('/api/gen3/stop', json={})
         self.assertEqual(res1.status_code, 200)
         self.assertTrue(res1.get_json()['success'])
-        res2 = self.client.post('/api/stop', json={}, headers=viewer_headers)
+        res2 = self.client.post('/api/stop', json={})
         self.assertEqual(res2.status_code, 200)
         self.assertTrue(res2.get_json()['success'])
 
@@ -124,40 +80,10 @@ class ConsoleHardeningTests(unittest.TestCase):
         thread.join(1)
         self.assertTrue(finished.is_set())
 
-    def test_default_lease_and_cookie_safety(self):
-        self.assertEqual(self.control.sessions.lease_timeout, 1800.0)
-        self.assertIsNone(self.control.sessions.motion_timeout)
-        cookie = self.client.get('/api/gen3/session').headers['Set-Cookie']
-        self.assertIn('HttpOnly', cookie)
-        self.assertIn('SameSite=Lax', cookie)
-
-    def test_every_mutation_rejects_viewer_forged_and_expired_sessions(self):
-        public = {'/api/stop', '/api/gen3/stop'}
-        routes = [(rule.rule.replace('<name>', 'audit').replace('<run_id>', 'web-audit'), method)
-                  for rule in self.app.url_map.iter_rules()
-                  for method in rule.methods & {'POST', 'PUT', 'PATCH', 'DELETE'}
-                  if not rule.rule.startswith('/api/gen3/session') and rule.rule not in public]
-        user, _ = self.operator()
-        self.control.sessions.active_operator['expires_at'] = 0
-        for headers in ({}, {'X-Session-ID': 'operator'}, {'X-Session-ID': user['session_id']}):
-            with self.app.test_client() as client:
-                for route, method in routes:
-                    with self.subTest(route=route, method=method, headers=headers):
-                        response = client.open(route, method=method, json={}, headers=headers)
-                        self.assertEqual(response.status_code, 403)
-                        expected = ('Open the controller link shown on the laptop dashboard'
-                                    if route == '/api/phone/input' else 'Operator mode required')
-                        self.assertEqual(response.get_json()['error'], expected)
-
-    def test_cross_origin_actions_and_malformed_objects(self):
-        self.operator()
-        for route in ('/api/start', '/api/params', '/api/gen3/session/login', '/api/gen3/session/heartbeat'):
-            response = self.client.post(route, json={}, headers={'Origin': 'https://untrusted.example'})
-            self.assertEqual(response.status_code, 403)
-        for route in ('/api/params', '/api/controller', '/api/gen3/session/login', '/api/gen3/map'):
+    def test_malformed_objects_rejected(self):
+        for route in ('/api/params', '/api/controller', '/api/gen3/map'):
             self.assertEqual(self.client.post(route, json=[1]).status_code, 400)
-        self.assertEqual(self.client.post('/api/params', json={'amp': .5},
-                                         headers={'Origin': 'http://localhost'}).status_code, 200)
+        self.assertEqual(self.client.post('/api/params', json={'amp': .5}).status_code, 200)
 
     def test_either_public_stop_stops_both_generations(self):
         runtime = self.app.config['CONTROL']
@@ -169,44 +95,13 @@ class ConsoleHardeningTests(unittest.TestCase):
                 pause.assert_called_once()
                 self.assertTrue(self.control.cancel.is_set())
 
-    def test_planar_expiry_stops_without_requests_and_blocks_handoff(self):
-        from unittest.mock import Mock
-        runtime = self.app.config['CONTROL']
-        user, _ = self.operator()
-        fake = Mock()
-        runtime.iface = fake
-        runtime.state.update(is_running=True, is_paused=True)
-        self.assertEqual(self.client.post('/api/start', json={}).status_code, 200)
-        self.assertEqual(runtime.owner_session, user['session_id'])
-        self.assertEqual(self.client.post('/api/gen3/session/logout', json={}).status_code, 409)
-        self.control.sessions.active_operator['expires_at'] = 0
-        self.assertFalse(self.client.post('/api/gen3/session/heartbeat', json={}).get_json()['active'])
-        for client in (self.client, self.app.test_client()):
-            self.assertEqual(client.post('/api/gen3/session/login', json={
-                'name': 'Shashank', 'password': 'test-only-operator-password'}).status_code, 401)
-        runtime.tick(.02)
-        fake.stop.assert_called_once()
-        fake.write_positions.assert_not_called()
-        self.assertTrue(runtime.state['is_paused'])
-        self.assertEqual(self.client.post('/api/params', json={'amp': .5}).status_code, 403)
-
-    def test_missing_or_corrupt_credentials_fail_closed(self):
-        from surge_control.session import SessionManager
-        config = self.path.parent / 'operators.json'
-        for content in (None, '{', '{}', '{"password": 123}'):
-            if content is not None:
-                config.write_text(content)
-            manager = SessionManager(config_path=config)
-            self.assertFalse(manager.authenticate('Shashank', 'test-only-operator-password')[0])
-
     def test_authorized_commissioning_routes_dispatch_without_physical_transport(self):
-        user, _ = self.operator()
         for mode in ('read', 'align', 'jog', 'gait', 'center'):
             route = '/api/gen3/center' if mode == 'center' else '/api/gen3/start'
             payload = dict(mode=mode, execution='hardware', port='FAKE', request_id='audit-' + mode)
             with patch.object(self.control, 'start', return_value='offline-run') as start:
                 self.assertEqual(self.client.post(route, json=payload).status_code, 202)
-                start.assert_called_once_with(payload, session_id=user['session_id'])
+                start.assert_called_once_with(payload)
         for route, method, payload, result in (
             ('diagnostics', 'read_diagnostics', {'port': 'FAKE'}, {'servos': {}}),
             ('simulation/connect', 'connect_simulation', {}, None),
@@ -217,80 +112,21 @@ class ConsoleHardeningTests(unittest.TestCase):
                 handler.assert_called_once()
         with patch.object(self.control.firmware, 'build') as build:
             self.assertEqual(self.client.post('/api/gen3/firmware/build', json={'env': 'receiver_gen2_1'}).status_code, 200)
-            build.assert_called_once_with('receiver_gen2_1', operator_name='Shashank')
-
-    def test_authentication_validation_and_all_operators(self):
-        # Invalid operator name
-        bad_name = self.client.post('/api/gen3/session/login', json={'name': 'Unknown', 'password': 'test-only-operator-password'})
-        self.assertEqual(bad_name.status_code, 401)
-        self.assertIn('Invalid operator name', bad_name.get_json()['error'])
-
-        # Wrong password
-        bad_pw = self.client.post('/api/gen3/session/login', json={'name': 'Shashank', 'password': 'wrong'})
-        self.assertEqual(bad_pw.status_code, 401)
-        self.assertIn('Incorrect password', bad_pw.get_json()['error'])
-
-        # All three operators can log in (including case-insensitive)
-        for name in ('Shashank', 'bhavesh', 'MAHIMA'):
-            app_inst = self.app.config['GEN3']
-            app_inst.sessions.active_operator = None
-            res = self.client.post('/api/gen3/session/login', json={'name': name, 'password': 'test-only-operator-password'})
-            self.assertEqual(res.status_code, 200)
-            self.assertTrue(res.get_json()['success'])
-            self.assertEqual(res.get_json()['role'], 'operator')
-
-    def test_second_operator_becomes_viewer_and_handoff_rules(self):
-        client1 = self.app.test_client()
-        client2 = self.app.test_client()
-
-        # Shashank logs in
-        r1 = client1.post('/api/gen3/session/login', json={'name': 'Shashank', 'password': 'test-only-operator-password'})
-        self.assertEqual(r1.status_code, 200)
-        self.assertEqual(r1.get_json()['role'], 'operator')
-
-        # Bhavesh logs in while Shashank is active -> becomes viewer
-        r2 = client2.post('/api/gen3/session/login', json={'name': 'Bhavesh', 'password': 'test-only-operator-password'})
-        self.assertEqual(r2.status_code, 200)
-        self.assertEqual(r2.get_json()['role'], 'viewer')
-        self.assertIn('Shashank is currently operating', r2.get_json()['message'])
-
-        # Handoff blocked if busy with motion
-        self.control.state['busy'] = True
-        logout_blocked = client1.post('/api/gen3/session/logout', json={})
-        self.assertEqual(logout_blocked.status_code, 409)
-
-        # Stop motion allows logout and handoff
-        self.control.state['busy'] = False
-        logout_ok = client1.post('/api/gen3/session/logout', json={})
-        self.assertEqual(logout_ok.status_code, 200)
-
-        # Now Bhavesh can become operator
-        r3 = client2.post('/api/gen3/session/login', json={'name': 'Bhavesh', 'password': 'test-only-operator-password'})
-        self.assertEqual(r3.status_code, 200)
-        self.assertEqual(r3.get_json()['role'], 'operator')
-
-    def test_password_never_exposed_in_api_or_logs(self):
-        user, _ = self.operator()
-        status_dump = json.dumps(self.client.get('/api/gen3/status').get_json())
-        session_dump = json.dumps(self.client.get('/api/gen3/session').get_json())
-        self.assertNotIn('test-only-operator-password', status_dump)
-        self.assertNotIn('test-only-operator-password', session_dump)
+            build.assert_called_once_with('receiver_gen2_1')
 
     def test_malformed_payload_and_commissioning_speed_rejected(self):
-        _, headers = self.operator()
-        self.assertEqual(self.client.post('/api/gen3/start', json=[1], headers=headers).status_code, 400)
+        self.assertEqual(self.client.post('/api/gen3/start', json=[1]).status_code, 400)
         self.assertEqual(self.client.post('/api/gen3/start', json=dict(
             mode='align', execution='hardware', port='FAKE', speed=1500,
-            request_id='commission'), headers=headers).status_code, 400)
+            request_id='commission')).status_code, 400)
         self.assertFalse(self.control.state['busy'])
         with self.assertRaises(ValueError):
             self.generator().request_update('bad', 1, None, 4)
 
     def test_apply_requires_explicit_revision(self):
-        _, headers = self.operator()
         self.control.active_run_id = 'web-test'
         response = self.client.post('/api/gen3/apply', json=dict(
-            run_id='web-test', request_id='apply', settings={}), headers=headers)
+            run_id='web-test', request_id='apply', settings={}))
         self.assertEqual(response.status_code, 400)
 
     def test_dashboard_assets_are_utf8(self):
@@ -300,35 +136,30 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.assertEqual(self.client.get('/gen3').status_code, 200)
 
     def test_default_presets_validate_and_numeric_strings_rejected(self):
-        for preset in DEFAULT_PRESETS:
-            self.control.save_preset(copy.deepcopy(preset))
+        for preset in self.control.get_presets():
+            saved = {k: v for k, v in preset.items() if k != 'simulation_only'}
+            with self.subTest(preset=preset['name']):
+                if preset.get('simulation_only'):
+                    with self.assertRaisesRegex(ValueError, 'speed'):
+                        self.control.save_preset(saved)
+                else:
+                    self.control.save_preset(saved)
         preset = dict(DEFAULT_PRESETS[0], yaw='0')
         with self.assertRaises(ValueError):
             self.control.save_preset(preset)
 
-    def test_login_and_claim_share_transport_checks(self):
-        credentials = {'name': 'Shashank', 'password': 'transport-test-only'}
-        remote = {'REMOTE_ADDR': '192.0.2.44'}
-        with patch.dict(self.control.sessions._config, password=credentials['password']):
-            for action in ('login', 'claim'):
-                with self.subTest(action=action):
-                    path = '/api/gen3/session/' + action
-                    self.assertEqual(self.client.post(path, json=credentials, environ_overrides=remote).status_code, 403)
-                    self.assertEqual(self.client.post(path, json=credentials, base_url='https://localhost',
-                                                      environ_overrides=remote).status_code, 200)
-
     def test_damaged_preset_file_is_never_overwritten(self):
-        _, headers = self.operator()
         endpoint = '/api/gen3/presets'
-        self.assertEqual(self.client.get(endpoint).get_json()['presets'], DEFAULT_PRESETS)
+        defaults = self.client.get(endpoint).get_json()['presets']
+        self.assertEqual([{k: v for k, v in p.items() if k != 'simulation_only'} for p in defaults], DEFAULT_PRESETS)
         path = self.path.parent / 'runs' / 'presets.json'
         path.parent.mkdir()
         for damaged in (b'{broken', b'\xff', b'{}', b'[{}]'):
             with self.subTest(damaged=damaged):
                 path.write_bytes(damaged)
                 self.assertEqual(self.client.get(endpoint).status_code, 409)
-                self.assertEqual(self.client.post(endpoint, json=DEFAULT_PRESETS[0], headers=headers).status_code, 409)
-                self.assertEqual(self.client.delete(endpoint + '/missing', headers=headers).status_code, 409)
+                self.assertEqual(self.client.post(endpoint, json=DEFAULT_PRESETS[0]).status_code, 409)
+                self.assertEqual(self.client.delete(endpoint + '/missing').status_code, 409)
                 self.assertEqual(path.read_bytes(), damaged)
         path.write_bytes(b'[]')
         self.assertEqual(self.client.get(endpoint).get_json()['presets'], [])
@@ -336,12 +167,12 @@ class ConsoleHardeningTests(unittest.TestCase):
     def test_dashboard_gait_limit_matches_start_and_live_apply(self):
         from gait import GAIT_ANGLE_LIMIT_DEG
 
+        self.assertEqual(GAIT_ANGLE_LIMIT_DEG, 90)
         html = self.client.get('/gen3').get_data(as_text=True)
         for field in ('yaw', 'pitch', 'bias', 'sim-param-yaw-amp', 'sim-param-pitch-amp',
                       'runs-sim-yaw', 'runs-sim-pitch'):
             self.assertRegex(html, rf'id="{field}"[^>]*max="{GAIT_ANGLE_LIMIT_DEG}"')
-        _, headers = self.operator()
-        rejected = self.client.post('/api/gen3/start', headers=headers, json={
+        rejected = self.client.post('/api/gen3/start', json={
             'mode': 'gait', 'execution': 'preview', 'yaw': GAIT_ANGLE_LIMIT_DEG + 1,
             'request_id': 'gait-angle-limit',
         })
@@ -351,16 +182,15 @@ class ConsoleHardeningTests(unittest.TestCase):
             self.generator().request_update('gait-angle', 1, {'yaw': GAIT_ANGLE_LIMIT_DEG + 1}, 4)
 
     def test_preset_save_rejects_stale_snapshot_without_overwriting(self):
-        _, headers = self.operator()
         before = self.path.read_bytes()
         preset = dict(DEFAULT_PRESETS[0], name='test draft')
-        create = self.client.post('/api/gen3/presets', json={'preset': preset, 'expected': None}, headers=headers)
+        create = self.client.post('/api/gen3/presets', json={'preset': preset, 'expected': None})
         self.assertEqual(create.status_code, 200)
         changed = dict(preset, description='Edited draft')
-        stale = self.client.post('/api/gen3/presets', json={'preset': changed, 'expected': None}, headers=headers)
+        stale = self.client.post('/api/gen3/presets', json={'preset': changed, 'expected': None})
         self.assertEqual(stale.status_code, 409)
         self.assertEqual(next(p for p in self.control.get_presets() if p['name'] == preset['name']), preset)
-        replace = self.client.post('/api/gen3/presets', json={'preset': changed, 'expected': preset}, headers=headers)
+        replace = self.client.post('/api/gen3/presets', json={'preset': changed, 'expected': preset})
         self.assertEqual(replace.status_code, 200)
         self.assertEqual(next(p for p in self.control.get_presets() if p['name'] == preset['name']), changed)
         self.assertEqual(self.path.read_bytes(), before)
@@ -372,18 +202,15 @@ class ConsoleHardeningTests(unittest.TestCase):
             def __init__(self, *args): self.closed = False; self.instances.append(self)
             def connect(self): return True, 'ready'
             def disconnect(self): self.closed = True
-        viewer = self.client.get('/api/gen3/session').get_json()['current_user']
-        self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}, headers={'X-Session-ID': viewer['session_id']}).status_code, 403)
-        _, headers = self.operator()
         with patch.dict(sys.modules, {'simulation': types.SimpleNamespace(SimulationInterface=Sim)}):
-            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}, headers=headers).status_code, 202)
+            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}).status_code, 202)
             self.control.simulation_thread.join(1)
             self.assertEqual(self.control.snapshot()['simulation_state'], 'connected')
             self.path.write_text(self.path.read_text() + ' ')
-            response = self.client.post('/api/gen3/start', headers=headers, json={'request_id':'stale', 'mode':'gait', 'execution':'simulation', 'simulation_tracking': {'tracking_error': 100, 'tracking_timeout': .5, 'verified': True}})
+            response = self.client.post('/api/gen3/start', json={'request_id':'stale', 'mode':'gait', 'execution':'simulation', 'simulation_tracking': {'tracking_error': 100, 'tracking_timeout': .5, 'verified': True}})
             self.assertEqual(response.status_code, 409)
             self.assertIn('joint map changed', response.get_json()['error'])
-            self.assertEqual(self.client.post('/api/gen3/simulation/disconnect', json={}, headers=headers).status_code, 200)
+            self.assertEqual(self.client.post('/api/gen3/simulation/disconnect', json={}).status_code, 200)
             self.assertTrue(Sim.instances[0].closed)
             self.assertEqual(self.control.snapshot()['simulation_state'], 'disconnected')
 
@@ -394,9 +221,8 @@ class ConsoleHardeningTests(unittest.TestCase):
             def __init__(self, *args): self.closed = False; self.instances.append(self)
             def connect(self): raise RuntimeError('mock connection failed')
             def disconnect(self): self.closed = True
-        _, headers = self.operator()
         with patch.dict(sys.modules, {'simulation': types.SimpleNamespace(SimulationInterface=Sim)}):
-            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}, headers=headers).status_code, 202)
+            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}).status_code, 202)
             self.control.simulation_thread.join(1)
             state = self.control.snapshot()
             self.assertEqual(state['simulation_state'], 'error')
@@ -409,9 +235,8 @@ class ConsoleHardeningTests(unittest.TestCase):
             def __init__(self, *args): pass
             def connect(self): raise ModuleNotFoundError("No module named 'pybullet'")
             def disconnect(self): pass
-        _, headers = self.operator()
         with patch.dict(sys.modules, {'simulation': types.SimpleNamespace(SimulationInterface=Sim)}):
-            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}, headers=headers).status_code, 202)
+            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}).status_code, 202)
             self.control.simulation_thread.join(1)
         state = self.control.snapshot()
         self.assertEqual(state['simulation_state'], 'error')
@@ -427,9 +252,8 @@ class ConsoleHardeningTests(unittest.TestCase):
             def __init__(self, *args): self.closed = False; self.instances.append(self)
             def connect(self): entered.set(); release.wait(1); return True, 'ready'
             def disconnect(self): self.closed = True
-        _, headers = self.operator()
         with patch.dict(sys.modules, {'simulation': types.SimpleNamespace(SimulationInterface=Sim)}):
-            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}, headers=headers).status_code, 202)
+            self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}).status_code, 202)
             self.assertTrue(entered.wait(1))
             self.assertEqual(self.client.post('/api/gen3/stop', json={}).status_code, 200)
             release.set()
@@ -439,22 +263,21 @@ class ConsoleHardeningTests(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec('pybullet'), 'PyBullet unavailable')
     def test_headless_simulation_start_stop_and_cleanup(self):
-        _, headers = self.operator()
         before = self.path.read_bytes()
-        self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}, headers=headers).status_code, 202)
+        self.assertEqual(self.client.post('/api/gen3/simulation/connect', json={}).status_code, 202)
         self.control.simulation_thread.join(5)
         self.assertEqual(self.control.snapshot()['simulation_state'], 'connected')
         body = dict(request_id='simulation-test', mode='gait', execution='simulation', yaw=1, pitch=0, duration=4,
                     simulation_tracking={'tracking_error': 33, 'tracking_timeout': 1.2, 'verified': True})
-        self.assertEqual(self.client.post('/api/gen3/start', json=body, headers=headers).status_code, 202)
+        self.assertEqual(self.client.post('/api/gen3/start', json=body).status_code, 202)
         self.assertEqual(self.client.post('/api/gen3/stop', json={}).status_code, 200)
         self.control.thread.join(5)
         self.assertFalse(self.control.state['busy'])
         self.assertEqual(self.control.state['simulation_state'], 'connected')
         manifest = json.loads((self.path.parent / 'runs' / (self.control.active_run_id + '.json')).read_text())
         self.assertEqual(manifest['simulation_tracking'], {'tracking_error': 33, 'tracking_timeout': 1.2})
-        self.assertEqual(self.client.post('/api/gen3/start', json=dict(body, request_id='simulation-disconnect'), headers=headers).status_code, 202)
-        self.assertEqual(self.client.post('/api/gen3/simulation/disconnect', json={}, headers=headers).status_code, 200)
+        self.assertEqual(self.client.post('/api/gen3/start', json=dict(body, request_id='simulation-disconnect')).status_code, 202)
+        self.assertEqual(self.client.post('/api/gen3/simulation/disconnect', json={}).status_code, 200)
         self.control.thread.join(5)
         self.assertEqual(self.control.snapshot()['simulation_state'], 'disconnected', self.control.snapshot())
         self.assertIsNone(self.control.simulation)
@@ -502,6 +325,7 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.assertEqual(settings['yaw'], 1)
         self.assertEqual(settings['lag'], 90)
         self.assertEqual(settings['speed'], 500)
+        self.assertEqual(settings['pitch_freq_ratio'], 1)
 
     def test_run_timer_uses_monotonic_time_and_freezes_after_completion(self):
         self.assertEqual(self.control.snapshot()['elapsed_seconds'], 0)
@@ -517,25 +341,6 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.assertEqual(finished['motion_duration'], 4)
         with patch('surge_control.gen3.time.monotonic', return_value=999999999):
             self.assertEqual(self.control.snapshot()['elapsed_seconds'], finished['elapsed_seconds'])
-
-    def test_lease_expiry_stops_without_http_polling(self):
-        class Fake:
-            def __init__(self): self.positions = {i: 2048 for i in range(1, 13)}; self.closed = False
-            def connect(self): return True, 'fake'
-            def start(self): pass
-            def write_positions(self, positions, speed): self.positions.update(positions)
-            def read_telemetry(self): return {i: dict(valid=True, position=p) for i, p in self.positions.items()}
-            def disconnect(self): self.closed = True
-        fake = Fake()
-        self.control.hardware_factory = lambda **kw: fake
-        self.control.sessions.lease_timeout = .08
-        user, _ = self.operator()
-        self.control.start(dict(mode='gait', execution='hardware', port='FAKE', yaw=5, pitch=0), session_id=user['session_id'])
-        self.control.thread.join(1)
-        self.assertFalse(self.control.thread.is_alive())
-        self.assertTrue(self.control.cancel.is_set())
-        self.assertTrue(fake.closed)
-        self.assertFalse(self.control.sessions.heartbeat(user['session_id'])['active'])
 
     def test_lag_transition_is_bounded_or_rejected(self):
         gen = self.generator()
@@ -564,12 +369,45 @@ class ConsoleHardeningTests(unittest.TestCase):
         fresh.evaluate(4 + res['transition_duration'] + 0.1)
         self.assertEqual(fresh.applied_settings['speed'], 120)
 
+    def test_live_apply_rejects_pitch_ratio_demand_without_changing_revision_or_journal(self):
+        settings = dict(yaw=0., pitch=math.radians(5), bias=0., frequency=-.4, lag=0., offset=0., speed=2144)
+        gen = GaitMotionGenerator(self.config, settings, 40, 2)
+        gen.pitch_freq_ratio = 2.5
+        gen.evaluate(5)
+        self.control.motion_generator = gen
+        self.control.active_run_id = 'current'
+        self.control.state['busy'] = True
+        self.control.active_run_log = self.path.parent / 'current.csv'
+        response = self.client.post('/api/gen3/apply', json=dict(
+            run_id='current', request_id='high-pitch', expected_revision=1, settings={'pitch': 50}
+        ))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('speed envelope', response.get_json()['error'])
+        self.assertEqual(gen.current_revision, 1)
+        self.assertIsNone(gen.transition)
+        self.assertFalse(self.control.active_run_log.with_suffix('.events.jsonl').exists())
+        self.control.state['busy'] = False
+
+        gen.pitch_freq_ratio = 1
+        self.assertEqual(gen.request_update('same-pitch', 1, {'pitch': 50}, 5)['status'], 'accepted')
+
+    def test_live_phase_transition_accounts_for_high_pitch_ratio(self):
+        settings = dict(yaw=0., pitch=math.radians(20), bias=0., frequency=-.2, lag=0., offset=0., speed=1200)
+        gen = GaitMotionGenerator(self.config, settings, 40, 2)
+        gen.pitch_freq_ratio = 2.5
+        gen.evaluate(5)
+        duration = gen.request_update('phase', 1, {'lag': 60, 'offset': -15}, 5)['transition_duration']
+        previous = gen.evaluate(5)[0]
+        for i in range(1, math.ceil(duration * 100) + 1):
+            targets, _ = gen.evaluate(5 + i / 100)
+            self.assertLessEqual(max(abs(targets[k] - previous[k]) for k in targets), 13)
+            previous = targets
+
     def test_stop_latches_and_wrong_run_cannot_apply(self):
-        _, headers = self.operator()
         self.control.state['busy'] = True
         self.control.active_run_id = 'current'
         self.control.motion_generator = self.generator()
-        response = self.client.post('/api/gen3/apply', headers=headers, json=dict(run_id='old', request_id='a', expected_revision=1, settings={'yaw': 6}))
+        response = self.client.post('/api/gen3/apply', json=dict(run_id='old', request_id='a', expected_revision=1, settings={'yaw': 6}))
         self.assertEqual(response.status_code, 400)
         self.control.stop()
         with self.assertRaisesRegex(RuntimeError, 'No active'):
@@ -577,11 +415,10 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.control.state['busy'] = False
 
     def test_live_speed_factor_update_via_api(self):
-        _, headers = self.operator()
         self.control.state['busy'] = True
         self.control.active_run_id = 'current'
         self.control.motion_generator = self.generator()
-        response = self.client.post('/api/gen3/apply', headers=headers, json=dict(
+        response = self.client.post('/api/gen3/apply', json=dict(
             run_id='current',
             request_id='speed-change-1',
             expected_revision=1,
@@ -593,7 +430,7 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.assertIn('transition_duration', data)
         self.control.motion_generator.evaluate(4 + data['transition_duration'] + 0.1)
         self.assertEqual(self.control.motion_generator.applied_settings['speed'], 3000)
-        rejected = self.client.post('/api/gen3/apply', headers=headers, json=dict(
+        rejected = self.client.post('/api/gen3/apply', json=dict(
             run_id='current', request_id='speed-over-limit', expected_revision=2,
             settings={'speed': 3001}
         ))
@@ -603,8 +440,7 @@ class ConsoleHardeningTests(unittest.TestCase):
         self.control.state['busy'] = False
 
     def test_calibration_revision_required_and_signed_annotations(self):
-        _, headers = self.operator()
-        self.assertEqual(self.client.post('/api/gen3/map', json=self.config, headers=headers).status_code, 400)
+        self.assertEqual(self.client.post('/api/gen3/map', json=self.config).status_code, 400)
         runs = self.path.parent / 'runs'; runs.mkdir()
         record = runs / 'web-123.json'; record.write_text('{"speed":100}')
         self.control.annotate_run('web-123', displacement_cm=-5, notes='backward')
@@ -615,11 +451,10 @@ class ConsoleHardeningTests(unittest.TestCase):
             self.control.annotate_run('../joint_map', notes='bad')
 
     def test_firmware_unavailable_and_start_excludes_build(self):
-        _, headers = self.operator()
         with patch.object(self.control.firmware, 'upload') as upload:
             for payload in ({}, dict(confirm_board=True, confirm_power=True, confirm_risk=True, env='receiver_gen2_1', port='FAKE')):
                 with self.subTest(payload=payload):
-                    response = self.client.post('/api/gen3/firmware/upload', headers=headers, json=payload)
+                    response = self.client.post('/api/gen3/firmware/upload', json=payload)
                     self.assertEqual(response.status_code, 400)
                     self.assertIn('unavailable', response.get_json()['error'])
             upload.assert_not_called()
@@ -640,7 +475,7 @@ class ConsoleHardeningTests(unittest.TestCase):
     def test_start_history_evicts_oldest_without_losing_recent_retries(self):
         data = dict(mode='gait', execution='preview', yaw=1, pitch=0, duration=4, request_id='new')
         for index in range(1000):
-            key = (None, str(index))
+            key = str(index)
             self.control.start_requests[key] = dict(data, request_id=str(index))
             self.control.start_run_ids[key] = f'web-{index}'
         with patch.object(self.control, '_run'):
@@ -648,33 +483,13 @@ class ConsoleHardeningTests(unittest.TestCase):
             self.control.thread.join(1)
         self.assertEqual(len(self.control.start_requests), 1000)
         self.assertEqual(len(self.control.start_run_ids), 1000)
-        self.assertNotIn((None, '0'), self.control.start_requests)
-        self.assertNotIn((None, '0'), self.control.start_run_ids)
+        self.assertNotIn('0', self.control.start_requests)
+        self.assertNotIn('0', self.control.start_run_ids)
         self.assertEqual(self.control.start(data), run_id)
         recent = dict(data, request_id='999')
         self.assertEqual(self.control.start(recent), 'web-999')
         with self.assertRaises(ValueError):
             self.control.start(dict(recent, yaw=2))
-
-    def test_idle_viewers_expire_without_removing_operator_or_current_viewer(self):
-        from surge_control.session import SessionManager
-
-        sessions = SessionManager(lease_timeout=None)
-        with patch.dict(sessions._config, password='test-only'):
-            with patch('surge_control.session.time.monotonic', return_value=1):
-                viewer = sessions.get_or_create()
-                operator = sessions.get_or_create()
-                active = sessions.get_or_create()
-                self.assertTrue(sessions.login(operator['session_id'], 'Shashank', 'test-only')['success'])
-            later = 1 + sessions.VIEWER_IDLE_TIMEOUT
-            with patch('surge_control.session.time.monotonic', return_value=later - 1):
-                sessions.get_or_create(active['session_id'])
-            with patch('surge_control.session.time.monotonic', return_value=later + 60):
-                sessions.check_lease_expiry()
-                self.assertNotIn(viewer['session_id'], sessions.sessions)
-                self.assertIn(active['session_id'], sessions.sessions)
-                self.assertIn(operator['session_id'], sessions.sessions)
-                self.assertTrue(sessions.is_operator(operator['session_id']))
 
     def test_report_reflects_outcome_and_sample_changes(self):
         runtime = self.app.config['CONTROL']
@@ -702,55 +517,6 @@ class ConsoleHardeningTests(unittest.TestCase):
             self.control.thread.join(1)
         self.assertEqual(calls, [{i: 2048 for i in range(1, 13)}])
 
-
-
-    def test_simulation_disconnects_automatically_when_operator_mode_closes(self):
-        # 1. Gen 3 and Planar simulation disconnect on logout
-        user, headers = self.operator()
-        runtime = self.app.config['CONTROL']
-        runtime.state.update(is_running=True, is_paused=True, engine='SIM')
-        runtime.iface = type('SimIface', (), {'disconnect': lambda self: None})()
-
-        fake_sim = type('FakeSim', (), {'disconnect': lambda self: None})()
-        self.control.simulation = fake_sim
-        self.control.state['simulation_state'] = 'connected'
-
-        res = self.client.post('/api/gen3/session/logout', json={}, headers=headers)
-        self.assertEqual(res.status_code, 200)
-        self.assertEqual(self.control.state['simulation_state'], 'disconnected')
-        self.assertIsNone(self.control.simulation)
-        self.assertFalse(runtime.state['is_running'])
-
-        # 2. Simulation disconnects on lease expiry
-        user, headers = self.operator()
-        self.control.simulation = type('FakeSim', (), {'disconnect': lambda self: None})()
-        self.control.state['simulation_state'] = 'connected'
-        runtime.state.update(is_running=True, is_paused=True, engine='SIM')
-        runtime.iface = type('SimIface', (), {'disconnect': lambda self: None})()
-
-        self.control.sessions.active_operator['expires_at'] = 0
-        snap = self.control.snapshot()
-        self.assertEqual(snap['simulation_state'], 'disconnected')
-        self.assertIsNone(self.control.simulation)
-        self.assertFalse(runtime.state['is_running'])
-
-from tempfile import TemporaryDirectory as _TemporaryDirectory
-from unittest.mock import patch as _patch
-
-
-def setUpModule():
-    global _operator_fixture, _operator_patch
-    _operator_fixture = _TemporaryDirectory()
-    config = Path(_operator_fixture.name) / 'operators.json'
-    config.write_text(json.dumps({'operators': ['Shashank', 'Bhavesh', 'Mahima'],
-                                 'password': 'test-only-operator-password'}))
-    _operator_patch = _patch('surge_control.session.DEFAULT_CONFIG_PATH', config)
-    _operator_patch.start()
-
-
-def tearDownModule():
-    _operator_patch.stop()
-    _operator_fixture.cleanup()
 
 
 if __name__ == '__main__':

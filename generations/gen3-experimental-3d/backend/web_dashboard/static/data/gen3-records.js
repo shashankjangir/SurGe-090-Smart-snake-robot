@@ -8,7 +8,7 @@ const Gen3Records = {
   deleteGaitPreset: name => api(`presets/${encodeURIComponent(name)}`, undefined, 'DELETE'),
   loadPosePresets: () => api('pose/presets', undefined, 'GET'),
   savePosePreset: pose => api('pose/presets', pose),
-  loadRuns: () => api('runs', undefined, 'GET'),
+  loadRuns: execution => api(execution && execution !== 'all' ? `runs?execution=${encodeURIComponent(execution)}` : 'runs', undefined, 'GET'),
   annotateRun: (id, annotations) => api(`runs/${id}/annotate`, annotations),
   async loadRun(id) {
     const response = await fetch(`/api/gen3/log/${id}.json`);

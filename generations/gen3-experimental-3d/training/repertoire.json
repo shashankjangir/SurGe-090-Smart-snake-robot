@@ -1,0 +1,296 @@
+{
+  "cells": {
+    "s1_y2": {
+      "stage": "sidewinding_right",
+      "score": 1.1638894179590227,
+      "params": {
+        "bias": 0.0,
+        "offset": 90.0,
+        "yaw": 55.5704,
+        "pitch": 6.7849,
+        "frequency": 0.4459,
+        "lag": 49.3176
+      },
+      "metrics": {
+        "score": 1.1638894179590227,
+        "mean_score": 1.3438508978104882,
+        "min_score": 0.8296752410920154,
+        "valid": true,
+        "forward_m": 0.2372989290142272,
+        "lateral_m": -1.8180237156099788,
+        "lateral_drift_m": 1.8180237156099788,
+        "delta_yaw_deg": -25.020177990858574,
+        "max_roll_deg": 12.321398000660029,
+        "speed_ratio": 0.7559962247067398,
+        "regimes": 12
+      }
+    },
+    "s2_y2": {
+      "stage": "diagonal_sidewind_right",
+      "score": 1.2003785312749327,
+      "params": {
+        "bias": 0.0,
+        "yaw": 56.1962,
+        "pitch": 17.8124,
+        "frequency": 0.4724,
+        "lag": 41.7089,
+        "offset": 32.4561
+      },
+      "metrics": {
+        "score": 1.2003785312749327,
+        "mean_score": 1.2941197748041144,
+        "min_score": 1.0262876504350238,
+        "valid": true,
+        "forward_m": 0.6423957491795892,
+        "lateral_m": -1.7248956161922073,
+        "lateral_drift_m": 1.7248956161922073,
+        "delta_yaw_deg": 4.605121623562941,
+        "max_roll_deg": 25.48924603436279,
+        "speed_ratio": 0.799996760884645,
+        "regimes": 12
+      }
+    },
+    "s3_y2": {
+      "stage": "lateral_undulation",
+      "score": 1.1431374829331333,
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 38.1985,
+        "frequency": 0.4573,
+        "lag": 53.9368
+      },
+      "metrics": {
+        "score": 1.1431374829331333,
+        "valid": true,
+        "forward_m": 1.395657685217866,
+        "lateral_m": 0.03905586933164761,
+        "lateral_drift_m": 0.06071458691508255,
+        "delta_yaw_deg": -2.091314632267906,
+        "max_roll_deg": 9.62759648119872,
+        "speed_ratio": 0.7416613268524214,
+        "regimes": 8
+      }
+    },
+    "s1_y0": {
+      "stage": "sinus_lift_2_1_turn",
+      "score": 1.4604294168061014,
+      "params": {
+        "pitch_freq_ratio": 2.0,
+        "yaw": 40.3502,
+        "pitch": 6.9423,
+        "bias": 21.1027,
+        "frequency": 0.2519,
+        "lag": 27.6166,
+        "offset": -42.5389
+      },
+      "metrics": {
+        "score": 1.4604294168061014,
+        "mean_score": 1.5506425755223665,
+        "min_score": 1.2928906934758944,
+        "valid": true,
+        "forward_m": -0.4558836454722388,
+        "lateral_m": 0.024191136353831647,
+        "lateral_drift_m": 0.05721869748141767,
+        "delta_yaw_deg": -106.36616589543091,
+        "max_roll_deg": 18.64271131588737,
+        "speed_ratio": 0.42525826286960583,
+        "regimes": 12
+      }
+    },
+    "s4_y2": {
+      "stage": "lateral_undulation",
+      "score": 1.18044470052343,
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 30.6442,
+        "frequency": 0.5224,
+        "lag": 47.8908
+      },
+      "metrics": {
+        "score": 1.18044470052343,
+        "valid": true,
+        "forward_m": 1.5110246836835983,
+        "lateral_m": 0.14837982363816038,
+        "lateral_drift_m": 0.1509061238563247,
+        "delta_yaw_deg": 6.914083934351859,
+        "max_roll_deg": 13.888792943518885,
+        "speed_ratio": 0.6615055887866402,
+        "regimes": 8
+      }
+    },
+    "s0_y2": {
+      "stage": "reverse_undulation",
+      "score": 1.240052472435293,
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 32.5907,
+        "frequency": -0.4603,
+        "lag": 29.2521
+      },
+      "metrics": {
+        "score": 1.240052472435293,
+        "valid": true,
+        "forward_m": -1.5902592528568658,
+        "lateral_m": 0.04059009604765829,
+        "lateral_drift_m": 0.17628288947310988,
+        "delta_yaw_deg": 5.393373315223406,
+        "max_roll_deg": 6.6634557968794,
+        "speed_ratio": 0.6360404661799026,
+        "regimes": 8
+      }
+    },
+    "s1_y1": {
+      "stage": "sidewinding_right",
+      "score": 1.2723809911258992,
+      "params": {
+        "bias": 0.0,
+        "offset": 90.0,
+        "yaw": 54.1647,
+        "pitch": 6.9894,
+        "frequency": 0.4617,
+        "lag": 49.2052
+      },
+      "metrics": {
+        "score": 1.2723809911258992,
+        "mean_score": 1.381729163245813,
+        "min_score": 1.069305814331773,
+        "valid": true,
+        "forward_m": -0.05118702880217312,
+        "lateral_m": -1.9532661149470487,
+        "lateral_drift_m": 1.9532661149470487,
+        "delta_yaw_deg": -45.63229259359131,
+        "max_roll_deg": 13.216865446655525,
+        "speed_ratio": 0.7572660575073109,
+        "regimes": 12
+      }
+    },
+    "s0_y1": {
+      "stage": "turning_yaw",
+      "score": 0.4345158090446902,
+      "params": {
+        "offset": 90.0,
+        "yaw": 22.8885,
+        "pitch": 5.7879,
+        "bias": 26.1263,
+        "frequency": 0.4118,
+        "lag": 64.8261
+      },
+      "metrics": {
+        "score": 0.4345158090446902,
+        "valid": true,
+        "forward_m": -0.5854678640026767,
+        "lateral_m": -0.5587854165384885,
+        "lateral_drift_m": 0.5587854165384885,
+        "delta_yaw_deg": -92.57501446173278,
+        "max_roll_deg": 11.058001024113949,
+        "speed_ratio": 0.5185708702678878,
+        "regimes": 8
+      }
+    },
+    "s0_y0": {
+      "stage": "sinus_lift_2_1_turn",
+      "score": 0.9573025755136566,
+      "params": {
+        "pitch_freq_ratio": 2.0,
+        "yaw": 39.0307,
+        "pitch": 8.3001,
+        "bias": 15.4028,
+        "frequency": 0.3689,
+        "lag": 29.2855,
+        "offset": -64.3384
+      },
+      "metrics": {
+        "score": 0.9573025755136566,
+        "mean_score": 1.0423835810232964,
+        "min_score": 0.7992949938528969,
+        "valid": true,
+        "forward_m": -0.671294201726185,
+        "lateral_m": 0.04470195451956529,
+        "lateral_drift_m": 0.05906201823168895,
+        "delta_yaw_deg": -153.78164953123533,
+        "max_roll_deg": 16.982522933672566,
+        "speed_ratio": 0.5052489757542584,
+        "regimes": 12
+      }
+    },
+    "s2_y1": {
+      "stage": "sidewinding_right",
+      "score": 0.9954226358356754,
+      "params": {
+        "bias": 0.0,
+        "offset": 90.0,
+        "yaw": 53.8342,
+        "pitch": 10.2757,
+        "frequency": 0.3654,
+        "lag": 39.3889
+      },
+      "metrics": {
+        "score": 0.9954226358356754,
+        "valid": true,
+        "forward_m": 0.4479043926534616,
+        "lateral_m": -1.6182794571705825,
+        "lateral_drift_m": 1.6182794571705825,
+        "delta_yaw_deg": -33.52842702676638,
+        "max_roll_deg": 19.367230949024847,
+        "speed_ratio": 0.8802808612353246,
+        "regimes": 8
+      }
+    },
+    "s1_y3": {
+      "stage": "sidewinding_left",
+      "score": 1.2723809911258992,
+      "params": {
+        "bias": 0.0,
+        "offset": -90.0,
+        "yaw": 54.1647,
+        "pitch": 6.9894,
+        "frequency": 0.4617,
+        "lag": 49.2052
+      },
+      "metrics": {
+        "score": 1.2723809911258992,
+        "mean_score": 1.381729163245813,
+        "min_score": 1.069305814331773,
+        "valid": true,
+        "forward_m": -0.05118702880217312,
+        "lateral_m": 1.9532661149470487,
+        "lateral_drift_m": 1.9532661149470487,
+        "delta_yaw_deg": 45.63229259359131,
+        "max_roll_deg": 13.216865446655525,
+        "speed_ratio": 0.7572660575073109,
+        "regimes": 12
+      }
+    },
+    "s0_y3": {
+      "stage": "lateral_undulation_curve",
+      "score": 0.9075951730906097,
+      "params": {
+        "pitch": 0.0,
+        "offset": 0.0,
+        "yaw": 68.1366,
+        "bias": 21.4751,
+        "frequency": 0.3125,
+        "lag": 57.815
+      },
+      "metrics": {
+        "score": 0.9075951730906097,
+        "mean_score": 1.046072581127706,
+        "min_score": 0.6504228438788593,
+        "valid": true,
+        "forward_m": -0.7439554185104775,
+        "lateral_m": 0.06073064667408493,
+        "lateral_drift_m": 0.11693092152067275,
+        "delta_yaw_deg": 31.050398670085453,
+        "max_roll_deg": 7.426697721520079,
+        "speed_ratio": 0.7743213638136018,
+        "regimes": 12
+      }
+    }
+  }
+}

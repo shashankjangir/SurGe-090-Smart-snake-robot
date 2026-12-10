@@ -26,8 +26,6 @@ class ControlRuntime:
         self.manual = None
         self.localization = Localization()
         self.controller_run_id = None
-        self.sessions = None
-        self.owner_session = None
         self.report_errors = []
         self.path_revision = 0
         self.path_stalled_time = 0.
@@ -150,6 +148,8 @@ class ControlRuntime:
             manual.check(now)
             if manual.inspection:
                 raise ValueError('Head inspection requires the Gen 3 joint map')
+            if manual.steering == '3d':
+                raise ValueError('3D steering requires the Gen 3 joint map')
             if manual.assist != 'manual' and self.state['engine'] != 'SIM':
                 if not manual.verified or 'steering_sign' not in data.get('options', {}):
                     raise ValueError('Verify external localization and steering sign before navigation')
@@ -189,12 +189,6 @@ class ControlRuntime:
         now = time.monotonic() if now is None else now
         s = self.state
         if not s["is_running"] or not self.iface:
-            return
-        if not s['is_paused'] and self.sessions and not self.sessions.is_driving(self.owner_session):
-            self.pause('Operator lease expired; stopped')
-            s['controller']['active'] = False
-            if s.get('engine') == 'SIM':
-                self.disconnect()
             return
         dt = max(0, min(.1, dt))
         if self.manual:

@@ -1,5 +1,6 @@
 #include "../common/serial_line.h"
 #include "../common/ota.h"
+#include "../common/sensor_frame.h"
 #include <WiFi.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
@@ -34,21 +35,9 @@ void OnDataRecv(const uint8_t *mac, const uint8_t *data, int len) {
     }
   }
 
-  // Sender filtering and strict sensor schema validation
-  bool is_receiver = (memcmp(mac, receiverAddress, 6) == 0);
-  if (!is_receiver) {
-    // Sensor broadcast: must strictly be "T:<numeric>" and not mimic receiver control codes
-    if (len < 3 || data[0] != 'T' || data[1] != ':') return;
-    for (int i = 2; i < len; ++i) {
-      char c = (char)data[i];
-      if (!((c >= '0' && c <= '9') || c == '.' || c == '-' || c == '+')) {
-        return; // Reject any packet containing commas, letters, or fake replies
-      }
-    }
-  }
-
   RadioReply reply = {};
   memcpy(reply.text, data, len);
+  if ((!mac || memcmp(mac, receiverAddress, 6) != 0) && !isSensorFrame(reply.text)) return;
   if (xQueueSend(replies, &reply, 0) != pdTRUE) {
     portENTER_CRITICAL(&sendMux); deliveryFailed = true; portEXIT_CRITICAL(&sendMux);
   }
@@ -85,27 +74,57 @@ void setup() {
 void loop() {
   if (surgeOtaActive) { ArduinoOTA.handle(); delay(1); return; }
   if (!radioReady) return;
+  constexpr unsigned long SEND_TIMEOUT_MS = 100;
+  static unsigned long sendStarted;
+  static String queuedReq;
+  static bool stopWaiting;
   bool pending, failed;
   portENTER_CRITICAL(&sendMux);
   pending = sendPending; failed = deliveryFailed; deliveryFailed = false;
   portEXIT_CRITICAL(&sendMux);
   if (failed) Serial.println("ERR,RADIO,DELIVERY_OR_QUEUE");
-  String req;
-  if (!pending && readCommand(Serial, req)) {
-    req.trim();
+  if (pending && millis() - sendStarted >= SEND_TIMEOUT_MS) {
+    pending = false;
+    stopWaiting = true;
+    Serial.println("ERR,RADIO,SEND_TIMEOUT");
+  }
+  String req, incoming;
+  if (!pending && !stopWaiting) {
+    req = queuedReq;
+    queuedReq = "";
+  }
+  // Inspect bounded USB input even during radio backpressure, before sending ordinary work.
+  for (unsigned i = 0; i < 3 && !stopWaiting && readCommand(Serial, incoming); ++i) {
+    if (incoming == "STOP") {
+      stopWaiting = true;
+    } else if (!pending && req.length() == 0) {
+      req = incoming;
+    } else if (queuedReq.length() == 0) {
+      queuedReq = incoming;
+    } else {
+      Serial.println("ERR,RADIO,COMMAND_QUEUE");
+      stopWaiting = true;
+    }
+  }
+  if (stopWaiting) {
+    queuedReq = "";
+    readCommand(Serial, incoming, true);
+    req = pending ? "" : "STOP";
+    if (!pending) stopWaiting = false;
+  }
+  if (req.length() > 0) {
     if (req == "OTA") {
       beginSurgeOta("SURGE-Transmitter");
       return;
     }
-    if (req.length() > 0) {
-      static bool ledState = false;
-      ledState = !ledState;
-      digitalWrite(2, ledState ? HIGH : LOW);
-      portENTER_CRITICAL(&sendMux); sendPending = true; portEXIT_CRITICAL(&sendMux);
-      if (esp_now_send(receiverAddress, (const uint8_t *)req.c_str(), req.length()) != ESP_OK) {
-        portENTER_CRITICAL(&sendMux); sendPending = false; portEXIT_CRITICAL(&sendMux);
-        Serial.println("ERR,RADIO,SEND");
-      }
+    static bool ledState = false;
+    ledState = !ledState;
+    digitalWrite(2, ledState ? HIGH : LOW);
+    sendStarted = millis();
+    portENTER_CRITICAL(&sendMux); sendPending = true; portEXIT_CRITICAL(&sendMux);
+    if (esp_now_send(receiverAddress, (const uint8_t *)req.c_str(), req.length()) != ESP_OK) {
+      portENTER_CRITICAL(&sendMux); sendPending = false; portEXIT_CRITICAL(&sendMux);
+      Serial.println("ERR,RADIO,SEND");
     }
   }
   RadioReply message;
