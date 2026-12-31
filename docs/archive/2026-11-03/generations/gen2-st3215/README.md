@@ -9,16 +9,16 @@ ESP32 gait. **Gen 2.1** adds the shared host software and its receiver/transmitt
 firmware. Both are working; the next mechanical experiments are in
 [Gen 3.0](../gen3-experimental-3d/README.md).
 
-![Gen 2 prototype](../../../../../generations/gen2-st3215/media/20260925_164442.jpg)
+![Gen 2 prototype](../../../../../legacy/gen2-st3215/media/20260925_164442.jpg)
 
-[Prototype gallery](../../../../../generations/gen2-st3215/media/README.md) · [Project history](../../README.md) ·
+[Prototype gallery](../../../../../legacy/gen2-st3215/media/README.md) · [Project history](../../README.md) ·
 [Operating guide](../../docs/operations/1_APP_USAGE_MANUAL.md)
 
 ## Mechanics and power
 
 The chain generates a travelling wave through ten yaw joints. Body contact is
 part of the mechanism: the belly geometry is intended to resist lateral slip
-while allowing motion along the body. The [v6 segment notes](../../../../../generations/gen2-st3215/cad/segments/v6/README.md)
+while allowing motion along the body. The [v6 segment notes](../../../../../legacy/gen2-st3215/cad/segments/v6/README.md)
 describe the yokes, motor mounting, ground-contact features and remaining fit checks.
 
 The servos share a 1 Mbps TTL data bus. The electrical design uses a 3S LiPo and
@@ -38,7 +38,7 @@ GND to the servo bus; its servo-port positive supply is isolated. See the
 
 These setups use different protocols. The transparent bridge for `main.py` is
 not the text-command receiver used by the Gen 2.1 apps. The
-[firmware guide](../../../../../generations/gen2-st3215/firmware/README.md) lists the build targets and their roles.
+[firmware guide](../../../../../legacy/gen2-st3215/firmware/README.md) lists the build targets and their roles.
 
 ### Gen 2.1 apps
 
@@ -103,20 +103,20 @@ alone does not identify which side of the body met an obstacle.
 | `src/snake_locomotion.py`, `src/robot_config.py` | Bench gait and settings |
 | `src/st3215_interface.py` | Compatibility import for the shared Gen 2.1 transport |
 | [Shared controller](../../../../../generations/gen3-experimental-3d/backend/surge_control) | Gen 2.1 gait, runtime, serial and simulation interfaces |
-| [Firmware](../../../../../generations/gen2-st3215/firmware/README.md) | ESP32 programs for each control arrangement |
-| [CAD](../../../../../generations/gen2-st3215/cad) | Assembly, motor references and segment revisions |
-| [Media](../../../../../generations/gen2-st3215/media/README.md) | Physical prototype photos |
+| [Firmware](../../../../../legacy/gen2-st3215/firmware/README.md) | ESP32 programs for each control arrangement |
+| [CAD](../../../../../legacy/gen2-st3215/cad) | Assembly, motor references and segment revisions |
+| [Media](../../../../../legacy/gen2-st3215/media/README.md) | Physical prototype photos |
 
 Waypoint tracking and trajectory reports currently run in simulation. The
 physical robot has no integrated localization for those features. The separate
 sensor node supplies readings, but does not by itself close that control loop.
 
-Earlier porting notes remain in [PORTING_STATUS.md](../../../../../generations/gen2-st3215/PORTING_STATUS.md); current
+Earlier porting notes remain in [PORTING_STATUS.md](../../../../../legacy/gen2-st3215/PORTING_STATUS.md); current
 entry points are listed in the [version map](../../../../versions/VERSIONS.md).
 
 ## Checking changes
 
-Run `python -m unittest discover -s generations/gen2-st3215/tests -v` from the repository
+Run `python -m unittest discover -s legacy/gen2-st3215/tests -v` from the repository
 root. [Test instructions](tests/README.md) also cover the native firmware
 checks and the ESP32 builds. CAD is outside this software cleanup.
 

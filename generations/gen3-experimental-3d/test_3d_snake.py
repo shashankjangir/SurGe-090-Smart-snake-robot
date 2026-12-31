@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'backend'))
-from gait import JOINT_IDS, NUM_JOINTS, MAP_PATH, load_map, number, slew, targets_at, validate_gait
+from gait import COUNT_MAX, COUNT_MIN, JOINT_IDS, NUM_JOINTS, MAP_PATH, load_map, number, slew, targets_at, validate_gait
 from surge_control.hardware import ST3215Interface
 
 PERIOD = .05
@@ -67,14 +67,17 @@ def record(writer, stage, elapsed, target, state, dt):
 
 
 def run_motion(iface, config, target_at, duration, writer, *, jog_id=None,
-               jog_ticks=0, clock=time.monotonic, sleep=time.sleep, stop_event=None, center=False):
+               jog_ticks=0, clock=time.monotonic, sleep=time.sleep, stop_event=None, center=False,
+               is_paused=None):
     """The caller owns disconnect, including failure before RUN acknowledgement."""
     if center and jog_id not in JOINT_IDS:
         raise ValueError('Center requires one selected servo ID')
     if jog_id is None:
         bounds = {j['id']: (j['min'], j['max']) for j in config['joints']}
     else:
-        bounds = {jog_id: (796, 3300)}
+        bounds = {jog_id: (COUNT_MIN, COUNT_MAX)}
+    if stop_event is not None and stop_event.is_set():
+        raise InterruptedError('Stop requested')
     state = feedback(iface, bounds, clock)
     current = {sid: float(state[sid]['position']) for sid in bounds}
     if center:
@@ -82,7 +85,7 @@ def run_motion(iface, config, target_at, duration, writer, *, jog_id=None,
         target_at = lambda t: neutral
     elif jog_id is not None:
         origin = current[jog_id]
-        if not 796 <= origin + jog_ticks <= 3300:
+        if not COUNT_MIN <= origin + jog_ticks <= COUNT_MAX:
             raise ValueError('Jog would exceed receiver limits')
         # Return to the measured start; only this servo is enabled.
         target_at = lambda t: {jog_id: origin + jog_ticks * (1 - math.cos(2 * math.pi * min(t, duration) / duration)) / 2}
@@ -92,6 +95,8 @@ def run_motion(iface, config, target_at, duration, writer, *, jog_id=None,
     if stop_event is not None and stop_event.is_set():
         raise InterruptedError('Stop requested')
     iface.start()
+    if stop_event is not None and stop_event.is_set():
+        raise InterruptedError('Stop requested')
     iface.write_positions({sid: round(v) for sid, v in current.items()}, speed=config['speed'])
     last = clock()
     started = last
@@ -102,19 +107,34 @@ def run_motion(iface, config, target_at, duration, writer, *, jog_id=None,
     motion_start = None
     finished = None
     while True:
-        sleep(max(0, next_tick - clock()))
-        if stop_event is not None and stop_event.is_set():
-            raise InterruptedError('Stop requested')
+        delay = max(0, next_tick - clock())
+        if stop_event is not None and sleep is time.sleep and hasattr(stop_event, 'wait'):
+            if stop_event.wait(delay):
+                raise InterruptedError('Stop requested')
+        else:
+            sleep(delay)
+            if stop_event is not None and stop_event.is_set():
+                raise InterruptedError('Stop requested')
         now = clock()
         dt = now - last
         if dt > MAX_GAP:
             raise RuntimeError('Control deadline exceeded; stopping')
         last = now
         next_tick = now + PERIOD
+        if motion_start is not None and is_paused is not None and is_paused():
+            started += dt
+            motion_start += dt
+            if finished is not None:
+                finished += dt
+            for sid in since:
+                since[sid] += dt
+            continue
         elapsed = 0 if motion_start is None else now - motion_start
-        desired = neutral if stage != 'motion' else target_at(min(elapsed, duration))
+        desired = neutral if stage != 'motion' else target_at(elapsed if duration is None else min(elapsed, duration))
         current = slew(current, desired, config['speed'], dt)
         command = {sid: round(v) for sid, v in current.items()}
+        if stop_event is not None and stop_event.is_set():
+            raise InterruptedError('Stop requested')
         iface.write_positions(command, speed=config['speed'])
         state = feedback(iface, bounds, clock)
         track(state, command, since, clock(), config['tracking_error'], config['tracking_timeout'])
@@ -127,7 +147,7 @@ def run_motion(iface, config, target_at, duration, writer, *, jog_id=None,
                 motion_start = clock()
             elif now - started > 15:
                 raise TimeoutError('Calibrated neutral was not reached')
-        elif stage == 'motion' and elapsed >= duration:
+        elif stage == 'motion' and duration is not None and elapsed >= duration:
             stage = 'settle'
             finished = now
             aligned = 0
@@ -191,7 +211,7 @@ def main(argv=None):
             target_at = None
         elif args.mode == 'align':
             config = {'speed': 100, 'tracking_error': 25, 'tracking_timeout': .5,
-                      'joints': [{'id': i, 'zero': 2048, 'min': 796, 'max': 3300}
+                      'joints': [{'id': i, 'zero': 2048, 'min': COUNT_MIN, 'max': COUNT_MAX}
                                  for i in JOINT_IDS]}
             target_at = lambda t: {i: 2048 for i in JOINT_IDS}
         elif args.mode == 'gait':

@@ -33,6 +33,5 @@ vm.runInContext(source, context);
   assert.deepEqual(refreshes, ['runs']);
   const labels = {window: {}};
   vm.runInNewContext(readAsset('generations/gen3-experimental-3d/backend/web_dashboard/static/components/motion-state.js', 'utf8'), labels);
-  assert.equal(labels.window.MotionState.classify('Planar simulation: 11 links / 10 joints', false), 'idle');
   console.log('All commissioning starts get unique request IDs; retries and Stop are preserved');
 })().catch(error => {console.error(error); process.exitCode = 1;});

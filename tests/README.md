@@ -1,6 +1,6 @@
 # Cross-generation tests
 
-These checks cover shared control behavior, request validation and compatibility across robot generations. They use doubles, Flask clients and optional headless simulation.
+These checks cover the repository rules and keep Gen 3 independent of the locked `legacy/` folder.
 
 From the repository root, run the shared suite.
 
@@ -10,9 +10,8 @@ conda run --no-capture-output -n surge python -B -m unittest discover -s tests
 
 | Checks | Location |
 | --- | --- |
-| Gen 2 protocol and driver tests | [Gen 2 tests](../generations/gen2-st3215/tests/README.md) |
-| Maintained Gen 3 Python and Node tests | [Gen 3 tests](../generations/gen3-experimental-3d/tests/) |
-| Refined copy | [Refined dashboard](../generations/gen3-dashboard-refined/README.md) |
+| Gen 3 Python and Node tests | [Gen 3 tests](../generations/gen3-experimental-3d/tests/) |
+| Robot firmware | [Firmware guide](../generations/gen3-experimental-3d/firmware/README.md) |
 
 The [repository guide](../docs/REPOSITORY_LAYOUT.md) lists commands for each suite. Browser scripts may need Playwright and an installed browser. Keep live serial tests and firmware upload procedures separate from offline verification.
 

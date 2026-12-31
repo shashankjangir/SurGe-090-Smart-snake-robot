@@ -63,7 +63,7 @@ assert(simPanelContent.includes('id="sim-3d-preset"'), 'Must have 3D Spatial Gai
 for (const key of ['sidewinding', 'rolling', 'lateral_undulation', 'sinus_lifting', 'corkscrew']) {
   assert(new RegExp(`\n    ${key}: `).test(gen3SimJs), `Must have ${key} preset`);
 }
-assert(simPanelContent.includes('id="btn-load-3d-preset"'), 'Must have Load Gait Preset button');
+assert(!simPanelContent.includes('id="btn-load-3d-preset"'), 'Must auto-load presets without a Load preset button');
 console.log('  PASS: Left column verified (Preview notice & 5 spatial presets)');
 
 // 5. Verify Center Column (Interactive 3D Simulation Canvas & Actions)
@@ -125,7 +125,7 @@ for (const [id, value] of [['sim-param-yaw-amp', '40'], ['sim-param-pitch-amp', 
 }
 const gen3Js = require('fs').readFileSync(path.join(__dirname, '../backend/web_dashboard/static/pages/gen3-gamepad.js'), 'utf8');
 const simAdapter = gen3Js.slice(gen3Js.indexOf("window.SurgeGamepad.mount($('simulation-controller')"));
-assert(/duration: 300/.test(simAdapter.slice(0, simAdapter.indexOf('\n});'))), 'Simulation controller runs use the 300 s maximum');
+assert(!/duration:/.test(simAdapter.slice(0, simAdapter.indexOf('\n});'))), 'Simulation controller runs have no fixed duration timer');
 console.log('  PASS: Controller script gen3-sim.js verified with confirmed hardware sign mapping');
 
 console.log('\nAll Gen 3 3D Simulation Frontend checks passed! (8/8)');

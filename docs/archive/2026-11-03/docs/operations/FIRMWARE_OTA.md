@@ -7,7 +7,7 @@ Normal operation keeps the access point and OTA service off. No dashboard change
 ## First installation
 
 Private passwords for this checkout are in
-`generations/gen2-st3215/firmware/common/ota_config.h` (gitignored). A new checkout
+`legacy/gen2-st3215/firmware/common/ota_config.h` (gitignored). A new checkout
 must copy `ota_config.h.example` beside it and set `SURGE_OTA_WIFI_PASSWORD` (8–63
 characters) and `SURGE_OTA_PASSWORD` (at least 16 characters). Empty/missing credentials
 disable OTA entry, while normal firmware operation still works. Keep these passwords
@@ -49,7 +49,7 @@ only the application image, not bootloader or partition changes.
 
 ```powershell
 pio run -e receiver_gen2_1
-$otaConfig = 'generations/gen2-st3215/firmware/common/ota_config.h'
+$otaConfig = 'legacy/gen2-st3215/firmware/common/ota_config.h'
 $otaUploadPassword = (Select-String -Path $otaConfig -Pattern '^#define SURGE_OTA_PASSWORD "(.*)"$').Matches.Groups[1].Value
 python "$env:USERPROFILE/.platformio/packages/framework-arduinoespressif32/tools/espota.py" -i 192.168.4.1 -a $otaUploadPassword -f .pio/build/receiver_gen2_1/firmware.bin
 Remove-Variable otaUploadPassword

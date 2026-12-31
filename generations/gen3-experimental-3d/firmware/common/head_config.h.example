@@ -1,0 +1,6 @@
+#pragma once
+// Copy to head_config.h and set the 2.4 GHz Wi-Fi that the head board joins. Git ignores that copy.
+#define SURGE_HEAD_WIFI ""
+#define SURGE_HEAD_PASSWORD ""
+// Where the readings go. Leave empty when the Raspberry Pi (or laptop) itself makes the Wi-Fi hotspot.
+#define SURGE_HEAD_SEND_TO ""

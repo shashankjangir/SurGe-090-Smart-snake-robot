@@ -38,14 +38,14 @@ def main():
                                     mimetypes.guess_type(file)[0] or 'application/octet-stream')
                     return
             if url in ('http://surge-preview.local/', 'http://surge-preview.local/gen3'):
-                name = 'gen3.html' if url.endswith('/gen3') else 'index.html'
+                name = 'gen3.html'
                 html = re.sub(r'<script\b[^>]*>[\s\S]*?</script>', '', env.get_template('pages/' + name).render())
                 request.fulfill(body=html, content_type='text/html')
                 return
             request.abort()
 
         page.route('**/*', route)
-        for name, path in [('gen21', '/'), ('gen3', '/gen3')]:
+        for name, path in [('gen3', '/')]:
             for width in (1280, 390):
                 page.set_viewport_size({'width': width, 'height': 900})
                 page.goto('http://surge-preview.local' + path)

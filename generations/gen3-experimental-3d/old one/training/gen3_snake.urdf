@@ -1,0 +1,114 @@
+<robot name="gen3_bench"><link name="link0">
+          <inertial><origin xyz="-0.0045273 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="5.9615043750000026e-05" iyz="0" izz="5.9615043750000026e-05"/></inertial>
+          <visual><origin xyz="-0.0045273 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-0.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0045273 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.017518500000000024"/></geometry></collision>
+        </link><link name="link1">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="5.9615043750000026e-05" iyz="0" izz="5.9615043750000026e-05"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-1.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.017518500000000024"/></geometry></collision>
+        </link><joint name="servo1" type="revolute">
+              <parent link="link0"/><child link="link1"/>
+              <origin xyz="-0.020610000000000028 0 0"/><axis xyz="0 1 0"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link2">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333332" iyz="0" izz="0.00012174597708333332"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-2.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961449999999999"/></geometry></collision>
+        </link><joint name="servo2" type="revolute">
+              <parent link="link1"/><child link="link2"/>
+              <origin xyz="-0.05836999999999999 0 0"/><axis xyz="0 0 1"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link3">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333334" iyz="0" izz="0.00012174597708333334"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-3.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.049614500000000006"/></geometry></collision>
+        </link><joint name="servo3" type="revolute">
+              <parent link="link2"/><child link="link3"/>
+              <origin xyz="-0.058370000000000005 0 0"/><axis xyz="0 1 0"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link4">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333334" iyz="0" izz="0.00012174597708333334"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-4.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.049614500000000006"/></geometry></collision>
+        </link><joint name="servo4" type="revolute">
+              <parent link="link3"/><child link="link4"/>
+              <origin xyz="-0.058370000000000005 0 0"/><axis xyz="0 0 1"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link5">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333334" iyz="0" izz="0.00012174597708333334"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-5.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.049614500000000006"/></geometry></collision>
+        </link><joint name="servo5" type="revolute">
+              <parent link="link4"/><child link="link5"/>
+              <origin xyz="-0.058370000000000005 0 0"/><axis xyz="0 1 0"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link6">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.0001217459770833334" iyz="0" izz="0.0001217459770833334"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-6.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961450000000003"/></geometry></collision>
+        </link><joint name="servo6" type="revolute">
+              <parent link="link5"/><child link="link6"/>
+              <origin xyz="-0.05837000000000003 0 0"/><axis xyz="0 0 1"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link7">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333328" iyz="0" izz="0.00012174597708333328"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-7.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961449999999998"/></geometry></collision>
+        </link><joint name="servo7" type="revolute">
+              <parent link="link6"/><child link="link7"/>
+              <origin xyz="-0.05836999999999998 0 0"/><axis xyz="0 1 0"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link8">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.0001217459770833334" iyz="0" izz="0.0001217459770833334"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-8.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961450000000003"/></geometry></collision>
+        </link><joint name="servo8" type="revolute">
+              <parent link="link7"/><child link="link8"/>
+              <origin xyz="-0.05837000000000003 0 0"/><axis xyz="0 0 1"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link9">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333315" iyz="0" izz="0.00012174597708333315"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-9.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961449999999993"/></geometry></collision>
+        </link><joint name="servo9" type="revolute">
+              <parent link="link8"/><child link="link9"/>
+              <origin xyz="-0.05836999999999992 0 0"/><axis xyz="0 1 0"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link10">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.000121745977083333" iyz="0" izz="0.000121745977083333"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-10.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961449999999989"/></geometry></collision>
+        </link><joint name="servo10" type="revolute">
+              <parent link="link9"/><child link="link10"/>
+              <origin xyz="-0.058369999999999866 0 0"/><axis xyz="0 0 1"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link11">
+          <inertial><origin xyz="-0.0296791 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.0001217459770833334" iyz="0" izz="0.0001217459770833334"/></inertial>
+          <visual><origin xyz="-0.0296791 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-11.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0296791 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961450000000003"/></geometry></collision>
+        </link><joint name="servo11" type="revolute">
+              <parent link="link10"/><child link="link11"/>
+              <origin xyz="-0.05837000000000003 0 0"/><axis xyz="0 1 0"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint><link name="link12">
+          <inertial><origin xyz="-0.0493191 0.0 0.0"/><mass value="0.25"/>
+            <inertia ixx="0.00010153125" ixy="0" ixz="0" iyy="0.00012174597708333315" iyz="0" izz="0.00012174597708333315"/></inertial>
+          <visual><origin xyz="-0.0493191 0.0 0.0"/><geometry><mesh filename="../backend/web_dashboard/static/models/gen3-body-12.obj"/></geometry></visual>
+          <collision><origin xyz="-0.0493191 0.0 0.0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.0285" length="0.04961449999999993"/></geometry></collision>
+        </link><joint name="servo12" type="revolute">
+              <parent link="link11"/><child link="link12"/>
+              <origin xyz="-0.05836999999999992 0 0"/><axis xyz="0 0 1"/>
+              <limit lower="-1.9205439464328227" upper="1.9205439464328227" effort="2.94" velocity="5"/>
+            </joint></robot>

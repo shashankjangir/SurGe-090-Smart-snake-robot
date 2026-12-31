@@ -15,16 +15,16 @@ Before touching code, inspect `git status`, current revision, available tests, r
 
 | ID | CodeRabbit severity | Location / line | Reported problem | Target correction | Priority |
 |---|---|---|---|---|---|
-| CR-01 | High | `generations/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp:378` | v2 accepts unauthenticated radio RUN | Authenticate source/message; reject replay before motion state transitions | P0 |
-| CR-02 | High | `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:60` | Receiver accepts untrusted RUN, position and persistent ID writes | Controller authorization and freshness on all privileged commands; explicit maintenance gate | P0 |
+| CR-01 | High | `legacy/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp:378` | v2 accepts unauthenticated radio RUN | Authenticate source/message; reject replay before motion state transitions | P0 |
+| CR-02 | High | `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:60` | Receiver accepts untrusted RUN, position and persistent ID writes | Controller authorization and freshness on all privileged commands; explicit maintenance gate | P0 |
 | CR-03 | Low | `generations/gen3-experimental-3d/backend/web_dashboard/web_app.py:71` | Viewer can select SIM and disconnect a live hardware interface | Authorize transition against both current and requested state under lock | P1 |
-| CR-04 | High | `generations/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp:30` | T: sensor packet can inject CR/LF lines that impersonate motor replies | Strict record parsing, trusted framing, receiver provenance and request/reply correlation | P0 |
-| CR-05 | Medium | `generations/gen2-st3215/firmware/base_esp32/base_esp32.cpp:38` | Forged wireless robot telemetry accepted by base | Verify robot sender, integrity and freshness; preserve source identity | P0/P1 |
-| CR-06 | Medium | `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:272` | Repeated RUN refreshes watchdog without a new position target | Refresh watchdog only on successful arming or accepted complete position update | P0 |
+| CR-04 | High | `legacy/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp:30` | T: sensor packet can inject CR/LF lines that impersonate motor replies | Strict record parsing, trusted framing, receiver provenance and request/reply correlation | P0 |
+| CR-05 | Medium | `legacy/gen2-st3215/firmware/base_esp32/base_esp32.cpp:38` | Forged wireless robot telemetry accepted by base | Verify robot sender, integrity and freshness; preserve source identity | P0/P1 |
+| CR-06 | Medium | `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:272` | Repeated RUN refreshes watchdog without a new position target | Refresh watchdog only on successful arming or accepted complete position update | P0 |
 | CR-07 | Medium | `generations/gen3-experimental-3d/backend/surge_control/session.py:37` | Source-embedded fallback operator password | Fail closed on absent/invalid private credential configuration | P1 |
 | CR-08 | Medium | `generations/gen3-experimental-3d/main.py:23` | Remote HTTP leaks password/session cookie | Loopback default; explicitly secured HTTPS remote deployment; secure cookie/session transport | P1 |
 | CR-09 | Low | `generations/gen3-experimental-3d/backend/web_dashboard/web_app.py:408` | O(actual_points × target_segments) report work can exhaust CPU | Hard computation budget, bounded approximation/index/caching and concurrency control | P2 |
-| CR-10 | High | `generations/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp:252` | Original robot ESP32 accepts unauthenticated radio RUN | Same hardened controller authorization as v2 | P0 |
+| CR-10 | High | `legacy/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp:252` | Original robot ESP32 accepts unauthenticated radio RUN | Same hardened controller authorization as v2 | P0 |
 
 P0/P1/P2 are **recommended remediation order**, not a claim that CodeRabbit changed its severity classification.
 

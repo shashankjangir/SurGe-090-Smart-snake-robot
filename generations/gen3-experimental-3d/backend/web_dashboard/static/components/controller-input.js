@@ -5,13 +5,17 @@ window.SurgeGamepad = (() => {
     if (!root) return;
     const $ = id => root.querySelector(`[data-gamepad="${id}"]`);
     if (!$('enable')) return;
+    const status = $('status');
+    function showStatus(message, routine = false) {
+      status.hidden = routine;
+      if (status.textContent !== message) status.textContent = message;
+    }
     if (!window.isSecureContext || typeof navigator.getGamepads !== 'function') {
       $('enable').disabled = $('calibrate').disabled = true;
-      $('status').textContent = 'Gamepad API unavailable; use localhost or HTTPS.';
+      showStatus('Gamepad API unavailable; use localhost or HTTPS.');
       return;
     }
-    const gen3 = adapter.generation === '3';
-    let enabled = false, operator = false, previous = null, device = null;
+    let enabled = false, previous = null, device = null;
     let pending = false, starting = false, runId = null, sequence = 0, epoch = 0;
     let state = null, observedAt = 0, centres = [], loadedDevice = null;
     // W3C standard gamepad mapping; only standard-mapped pads are accepted.
@@ -39,8 +43,8 @@ window.SurgeGamepad = (() => {
     }
     async function stop() {
       runId = null;
-      try { await post('/api/stop', {}); }
-      catch (error) { $('status').textContent = `Stop unconfirmed: ${error.message}. Use the physical stop.`; }
+      try { await post('/api/gen3/stop', {}); }
+      catch (error) { showStatus(`Stop unconfirmed: ${error.message}. Use the physical stop.`); }
     }
     // forceStop sends Stop even when this page owns no run (the Stop button).
     function disable(message, forceStop = false) {
@@ -49,14 +53,14 @@ window.SurgeGamepad = (() => {
       if (activeController === root) activeController = null;
       $('enable').textContent = 'Enable Controller';
       $('enable').setAttribute('aria-pressed', 'false');
-      $('status').textContent = message;
+      showStatus(message);
       if (owned) void stop();
     }
-    // halt stops any run but leaves the controller enabled; only the operator disables it.
+    // halt stops any run but leaves the controller enabled; the enable button disables it.
     function halt(message, forceStop = false) {
       const owned = forceStop || runId !== null || starting;
       previous = null; device = null; epoch++;
-      $('status').textContent = message;
+      showStatus(message);
       if (owned) void stop();
     }
     function padNow() {
@@ -114,18 +118,16 @@ window.SurgeGamepad = (() => {
     }
     observers.push(data => {
       state = data; observedAt = Date.now();
-      const busy = gen3 ? state.busy : state.is_running && !state.is_paused;
-      if (runId && !busy && (gen3 ? state.run_id : state.controller_run_id) === runId) runId = null;
-      const manual = gen3 ? state.controller : state.controller?.manual;
+      if (!state) {
+        $('preset').textContent = 'Controller status unknown';
+        return;
+      }
+      const busy = state.busy;
+      if (runId && !busy && state.run_id === runId) runId = null;
+      const manual = state.controller;
       if (!busy || (adapter.accepts && !adapter.accepts(state))) $('preset').textContent = 'Controller stopped';
       else if (manual?.steering) $('preset').textContent = `3D Motions · heading ${Math.round(manual.steering.heading)}° → ${Math.round(manual.steering.target_heading)}° · head ${Math.round(manual.steering.elevation)}° → ${Math.round(manual.steering.target_elevation)}° · rate ${manual.rate.toFixed(2)}`;
       else if (manual) $('preset').textContent = `Shape ${manual.preset + 1} · yaw ${Math.round(manual.yaw_gain * 100)}% · pitch ${Math.round(manual.pitch_gain * 100)}% · rate ${manual.rate.toFixed(2)} · ${manual.feedback_reason}`;
-    });
-    window.addEventListener('surge-session', event => {
-      const wasOperator = operator;
-      operator = Boolean(event.detail.is_current_operator);
-      if (!enabled && operator !== wasOperator) $('status').textContent = operator ? 'Operator ready. Enable Controller in this workspace when ready.' : 'Log in as operator to enable the controller.';
-      if (!operator && enabled) disable('Operator lease lost; stopped.');
     });
     window.SurgePhonePad?.onLink(info => {
       const el = $('phone');
@@ -141,18 +143,17 @@ window.SurgeGamepad = (() => {
       }
       el.hidden = false;
     });
-    $('inspection').disabled = !gen3;
-    $('steering-sign').value = gen3 ? '-1' : '1';
+    $('steering-sign').value = '-1';
     $('enable').onclick = () => {
       if (enabled) return disable('Controller disabled; stopped.');
-      if (!operator || !online() || !adapter.visible()) return;
+      if (!online() || !adapter.visible()) return;
       if (activeController && activeController !== root) {
-        $('status').textContent = 'Disable the other workspace controller first.'; return;
+        showStatus('Disable the other workspace controller first.'); return;
       }
       activeController = root;
       enabled = true; previous = null; device = null; epoch++;
       $('enable').textContent = 'Disable Controller'; $('enable').setAttribute('aria-pressed', 'true');
-      $('status').textContent = 'Release buttons and throttle, then hold LB and press A.';
+      showStatus('Release buttons and throttle, then hold LB and press A.');
     };
     $('calibrate').onclick = () => {
       disable('Controller disabled for stick centring.');
@@ -161,8 +162,8 @@ window.SurgeGamepad = (() => {
         if (!pad || pad.mapping !== 'standard') throw Error('Connect a standard gamepad first');
         if (pad.buttons.some(b => b.pressed) || pad.axes.some(v => !Number.isFinite(v) || Math.abs(v) > .25)) throw Error('Release all sticks, buttons and throttle before centring');
         load(pad); centres = Array.from(pad.axes); save(pad);
-        $('status').textContent = 'Stick centres saved. Enable Controller when ready.';
-      } catch (error) { $('status').textContent = error.message; }
+        showStatus('Stick centres saved. Enable Controller when ready.');
+      } catch (error) { showStatus(error.message); }
     };
     root.addEventListener('change', event => {
       if (!event.target.matches('input, select, textarea')) return;
@@ -170,15 +171,13 @@ window.SurgeGamepad = (() => {
       try { const pad = padNow(); if (pad) save(pad); } catch (_) { /* No controller connected. */ }
     });
     async function tick() {
-      $('enable').disabled = !operator || !online();
-      if ($('enable').dataset) $('enable').dataset.operatorRequired = String(!operator);
+      $('enable').disabled = !online();
       if (!enabled) return;
-      if (!operator) { disable('Operator lease lost; stopped.'); return; }
       try {
         const pad = padNow();
         if (!pad) {
           if (device !== null) halt('Controller signal lost; robot stopped. Waiting for it to reconnect.');
-          else $('status').textContent = 'Connect a controller and press then release a button.';
+          else showStatus('Connect a controller and press then release a button.');
           return;
         }
         if (pad.mapping !== 'standard') throw Error('Standard button mapping required');
@@ -198,7 +197,7 @@ window.SurgeGamepad = (() => {
         if (stopPressed || ((runId || starting) && !input.deadman)) return halt('Stopped. Hold LB and press A to start again.', stopPressed);
         if (pending) return;
         if (startPressed && input.deadman && !runId) {
-          if (gen3 ? state.busy : !state.is_paused) throw Error('Stop the current job before starting controller mode');
+          if (state.busy) throw Error('Stop the current job before starting controller mode');
           pending = starting = true;
           const activeEpoch = epoch;
           const freshInput = () => {
@@ -215,15 +214,15 @@ window.SurgeGamepad = (() => {
           finally { pending = starting = false; }
         } else if (runId) {
           pending = true;
-          try { await post(gen3 ? '/api/gen3/controller' : '/api/controller', {...input, run_id: runId}); }
+          try { await post('/api/gen3/controller', {...input, run_id: runId}); }
           finally { pending = false; }
         }
-        if (enabled) $('status').textContent = `Connected: ${pad.id} · ${runId ? 'Hold to run' : 'Ready; hold LB + A to start'}`;
+        if (enabled) showStatus(`Connected: ${pad.id} · ${runId ? 'Hold to run' : 'Ready; hold LB + A to start'}`, true);
       } catch (error) { pending = starting = false; halt(`Robot stopped: ${error.message}`); }
     }
     const timer = setInterval(tick, 100);
     window.addEventListener('pagehide', () => {
-      if (runId || starting) navigator.sendBeacon('/api/stop', new Blob(['{}'], {type: 'application/json'}));
+      if (runId || starting) navigator.sendBeacon('/api/gen3/stop', new Blob(['{}'], {type: 'application/json'}));
       disable('Controller stopped.'); clearInterval(timer);
     });
     void tick();

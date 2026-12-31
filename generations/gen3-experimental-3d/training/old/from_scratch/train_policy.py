@@ -1,0 +1,281 @@
+"""Train the goal-reaching policy. The same command runs on a laptop CPU or an NVIDIA GPU.
+
+    python -m training.train_policy                      new run
+    python -m training.train_policy --resume             continue the newest run
+    python -m training.train_policy --evaluate NAME      score a finished policy again
+
+Create a file called STOP in the run folder, or press Ctrl+C, to save and stop.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+from collections import defaultdict, deque
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from training.goal_policy import ACTIONS, OBSERVATIONS, POLICY_DIR, VERSION, GoalPolicy, model_id  # noqa: E402
+from training.live_view import RUNS_DIR, LiveView  # noqa: E402
+
+BASELINE_PATH = Path(__file__).with_name("benchmark_baseline.json")
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
+# Fixed gaits the policy has to beat: (yaw, pitch, frequency, bias, lag) knobs that cover all directions.
+FIXED_GAITS = [(.3, p, f, 0, -.5) for p in (-.5, -.2, .2, .5) for f in (-.8, .8)]
+
+
+def write_json(path, value):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, indent=2), encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def checkpoints(run):
+    return sorted((run / "checkpoints").glob("step_*.zip"))
+
+
+def gpu_robots():
+    """The number measured by Check This PC.cmd on this kind of card, if it has been run."""
+    try:
+        found = json.loads(Path(__file__).with_name("lab_check.json").read_text(encoding="utf-8"))
+        return int(found["gpu_physics"]["recommended_robots"])
+    except (OSError, ValueError, KeyError):
+        return 1024
+
+
+def choose_run(name, resume):
+    if name and not NAME.fullmatch(name):
+        raise SystemExit("Names may use letters, digits, - and _ (40 at most).")
+    if not resume:
+        run = RUNS_DIR / (name or datetime.now().strftime("run-%Y%m%d-%H%M%S"))
+        if run.exists():
+            raise SystemExit(f"{run.name} already exists. Use --resume or another --name.")
+        return run
+    runs = [RUNS_DIR / name] if name else sorted(RUNS_DIR.glob("*"), key=lambda p: p.stat().st_mtime)
+    runs = [run for run in runs if checkpoints(run)]
+    if not runs:
+        raise SystemExit("No saved run to resume.")
+    return runs[-1]
+
+
+def export_onnx(model, path):
+    import torch
+
+    class Actor(torch.nn.Module):
+        def __init__(self, policy):
+            super().__init__()
+            self.body, self.head = policy.mlp_extractor.policy_net, policy.action_net
+
+        def forward(self, obs):
+            return torch.clamp(self.head(self.body(obs)), -1.0, 1.0)
+
+    device = model.policy.device
+    actor = Actor(model.policy).cpu().eval()
+    try:
+        torch.onnx.export(actor, torch.zeros(1, OBSERVATIONS), str(path), input_names=["obs"], output_names=["action"],
+                          dynamic_axes={"obs": {0: "n"}, "action": {0: "n"}}, opset_version=17, dynamo=False)
+    finally:
+        model.policy.to(device)
+
+
+def rollout(scenes, choose, device="cpu"):
+    """One attempt per scene. choose(what the robot sees) -> actions."""
+    from training.goal_env import GoalEnv
+    env = GoalEnv(len(scenes), device=device, fixed=scenes, randomize=False)
+    try:
+        seen, results = env.reset(), [None] * len(scenes)
+        while any(r is None for r in results):
+            seen, _, done, infos = env.step(choose(seen[:, :OBSERVATIONS]))
+            for i in np.flatnonzero(done):
+                results[i] = results[i] or infos[i]["result"]
+        return results
+    finally:
+        env.close()
+
+
+def summary(results):
+    groups = defaultdict(list)
+    for r in results:
+        groups[r["group"]].append(r["reached"])
+    return dict(success=float(np.mean([r["reached"] for r in results])),
+                groups={g: float(np.mean(v)) for g, v in groups.items()}, attempts=len(results))
+
+
+def baseline(scenes, device="cpu"):
+    """Best fixed gait for each scene, chosen with hindsight. Cached until the robot values change."""
+    key = f"{model_id()}-{len(scenes)}"
+    try:
+        saved = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+        if saved["key"] == key:
+            return saved["summary"]
+    except (OSError, ValueError, KeyError):
+        pass
+    print("Scoring fixed gaits for comparison (once per robot model)", flush=True)
+    best = None
+    for gait in FIXED_GAITS:
+        action = np.tile(np.r_[gait, np.zeros(ACTIONS - len(gait))], (len(scenes), 1))
+        rows = rollout(scenes, lambda _: action, device)
+        best = rows if best is None else [a if a["reached"] else b for a, b in zip(best, rows)]
+    write_json(BASELINE_PATH, dict(key=key, summary=summary(best)))
+    return summary(best)
+
+
+def evaluate(folder, device="cpu"):
+    """Score an exported policy on benchmark scenes that training never uses."""
+    import onnxruntime
+    from training.goal_env import benchmark
+    scenes = benchmark()
+    session = onnxruntime.InferenceSession(str(folder / "policy.onnx"), providers=["CPUExecutionProvider"])
+    results = rollout(scenes, lambda seen: session.run(None, {"obs": seen})[0], device)
+    info = json.loads((folder / "policy.json").read_text(encoding="utf-8"))
+    info.update(benchmark=summary(results), baseline=baseline(scenes, device), cases=results)
+    write_json(folder / "policy.json", info)
+    print(f"Benchmark: policy reached {info['benchmark']['success']:.0%} of goals, "
+          f"best fixed gait {info['baseline']['success']:.0%}", flush=True)
+    return info
+
+
+def train(args):
+    run = choose_run(args.name, args.resume)
+    import torch
+    from stable_baselines3 import PPO
+    from stable_baselines3.common.callbacks import BaseCallback
+    from training.goal_env import LEVELS, GoalEnv, level_names
+    from training.goal_network import SimpleRobotPolicy
+
+    previous = json.loads((run / "run.json").read_text(encoding="utf-8")) if args.resume else {}
+    if previous and previous["model_id"] != model_id():
+        raise SystemExit("The robot values changed since this run started. Start a new run.")
+    if previous and previous.get("version", 1) != VERSION:
+        raise SystemExit("The robot's sensors changed since this run started. Start a new run.")
+    from training.backends import nvidia_available
+    gpu = args.device == "gpu" or (args.device == "auto" and nvidia_available())
+    robots = args.robots or (gpu_robots() if gpu else 2 * (os.cpu_count() or 4))
+    env = GoalEnv(robots, device="gpu" if gpu else "cpu", seed=args.seed + previous.get("steps", 0), level=previous.get("level", 0))
+    # Runs from before practice layouts existed were trained on random ones throughout.
+    env.learned = set(previous.get("learned", [n for level in range(env.level + 1) for n in level_names(level)] if previous else []))
+    (run / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (run / "STOP").unlink(missing_ok=True)
+    network = "cuda" if gpu and torch.cuda.is_available() else "cpu"
+    # Sized for this computer, also on resume, so a run can move between the laptop and a GPU PC.
+    steps = 48 if gpu else 256
+    batch = min(8192, robots * steps // 4)
+    if args.resume:
+        model = PPO.load(checkpoints(run)[-1], env=env, device=network, n_steps=steps, batch_size=batch)
+    else:
+        model = PPO(SimpleRobotPolicy, env, n_steps=steps, batch_size=batch, n_epochs=5, learning_rate=3e-4,
+                    gamma=0.99, gae_lambda=0.95, clip_range=0.2, ent_coef=0.002, target_kl=0.03, seed=args.seed, device=network,
+                    policy_kwargs=dict(net_arch=[256, 128], log_std_init=-0.5))
+    view = LiveView(env)
+    parent = None
+    if args.parent:
+        import psutil
+        parent = psutil.Process(args.parent)
+    started, first_step = time.time(), model.num_timesteps
+
+    def save(finished=False):
+        path = run / "checkpoints" / f"step_{model.num_timesteps:012d}.zip"
+        model.save(path)
+        for old in checkpoints(run)[:-3]:
+            old.unlink()
+        write_json(run / "run.json", dict(name=run.name, steps=model.num_timesteps, target=args.steps, level=env.level, levels=len(LEVELS), learned=sorted(env.learned),
+                                          robots=robots, device=env.backend.name, model_id=model_id(), version=VERSION, finished=finished,
+                                          seconds=previous.get("seconds", 0) + time.time() - started, updated=time.time()))
+
+    class Progress(BaseCallback):
+        def __init__(self):
+            super().__init__()
+            self.results, self.saved = deque(maxlen=600), time.time()
+
+        def _dashboard_closed(self):
+            if parent is None or parent.is_running():
+                return False
+            # Nobody reads the output any more, and printing to a closed pipe would end the run unsaved.
+            sys.stdout = sys.stderr = open(os.devnull, "w")
+            return True
+
+        def _on_rollout_start(self):
+            view.new_network(model.policy, model.num_timesteps)
+
+        def _on_step(self):
+            self.results.extend(info["result"] for info in self.locals["infos"] if "result" in info)
+            view.after_step(self.locals["infos"])
+            return not (run / "STOP").exists() and not self._dashboard_closed()
+
+        def _on_rollout_end(self):
+            view.learning()
+            self._dashboard_closed()
+            level, learned = env.level, env.learned
+            rate = env.promote()
+            per_scene = defaultdict(list)
+            for r in self.results:
+                per_scene[r["name"]].append(r["reached"])
+            rewards = [e["r"] for e in model.ep_info_buffer]
+            speed = (model.num_timesteps - first_step) / max(1e-6, time.time() - started)
+            row = dict(steps=model.num_timesteps, target=args.steps, level=env.level, levels=len(LEVELS), success=rate,
+                       reward=float(np.mean(rewards)) if rewards else None, steps_per_second=round(speed), time=time.time(), places=env.places(),
+                       scenes={k: round(float(np.mean(v)), 3) for k, v in per_scene.items()})
+            with (run / "progress.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(row) + "\n")
+            print(f"step {row['steps']:>10,}/{args.steps:,}  level {env.level + 1}/{len(LEVELS)}  reached {rate:4.0%}  "
+                  f"{row['steps_per_second']:,} steps/s", flush=True)
+            if env.level != level:
+                print(f"Level {env.level + 1} unlocked", flush=True)
+                self.results.clear()
+            for name in sorted(env.learned - learned):
+                print(f"Learned {name}: its layout now changes every attempt", flush=True)
+            if time.time() - self.saved > 120 or env.level != level or env.learned != learned:
+                save()
+                self.saved = time.time()
+
+    print(f"Run {run.name}: {robots} robots on {env.backend.name}, network on {network}, from step {first_step:,}", flush=True)
+    save()
+    try:
+        if args.steps > model.num_timesteps:
+            model.learn(args.steps - model.num_timesteps, callback=Progress(), reset_num_timesteps=False)
+    except KeyboardInterrupt:
+        print("Stopping and saving", flush=True)
+    finished = model.num_timesteps >= args.steps
+    save(finished)
+    view.close()
+    env.close()
+    bundle = POLICY_DIR / run.name
+    bundle.mkdir(parents=True, exist_ok=True)
+    export_onnx(model, bundle / "policy.onnx")
+    write_json(bundle / "policy.json", dict(version=VERSION, model_id=model_id(), steps=model.num_timesteps, level=env.level,
+                                            levels=len(LEVELS), created=time.time(), hardware_ready=False))
+    GoalPolicy(run.name)  # fails here rather than in the dashboard if the export is unusable
+    print(f"Saved policy {run.name}", flush=True)
+    # A stopped run is saved without the benchmark so that stopping is quick; --evaluate adds it later.
+    if finished and not args.no_benchmark:
+        evaluate(bundle)
+    (run / "STOP").unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--steps", type=int, default=5_000_000, help="total steps for the run")
+    parser.add_argument("--robots", type=int, default=0, help="0 chooses for this computer")
+    parser.add_argument("--device", choices=("auto", "cpu", "gpu"), default="auto")
+    parser.add_argument("--name", default="")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--parent", type=int, default=0, help="save and stop when this process ends")
+    parser.add_argument("--no-benchmark", action="store_true")
+    parser.add_argument("--evaluate", metavar="POLICY")
+    args = parser.parse_args()
+    if args.evaluate:
+        evaluate(POLICY_DIR / args.evaluate)
+    else:
+        train(args)
+
+
+if __name__ == "__main__":
+    main()

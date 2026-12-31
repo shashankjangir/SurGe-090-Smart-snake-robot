@@ -29,7 +29,7 @@ class TeamFooterTests(unittest.TestCase):
     def test_contact_actions_and_unprovided_slots(self):
         env = Environment(loader=FileSystemLoader(WEB / 'templates'),
                           autoescape=select_autoescape())
-        for template in ('index.html', 'gen3.html'):
+        for template in ('gen3.html',):
             with self.subTest(template=template):
                 parsed = Elements(env.get_template('pages/' + template).render())
                 links = [attrs for tag, attrs in parsed.actions if tag == 'a']

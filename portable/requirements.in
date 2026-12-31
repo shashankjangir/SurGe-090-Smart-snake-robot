@@ -1,0 +1,13 @@
+torch>=2.7
+mujoco~=3.11.0
+mujoco-warp~=3.11.0
+warp-lang>=1.14
+stable-baselines3>=2.7
+gymnasium
+onnx
+onnxruntime
+tensorboard
+numpy
+flask>=2.0.0
+pyserial>=3.5
+psutil>=5.8.0

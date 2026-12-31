@@ -2,52 +2,52 @@
   {
     "class": "hero-section hero-compact",
     "rect": {
-      "x": 24,
-      "y": 184.671875,
-      "width": 342,
-      "height": 335.359375,
-      "top": 184.671875,
-      "right": 366,
-      "bottom": 520.03125,
-      "left": 24
+      "x": 12,
+      "y": 134,
+      "width": 366,
+      "height": 172.6875,
+      "top": 134,
+      "right": 378,
+      "bottom": 306.6875,
+      "left": 12
     },
     "css": {
       "display": "flex",
       "opacity": "1",
       "transform": "none",
-      "height": "335.359px"
+      "height": "172.688px"
     }
   },
   {
     "class": "hero-content",
     "rect": {
-      "x": 37,
-      "y": 197.671875,
-      "width": 316,
-      "height": 309.359375,
-      "top": 197.671875,
-      "right": 353,
-      "bottom": 507.03125,
-      "left": 37
+      "x": 25,
+      "y": 147,
+      "width": 340,
+      "height": 146.6875,
+      "top": 147,
+      "right": 365,
+      "bottom": 293.6875,
+      "left": 25
     },
     "css": {
       "display": "grid",
       "opacity": "1",
       "transform": "none",
-      "height": "309.359px"
+      "height": "146.688px"
     }
   },
   {
     "class": "display-headline distorted-glass-headline pixel-snake-active",
     "rect": {
-      "x": 83.28125,
-      "y": 197.671875,
-      "width": 223.4375,
+      "x": 68.578125,
+      "y": 147,
+      "width": 252.84375,
       "height": 39.1875,
-      "top": 197.671875,
-      "right": 306.71875,
-      "bottom": 236.859375,
-      "left": 83.28125
+      "top": 147,
+      "right": 321.421875,
+      "bottom": 186.1875,
+      "left": 68.578125
     },
     "css": {
       "display": "flex",
@@ -60,12 +60,12 @@
     "class": "modular-control-wrapper",
     "rect": {
       "x": 97,
-      "y": 246.859375,
+      "y": 196.1875,
       "width": 196,
       "height": 49.5,
-      "top": 246.859375,
+      "top": 196.1875,
       "right": 293,
-      "bottom": 296.359375,
+      "bottom": 245.6875,
       "left": 97
     },
     "css": {
@@ -78,20 +78,20 @@
   {
     "class": "hero-actions",
     "rect": {
-      "x": 37,
-      "y": 326.359375,
-      "width": 316,
-      "height": 180.671875,
-      "top": 326.359375,
-      "right": 353,
-      "bottom": 507.03125,
-      "left": 37
+      "x": 34.6875,
+      "y": 255.6875,
+      "width": 320.625,
+      "height": 38,
+      "top": 255.6875,
+      "right": 355.3125,
+      "bottom": 293.6875,
+      "left": 34.6875
     },
     "css": {
       "display": "flex",
       "opacity": "1",
       "transform": "none",
-      "height": "180.672px"
+      "height": "38px"
     }
   }
 ]

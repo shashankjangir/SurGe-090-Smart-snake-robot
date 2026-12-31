@@ -1,0 +1,4 @@
+#pragma once
+// Copy to camera_config.h and set the Wi-Fi network that the laptop is on. Git ignores that copy.
+#define SURGE_CAMERA_WIFI ""
+#define SURGE_CAMERA_PASSWORD ""

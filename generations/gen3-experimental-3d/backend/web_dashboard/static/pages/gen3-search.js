@@ -35,7 +35,7 @@ if (typeof document !== 'undefined') (() => {
         const target = element.tagName === 'LABEL'
           ? document.getElementById(element.htmlFor) || element.querySelector('input, select')
           : element;
-        if (!target) return;
+        if (!target || target.closest('#hardware-behind, [data-show]')) return;
         const title = clean(element.textContent);
         if (!title) return;
         items.push({ title, description: clean(heading.textContent), target, panel });
@@ -75,10 +75,19 @@ if (typeof document !== 'undefined') (() => {
         closeResults();
         // Navigation only: never click or submit the matched robot control.
         const target = match.target.disabled ? match.target.closest('section').querySelector('h2') : match.target;
-        for (let details = target.closest('details'); details; details = details.parentElement.closest('details')) details.open = true;
+        // Open without the grow animation, or the target would still move after the scroll below.
+        const view = target.closest('[data-joint-view]');
+        if (view?.hidden) showJointView(view.dataset.jointView.split(' ')[0]);
+        const opened = [];
+        for (let details = target.closest('details'); details; details = details.parentElement.closest('details')) {
+          details.setAttribute('data-instant', '');
+          details.open = true;
+          opened.push(details);
+        }
         if (!target.matches('input, select, button, a[href]')) target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        for (const details of opened) details.removeAttribute('data-instant');
       };
       row.append(button);
       list.append(row);

@@ -54,8 +54,8 @@ editing them. No hardware was actuated or flashed.
 
 | Previous | Current |
 | --- | --- |
-| `gen1-dynamixel/` | `generations/gen1-dynamixel/` |
-| `gen2-st3215/` | `generations/gen2-st3215/` |
+| `gen1-dynamixel/` | `legacy/gen1-dynamixel/` |
+| `gen2-st3215/` | `legacy/gen2-st3215/` |
 | `gen3-experimental-3d/` | `generations/gen3-experimental-3d/` |
 | `report-assets/` | `docs/reports/assets/` |
 | `graphify-out/` | `artifacts/graphify-out/` |

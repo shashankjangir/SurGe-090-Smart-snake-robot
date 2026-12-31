@@ -16,24 +16,21 @@ class LayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in (
-                'generations/gen1-dynamixel/README.md',
-                'generations/gen2-st3215/README.md',
+                'legacy/gen1-dynamixel/README.md', 'legacy/gen2-st3215/README.md',
                 'generations/gen3-experimental-3d/README.md',
                 'generations/gen3-experimental-3d/joint_map.json',
                 'docs/GEN3_HANDOFF.md', 'docs/REPOSITORY_LAYOUT.md',
-                'generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp',
-                'generations/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp',
+                'generations/gen3-experimental-3d/firmware/receiver_gen2_1/receiver_gen2_1.cpp',
+                'generations/gen3-experimental-3d/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp',
             ):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.touch()
             (root / 'platformio.ini').write_text(
-                '[platformio]\nsrc_dir = generations/gen2-st3215/firmware\n')
+                '[platformio]\nsrc_dir = generations/gen3-experimental-3d/firmware\n')
             manifest = root / 'docs/reorganization/moves.csv'
             manifest.parent.mkdir()
             manifest.write_text('current_path\ngenerations/gen3-experimental-3d/operators.json\n')
-            cad = root / 'gen3-experimental-3d/cad'
-            cad.mkdir(parents=True)
             self.assertEqual(layout.verify(root), (1, 0))
             manifest.write_text('current_path\n../private.txt\n')
             with self.assertRaises(AssertionError):

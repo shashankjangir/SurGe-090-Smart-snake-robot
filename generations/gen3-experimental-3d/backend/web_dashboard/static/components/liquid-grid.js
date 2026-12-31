@@ -359,9 +359,9 @@
 
     let animId = null;
     function loop() {
-      rect = canvas.getBoundingClientRect();
-      const S = settingsFor(config);
-      if (rip.W > 0 && rip.H > 0) {
+      if (rip.W > 0 && rip.H > 0 && (rip.live || queued)) {
+        rect = canvas.getBoundingClientRect();
+        const S = settingsFor(config);
         if (queued) {
           addDrop(queued.x, queued.y, S.radius, S.hoverStrength, S.collide);
           queued = null;

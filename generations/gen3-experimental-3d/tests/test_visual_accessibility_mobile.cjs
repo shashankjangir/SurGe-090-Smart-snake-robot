@@ -9,7 +9,6 @@ const {readAsset} = require('./asset-source.cjs');
 const assert = require('assert');
 const path = require('path');
 
-const indexHtml = readAsset(path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/templates/pages/index.html'), 'utf8');
 const gen3Html = readAsset(path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/templates/pages/gen3.html'), 'utf8');
 const styleCss = readAsset(path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/static/style.css'), 'utf8');
 const gen3Css = readAsset(path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/static/gen3.css'), 'utf8');
@@ -59,11 +58,11 @@ console.log(`  PASS: Start button hover contrast: ${hoverContrast.toFixed(2)}:1 
 
 // 2. Finding 07: Marquee pause/play controls & motion preferences
 console.log('Testing Finding 07: Marquee banner accessibility & session memory...');
-[indexHtml, gen3Html].forEach((html, i) => {
-  const name = i === 0 ? 'index.html' : 'gen3.html';
+[gen3Html].forEach(html => {
+  const name = 'gen3.html';
   assert(html.includes('id="marquee-toggle"'), `${name} must include marquee-toggle button`);
   assert(html.includes('aria-pressed='), `${name} marquee-toggle must include aria-pressed`);
-  assert(html.includes('aria-label="Pause announcement ticker"'), `${name} marquee-toggle must have descriptive label`);
+  assert(html.includes('aria-label="Play announcement ticker"'), `${name} marquee-toggle must have descriptive label`);
 });
 
 assert(styleCss.includes('.marquee-banner:hover .marquee-track'), 'style.css must pause on hover');
@@ -82,8 +81,8 @@ console.log('  PASS: Marquee toggle, aria-pressed, hover/focus-within pause, and
 
 // 3. Finding 12: Hero stickers mobile repositioning / hiding
 console.log('Testing Finding 12: Hero stickers mobile overlap...');
-[indexHtml, gen3Html].forEach((html, i) => {
-  const name = i === 0 ? 'index.html' : 'gen3.html';
+[gen3Html].forEach(html => {
+  const name = 'gen3.html';
   assert(html.includes('class="sticker sticker-ember sticker-pos-1" aria-hidden="true"'), `${name} sticker-pos-1 must have aria-hidden`);
   assert(html.includes('class="sticker sticker-sunburst sticker-pos-2" aria-hidden="true"'), `${name} sticker-pos-2 must have aria-hidden`);
   assert(html.includes('class="sticker sticker-mint sticker-pos-3" aria-hidden="true"'), `${name} sticker-pos-3 must have aria-hidden`);

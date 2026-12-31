@@ -144,7 +144,7 @@ Gen 3 Console (Tabbed Engineering Suite):
 ## 7. Relevant Source Files
 
 - **Templates:**
-  - Gen 2.1: [`shared/web-dashboard/templates/index.html`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/templates/pages/index.html)
+  - Gen 2.1: [`shared/web-dashboard/templates/index.html`](../../../../../legacy/gen2-st3215/backend/web_dashboard/templates/pages/index.html)
   - Gen 3: [`shared/web-dashboard/templates/gen3.html`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/templates/pages/gen3.html)
   - Footer: [`shared/web-dashboard/templates/team_footer.html`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/templates/components/team_footer.html)
 - **Stylesheets:**
@@ -152,7 +152,7 @@ Gen 3 Console (Tabbed Engineering Suite):
   - Gen 3 Theme: [`shared/web-dashboard/static/gen3.css`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/static/gen3.css)
   - Switcher: [`shared/web-dashboard/static/generation-switch.css`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/static/components.css)
 - **Scripts:**
-  - Gen 2.1 Logic: [`shared/web-dashboard/static/script.js`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/static/pages/gen21.js)
+  - Gen 2.1 Logic: [`shared/web-dashboard/static/script.js`](../../../../../legacy/gen2-st3215/backend/web_dashboard/static/pages/gen21.js)
   - Gen 3 Logic: [`shared/web-dashboard/static/gen3.js`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/static/pages/gen3.js)
   - Search: [`shared/web-dashboard/static/gen3-search.js`](../../../../../generations/gen3-experimental-3d/backend/web_dashboard/static/pages/gen3.js)
 

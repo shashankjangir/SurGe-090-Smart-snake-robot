@@ -14,7 +14,7 @@ I use ten ST3215 serial-bus servos on Gen 2 and twelve on Gen 3 after the [12-mo
 | Raspberry Pi 5 and camera | Earlier host/vision work; the maintained dashboard can run on a PC |
 | Optional sensor node | Separate sensor firmware, not proof of installed localization |
 
-Our Gen 3 neutral CAD assembly has a head, nine middle bodies and a tail; the simulation asset extends it to eleven middle bodies for IDs 11 and 12 until the assembly is re-exported. Odd servo IDs are pitch; even IDs are yaw. Each motor needs its own ID before it joins the bus. The parts, plates and motor holders are in [Gen 2 CAD](../../generations/gen2-st3215/cad/) and [Gen 3 CAD](../../generations/gen3-experimental-3d/cad/). Prototype assembly files still require fit, strength and cable-clearance checks.
+Our Gen 3 neutral CAD assembly has a head, nine middle bodies and a tail; the simulation asset extends it to eleven middle bodies for IDs 11 and 12 until the assembly is re-exported. Odd servo IDs are pitch; even IDs are yaw. Each motor needs its own ID before it joins the bus. The parts, plates and motor holders are in [Gen 2 CAD](../../legacy/gen2-st3215/cad/) and [Gen 3 CAD](../../generations/gen3-experimental-3d/cad/). Prototype assembly files still require fit, strength and cable-clearance checks.
 
 The neutral shaft position is 2048 on every joint. That does not mean I can force an assembled joint to 2048 without first checking its measured position and clearance. Mechanical centering and the software sign map are separate jobs.
 
@@ -48,8 +48,8 @@ The source of truth is [joint_map.json](../../generations/gen3-experimental-3d/j
 | Setting | Saved value |
 | --- | --- |
 | Neutral position | 2048 on every joint |
-| Minimum / maximum | 796 / 3300 counts (±110°) |
-| Speed | 2144 counts/s |
+| Minimum / maximum | 683 / 3413 counts (±120°) |
+| Speed | 3000 counts/s |
 | Tracking error | 492 counts |
 | Tracking timeout | 0.5 seconds |
 | Calibrated flag | true |
@@ -57,7 +57,7 @@ The source of truth is [joint_map.json](../../generations/gen3-experimental-3d/j
 | Pitch IDs 3, 5, 7, 9, 11 sign | -1 |
 | All yaw signs | +1 |
 
-Shared gait yaw and pitch amplitudes are capped at 90°, with signed bias capped at ±90°. These gait limits are separate from the map travel bounds of ±110°.
+Shared gait yaw and pitch amplitudes are capped at 120°, with signed bias capped at ±120°, the same as the map travel bounds.
 
 The Gen 3 software command ceiling is 3000 counts/s; the receiver protocol accepts speed up to 3400. Neither ceiling is a measured safe operating speed. Jogging and centering have their own lower limits. Old 100-count/s examples do not replace the saved map.
 

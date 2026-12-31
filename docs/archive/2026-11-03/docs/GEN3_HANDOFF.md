@@ -1,7 +1,7 @@
 # Gen 3 working handoff
 
 3 November 2026 bench launcher consolidation: Gen 2.1 tools now use
-`generations/gen2-st3215/tools/bench_gen2_1.py {align,sine,spiral}` with the
+`legacy/gen2-st3215/tools/bench_gen2_1.py {align,sine,spiral}` with the
 existing --port/--duration options. The three older launcher files were removed;
 operating commands and Gen 2 README were updated. Shared bench waveforms,
 measured alignment and disconnect cleanup are preserved. Gen 2.1 offline suite:
@@ -13,7 +13,7 @@ aliases now support password-protected ArduinoOTA via a USB-only `OTA` command.
 The receiver requires disarmed state and confirmed torque-off; OTA blocks control
 and clears queued commands until reboot, including after an upload error. Normal
 operation has no OTA access point. Private generated passwords are in gitignored
-`generations/gen2-st3215/firmware/common/ota_config.h`; no credentials printed.
+`legacy/gen2-st3215/firmware/common/ota_config.h`; no credentials printed.
 First installation requires USB. See `docs/operations/FIRMWARE_OTA.md` for setup,
 wireless application uploads and limitations. No flashing, serial connection or
 motion performed. Saved calibration/settings remain unchanged. Build/test
@@ -341,7 +341,7 @@ Commands below assume this root directory. If already inside
 Several early errors came from the wrong cwd or pasting two commands together.
 
 - Windows PowerShell; base Python is Miniconda Python 3.14.8. CLI serial control
-  works there after `python -m pip install -r generations/gen2-st3215/requirements.txt`.
+  works there after `python -m pip install -r legacy/gen2-st3215/requirements.txt`.
 - PlatformIO Core 6.2.0 is installed via base Python. Use `python -m platformio`;
   bare `pio` was not on PATH.
 - Dashboard/simulation environment: conda `surge`, Python 3.11.17. PyBullet wheel
@@ -646,7 +646,7 @@ checks remain in place. The simulator remains illustrative, not a calibrated twi
 
 Following an independent revalidation audit of CodeRabbit findings CR-01 through CR-10:
 1. **Radio Cryptographic MAC:** Replaced keyed FNV-1a with RFC 2104 HMAC-SHA256 across all ESP-NOW control and telemetry channels (`surge_auth.h` and `surge_protocol.h`).
-2. **Key Provisioning:** Private credentials are excluded from version control via `.gitignore` and provisioned locally in `generations/gen2-st3215/firmware/common/surge_credentials.h` (template in `surge_credentials.h.example`).
+2. **Key Provisioning:** Private credentials are excluded from version control via `.gitignore` and provisioned locally in `legacy/gen2-st3215/firmware/common/surge_credentials.h` (template in `surge_credentials.h.example`).
 3. **Privileged Command Gate:** Radio commands to `receiver_gen2_1` require signed text format `AUTH,<seq>,<tag_hex_16>,<cmd>` and advancing sequence numbers. EEPROM servo ID writes (`I,<id>`) are gated behind `MAINT,UNLOCK,CONFIRM` with a 15-second expiration and single-use auto-relock.
 4. **Emergency Stop:** Immediate unauthenticated `STOP` execution is preserved fail-safe without cryptographic prerequisites.
 5. **Backend Proxy Hardening:** `web_app.py` enforces a `TRUSTED_PROXIES` allowlist (default `127.0.0.1,::1`), preventing remote clients on plaintext HTTP from spoofing HTTPS via `X-Forwarded-Proto`.

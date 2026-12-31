@@ -12,14 +12,14 @@ This guide describes the maintained 12-joint dashboard and its Gen 2.1 simulatio
    server's maximum limits and controller simulation runs last up to 300 s.
    Hardware has a separate draft and a **Dry run · no connection** checkbox
    (checked initially). Clear Dry run only for a supervised physical trial.
-   Gen 2.1 provides Simulation through SIM. Physical ST3215 control belongs to the Gen 3 Hardware workspace. The last confirmed transmitter USB port is COM8. Verify it before connecting, then stop and disconnect before switching.
+   Gen 2.1 is a separate simulation website on port 5003. Physical ST3215 control belongs to the Gen 3 Hardware workspace. The last confirmed transmitter USB port is COM8. Verify it before connecting, then stop and disconnect before switching.
 3. Enable Controller. Release all buttons and throttle to establish neutral.
 4. Hold LB and press A. Physical hardware requires the motion confirmation dialog;
    keep LB held throughout confirmation. RT controls gait rate independently of
    steering and amplitude. Releasing LB ends the job. The controller remains enabled, so release the controls to neutral before using LB + A to start again.
 5. B and the page Stop controls request torque-off. Releasing LB, losing the gamepad, operator loss, changing setup, disabling input or a failed controller request also stops browser controller motion. Leaving the page sends a Stop request. The default backend manual controller has no input-gap timeout. Focus loss, a hidden laptop tab or switching workspace is not an automatic stop trigger. Press Stop before leaving the controls. The receiver watchdog still applies when host target frames stop arriving.
 
-Starts never switch generation or workspace automatically. Gen 3 jobs remain
+Starts never switch workspace automatically. Gen 3 jobs remain
 finite. Controller preview now runs in real time so inputs can affect its CSV;
 it has no measured feedback. Gen 3 live Apply and per-joint overrides are excluded
 during controller mode. Stop first to return to those controls.
@@ -55,7 +55,7 @@ controller in browser storage.
 Tracking feedback reduces gait rate when position error rises above half the
 tracking limit, with slower recovery. It does not change calibration, amplitude
 ceilings or hard fault limits. Missing hardware feedback stops motion. Gen 3
-uses the saved map's speed **2144**, tracking error **492**, timeout **0.5** and measured
+uses the saved map's speed **3000**, tracking error **492**, timeout **0.5** and measured
 signs. Gen 2.1 manual mode retains its existing 2400 counts/s command limit (600
 in Low Power Mode), and adds a 216-count / 0.5-second tracking stop. These are
 command limits, not certified loaded capabilities or measured current limits.
@@ -117,7 +117,8 @@ older packets are rejected. The default manual controller uses sequence order an
 automatically retried. A stale run cannot control a later run.
 
 The optional Python helper uses the same hold, sequence and streaming
-contract. It expects an Xbox-style SDL joystick layout (six axes, LB index 4,
+contract. Each generation has its own: `generations/gen3-experimental-3d/controller_node.py`
+and `legacy/gen2-st3215/controller_node.py`. It expects an Xbox-style SDL joystick layout (six axes, LB index 4,
 RT axis 5); use the browser controller for other layouts. Gen 3 helper runs preview only.
 For Gen 2.1 it connects simulation by default; `--port COM8` explicitly selects
 the hardware transmitter. Existing motion must be stopped before helper takeover.

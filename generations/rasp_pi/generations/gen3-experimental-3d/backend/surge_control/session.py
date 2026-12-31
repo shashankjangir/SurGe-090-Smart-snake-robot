@@ -10,7 +10,6 @@ is active becomes a viewer with an informative message.
 Operator lease is renewed via heartbeats (1.0s interval). The login lasts 30 minutes without a
 heartbeat. Motion does not stop when heartbeats pause (owner request); use Stop.
 """
-import copy
 import hmac
 import json
 import os
@@ -188,9 +187,6 @@ class SessionManager:
         session['role'] = 'viewer'
         session['name'] = 'Viewer'
         return {'success': True}
-
-    def release_operator(self, session_id, busy_with_motion=False):
-        return self.logout(session_id, busy_with_motion=busy_with_motion)
 
     def heartbeat(self, session_id):
         now = time.monotonic()

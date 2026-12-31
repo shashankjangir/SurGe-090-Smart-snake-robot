@@ -8,7 +8,7 @@ elements['save-preset-pattern'].value = 'sidewinding';
 elements['preset-name'].value = 'test';
 const draft = {yaw: 1, pitch: 2, bias: 0, frequency: .1, lag: 90, offset: 90, speed: 1500, ramp: 2, duration: 10};
 let request;
-const context = { $: id => elements[id], statusOnline: true, presets: [], getDraftSettings: () => ({...draft}),
+const context = { $: id => elements[id], statusOnline: true, draftMotionPreset: null, presets: [], getDraftSettings: () => ({...draft}),
   window: {confirm: () => true, SurgeSimulationPresets: {sidewinding: {yaw:30, pitch:25, bias:0, freq:.5, lag:90, offset:90}}},
   action: fn => fn(), api: async (path, body) => {request = {path, body};}, loadPresets: async () => {} };
 vm.createContext(context);

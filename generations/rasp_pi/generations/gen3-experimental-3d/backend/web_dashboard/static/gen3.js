@@ -405,6 +405,7 @@ const PARAMETER_METADATA = {
   }
 };
 
+let parameterConfirmationPending = false;
 function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update') {
   return new Promise((resolve) => {
     if (!currentIsOperator) {
@@ -432,6 +433,7 @@ function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update')
       return;
     }
 
+    if (parameterConfirmationPending) { resolve(false); return; }
     titleEl.textContent = actionTitle;
     opEl.textContent = `Operator: ${session?.name || lastKnownOperator || 'Authenticated'} · Verified Lease`;
     listEl.replaceChildren();
@@ -451,32 +453,35 @@ function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update')
     table.appendChild(body);
     const warning = document.createElement('p');
     warning.className = 'factor-confirm-warning';
+    warning.id = 'factor-confirm-warning';
     const motorDynamics = changes.some(c => c.key === 'speed' || c.key === 'cal-speed');
     warning.textContent = (motorDynamics ? 'Speed changes motor dynamics. ' : '') +
       'Check clearance, cable slack and a clear workspace before confirming.';
     listEl.append(table, warning);
 
-    modal.style.display = 'flex';
-
-    function cleanup(result) {
-      modal.style.display = 'none';
-      btnProceed.removeEventListener('click', onProceed);
-      btnCancel.removeEventListener('click', onCancel);
-      btnClose.removeEventListener('click', onCancel);
-      document.removeEventListener('keydown', onKeyDown);
-      resolve(result);
-    }
-
-    function onProceed() { cleanup(true); }
-    function onCancel() { cleanup(false); }
-    function onKeyDown(e) {
-      if (e.key === 'Escape') cleanup(false);
-    }
-
-    btnProceed.addEventListener('click', onProceed);
-    btnCancel.addEventListener('click', onCancel);
-    btnClose.addEventListener('click', onCancel);
-    document.addEventListener('keydown', onKeyDown);
+    modal.showModal();
+    parameterConfirmationPending = true;
+    modal.returnValue = '';
+    const btnStop = $('factor-confirm-stop');
+    btnStop.onclick = () => {
+      modal.close();
+      $('floating-stop-btn').click();
+    };
+    btnProceed.onclick = () => modal.close('confirm');
+    btnCancel.onclick = btnClose.onclick = () => modal.close();
+    modal.onkeydown = event => {
+      if (event.key !== 'Tab') return;
+      const edge = event.shiftKey ? btnClose : btnProceed;
+      if (document.activeElement !== edge) return;
+      event.preventDefault();
+      (event.shiftKey ? btnProceed : btnClose).focus();
+    };
+    modal.addEventListener('close', () => {
+      parameterConfirmationPending = false;
+      modal.onkeydown = null;
+      btnProceed.onclick = btnCancel.onclick = btnClose.onclick = btnStop.onclick = null;
+      resolve(modal.returnValue === 'confirm' && currentIsOperator);
+    }, { once: true });
   });
 }
 window.confirmParameterChanges = confirmParameterChanges;
@@ -650,9 +655,15 @@ if (loginPasswordEl) {
 }
 
 // Calibration Map
+function updateCalibrationWarning() {
+  $('hardware-calibration-warning').hidden = currentConfig?.calibrated !== false || hardwareExecution() !== 'hardware';
+}
+$('hardware-dry-run').addEventListener('change', updateCalibrationWarning);
+
 async function loadMap() {
   const data = await api('map', undefined, 'GET');
   currentConfig = data;
+  updateCalibrationWarning();
   mapRevision = data.revision;
   $('map-revision-token').textContent = mapRevision || '—';
   $('cal-speed').value = data.speed;
@@ -1435,11 +1446,12 @@ if (savePresetForm) {
 
 // Runs Journal
 let visibleRunCount = 3;
+let loadedRunCount = 0;
 function updateRunVisibility() {
   const rows = Array.from($('runs-table-body').children);
   rows.forEach((row, index) => { row.hidden = index >= visibleRunCount; });
   const shown = Math.min(visibleRunCount, rows.length);
-  $('runs-visible-count').textContent = rows.length ? `${shown} of ${rows.length} runs` : 'No runs in this workspace.';
+  $('runs-visible-count').textContent = `${rows.length} of ${loadedRunCount} matching · showing ${shown}`;
   $('runs-show-more').hidden = shown >= rows.length;
   $('runs-show-more').textContent = `Show ${Math.min(3, rows.length - shown)} more`;
 }
@@ -1457,6 +1469,7 @@ async function loadRuns() {
 
   const runsList = data.runs || [];
   const totalTrials = runsList.length;
+  loadedRunCount = totalTrials;
   const totalDisp = runsList.reduce((acc, r) => acc + (Number(r.annotations?.displacement_cm) || 0), 0);
   const totalDur = runsList.reduce((acc, r) => acc + (Number(r.duration) || 0), 0);
   const avgDur = totalTrials > 0 ? (totalDur / totalTrials) : 0;

@@ -10,7 +10,7 @@ const $ = id => elements[id] ||= {value: '', textContent: '', disabled: false, h
 const context = {$, camera: {target:{x:0,y:0,z:.1},yaw:.7,pitch:-.7,distance:3},
   cameraMode:'follow', routeDraft:[], routeDirty:false, routeSnapshot:null, routeDrawing:false,
   routeRun:null, simulationBusy:false, simulationHead:null, simulationLinks:null,
-  updateCameraHUD(){}, document:{addEventListener(){}}};
+  updateCameraHUD(){}, startRouteTraining(){}, document:{addEventListener(){}}};
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('  function setRouteDraft('), source.indexOf('  async function loadCadVisuals(')), context);
 vm.runInContext(source.slice(source.indexOf('  function project3D('), source.indexOf('  function samplePresentation(')), context);

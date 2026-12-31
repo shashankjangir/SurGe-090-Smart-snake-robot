@@ -7,7 +7,7 @@
 
 ## 1. System Architecture & Knowledge Graph Overview (`/graphify`)
 
-Based on the repository knowledge graph ([`graphify-out/GRAPH_REPORT.md`](../../artifacts/graphify-out/GRAPH_REPORT.md)), the project is organized into four distinct architectural tiers:
+Based on the repository knowledge graph ([`graphify-out/GRAPH_REPORT.md`](../../graphify-out/GRAPH_REPORT.md)), the project is organized into four distinct architectural tiers:
 
 ```mermaid
 flowchart TD
@@ -51,7 +51,7 @@ flowchart TD
 
 ### A. Threading & Lock Reentrancy
 - **State**: The server synchronizes concurrent access using `control.lock` across [`web_app.py`](../../generations/gen3-experimental-3d/backend/web_dashboard/web_app.py) and [`gen3.py`](../../generations/gen3-experimental-3d/backend/surge_control/gen3.py).
-- **Audit Finding**: `control.lock` is initialized as a `threading.RLock()` in [`runtime.py`](../../generations/gen3-experimental-3d/backend/surge_control/runtime.py#L13). Because requests acquire the lock during `before_request` and re-enter `with control.lock:` within endpoints, reentrancy is safely handled without self-deadlock.
+- **Audit Finding**: `control.lock` is initialized as a `threading.RLock()` in [`runtime.py`](../../legacy/gen2-st3215/backend/surge_control/runtime.py#L13). Because requests acquire the lock during `before_request` and re-enter `with control.lock:` within endpoints, reentrancy is safely handled without self-deadlock.
 
 ### B. Operator Lease & Safety Invariants
 - **Two Roles**: Viewer (default for any browser connection, read-only telemetry, emergency STOP permitted) vs. Operator (login required, exactly one active lease).

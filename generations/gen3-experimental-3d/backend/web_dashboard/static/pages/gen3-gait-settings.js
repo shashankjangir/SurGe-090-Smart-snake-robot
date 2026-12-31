@@ -1,22 +1,47 @@
 'use strict';
 
-// Dynamic speed demand calculation
-function updateSpeedDemand() {
+let draftPitchRatio = 1;
+let draftMotionPreset = null;
+
+function calculateSpeedDemand() {
   const yawDeg = number('yaw');
   const pitchDeg = number('pitch');
   const biasDeg = number('bias');
-  const freq = number('frequency');
+  const freq = Math.abs(number('frequency'));
   const ramp = Math.max(0.5, number('ramp'));
-  const speedLimit = number('speed');
-
   const yawRad = (yawDeg * Math.PI) / 180;
   const pitchRad = (pitchDeg * Math.PI) / 180;
   const biasRad = (biasDeg * Math.PI) / 180;
-  const maxAmp = Math.max(yawRad, pitchRad);
+  const pitchRatio = appliedSettings?.pitch_freq_ratio ?? draftPitchRatio;
+  const rampTerm = Math.PI / (2 * ramp);
+  if (draftMotionPreset) {
+    const pairRate = freq * ((currentConfig?.joints?.length || 12) / 2);
+    return COUNTS_PER_RADIAN * (Math.PI / 2) * Math.max(
+      yawRad * (2 * pairRate + 1 / ramp), pitchRad * (3 * pairRate + 1 / ramp)
+    );
+  }
+  const yawDemand = 2 * Math.PI * freq * yawRad + rampTerm * (yawRad + Math.abs(biasRad));
+  const pitchDemand = 2 * Math.PI * freq * pitchRatio * pitchRad + rampTerm * pitchRad;
+  return COUNTS_PER_RADIAN * Math.max(yawDemand, pitchDemand);
+}
 
-  const demand = COUNTS_PER_RADIAN * (2 * Math.PI * freq * maxAmp + (Math.PI / (2 * ramp)) * (maxAmp + Math.abs(biasRad)));
+function hardwareSpeedCeiling() {
+  return hardwareExecution() === 'hardware' ? currentConfig?.speed ?? 3000 : 3000;
+}
+
+function updateSpeedDemand() {
+  const demand = calculateSpeedDemand();
+  const ceiling = hardwareSpeedCeiling();
+  $('speed').max = ceiling;
+  const speedLimit = Math.min(number('speed'), ceiling);
   const degPerSec = (speedLimit * 360) / 4096;
   $('speed-deg-equiv').textContent = `~${degPerSec.toFixed(1)} °/s`;
+  const ratioReadout = $('hardware-pitch-ratio');
+  if (ratioReadout) {
+    const liveRatio = appliedSettings?.pitch_freq_ratio;
+    const label = `Pitch frequency ratio: ${draftPitchRatio}×` + (liveRatio != null && liveRatio !== draftPitchRatio ? ` · active: ${liveRatio}×` : '');
+    if (ratioReadout.textContent !== label) ratioReadout.textContent = label;
+  }
 
   const el = $('demand-readout');
   const exceeds = demand > speedLimit;
@@ -29,6 +54,14 @@ function updateSpeedDemand() {
     badge.textContent = 'EXCEEDS LIMIT';
     badge.hidden = !exceeds;
   }
+  const fixBtn = $('btn-apply-demand-limit');
+  if (fixBtn) {
+    fixBtn.hidden = !exceeds;
+    const needed = Math.ceil(demand);
+    fixBtn.textContent = needed <= ceiling
+      ? `Set speed ${needed} & proceed`
+      : `Set max speed ${ceiling}`;
+  }
   if (el) {
     el.innerHTML = exceeds
       ? '<span class="text-danger">Exceeds run speed limit. Lower amplitude or raise speed.</span>'
@@ -38,10 +71,35 @@ function updateSpeedDemand() {
   checkDraftDifferences();
 }
 
-['yaw', 'pitch', 'bias', 'frequency', 'lag', 'offset', 'speed', 'ramp', 'duration'].forEach(id => {
+['yaw', 'pitch', 'bias', 'frequency', 'lag', 'offset', 'speed', 'ramp'].forEach(id => {
   $(id).addEventListener('input', updateSpeedDemand);
 });
+['yaw', 'pitch', 'bias', 'frequency', 'lag', 'offset', 'speed', 'direction'].forEach(id => {
+  $(id).addEventListener('change', event => {
+    const state = window.latestGen3State;
+    if (state?.execution !== 'hardware' && state?.execution !== 'preview') return;
+    if (!event.target.checkValidity()) return;
+    const draft = getDraftSettings();
+    queueLiveGait(state, Object.fromEntries(LIVE_GAIT_FIELDS.map(key => [key, draft[key]])));
+  });
+});
 $('direction').addEventListener('change', updateSpeedDemand);
+$('hardware-dry-run')?.addEventListener('change', updateSpeedDemand);
+
+$('btn-apply-demand-limit')?.addEventListener('click', () => {
+  const demand = calculateSpeedDemand();
+  const ceiling = hardwareSpeedCeiling();
+  const needed = Math.min(ceiling, Math.max(1, Math.ceil(demand)));
+  $('speed').value = String(needed);
+  updateSpeedDemand();
+  if (demand > ceiling) {
+    showError(new Error(`Demand ${demand.toFixed(1)} counts/s exceeds the ${ceiling} counts/s limit. Lower amplitude or frequency, or increase ramp.`));
+  } else {
+    showError(null);
+    const applyBtn = $('btn-apply');
+    if (applyBtn && !applyBtn.disabled) applyBtn.click();
+  }
+});
 
 // Gait mode selector buttons
 $('btn-mode-yaw').onclick = () => {
@@ -78,23 +136,68 @@ function getDraftSettings() {
     pitch: number('pitch'),
     bias: number('bias'),
     frequency: number('frequency') * dir,
+    pitch_freq_ratio: draftPitchRatio,
     lag: number('lag'),
     offset: number('offset'),
     speed: number('speed'),
-    ramp: number('ramp'),
-    duration: number('duration')
+    ramp: number('ramp')
   };
 }
 
+const LIVE_GAIT_FIELDS = ['yaw', 'pitch', 'bias', 'frequency', 'pitch_freq_ratio', 'lag', 'offset', 'speed'];
+
+function requestGaitTransition(state, settings) {
+  if (!state?.busy || !state.run_id || !state.active_settings) throw Error('No active gait to update.');
+  return api('apply', {
+    settings,
+    expected_revision: state.settings_revision,
+    run_id: state.run_id,
+    request_id: gen3RequestId()
+  });
+}
+
+let queuedGait;
+let sendingGait = false;
+let liveRevision = 0;
+let revisionRun;
+
+function clearLiveGait() {
+  queuedGait = null;
+}
+
+function queueLiveGait(state, settings) {
+  if (!state?.busy || !state.active_settings || state.active_settings.motion_preset || !statusOnline) return;
+  queuedGait = { run: state.run_id, settings };
+  void flushLiveGait(state);
+}
+
+async function flushLiveGait(state) {
+  if (queuedGait && (!state.busy || state.run_id !== queuedGait.run)) queuedGait = null;
+  if (!queuedGait || sendingGait || state.transition_state === 'transitioning' ||
+      (state.run_id === revisionRun && state.settings_revision < liveRevision)) return;
+  const { settings } = queuedGait;
+  queuedGait = null;
+  sendingGait = true;
+  try {
+    const result = await requestGaitTransition(state, settings);
+    revisionRun = state.run_id;
+    liveRevision = result.revision;
+  } catch (error) {
+    showError(error);
+  } finally {
+    sendingGait = false;
+  }
+}
+
 function checkDraftDifferences() {
-  if (!appliedSettings || !currentRunId) {
+  if (!appliedSettings || !currentRunId || appliedSettings.motion_preset) {
     $('btn-apply').disabled = true;
     $('btn-apply').textContent = 'Apply Live Tuning (0 changes)';
     return;
   }
   const draft = getDraftSettings();
   let diffCount = 0;
-  ['yaw', 'pitch', 'bias', 'frequency', 'lag', 'offset', 'speed'].forEach(k => {
+  LIVE_GAIT_FIELDS.forEach(k => {
     let appVal = appliedSettings[k];
     if (Math.abs(Number(draft[k]) - Number(appVal)) > 0.001) {
       diffCount++;
@@ -103,12 +206,8 @@ function checkDraftDifferences() {
 
   const btn = $('btn-apply');
   if (btn) {
-    btn.disabled = !statusOnline || !currentIsOperator || diffCount === 0 || pendingAction;
+    btn.disabled = !statusOnline || diffCount === 0 || pendingAction;
     btn.textContent = `Apply Live Tuning (${diffCount} changes)`;
-    if (!currentIsOperator) {
-      btn.title = 'Operator mode required';
-      btn.setAttribute('aria-disabled', 'true');
-    }
   }
 }
 
@@ -187,13 +286,9 @@ const PARAMETER_METADATA = {
   }
 };
 
+let parameterConfirmationPending = false;
 function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update') {
   return new Promise((resolve) => {
-    if (!currentIsOperator) {
-      showError(new Error('Operator mode required. Please claim an operator lease to modify factors.'));
-      resolve(false);
-      return;
-    }
     if (!changes || changes.length === 0) {
       resolve(true);
       return;
@@ -201,7 +296,6 @@ function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update')
 
     const modal = $('factor-confirm-modal');
     const titleEl = $('factor-confirm-title');
-    const opEl = $('factor-confirm-operator');
     const listEl = $('factor-confirm-list');
     const btnProceed = $('factor-confirm-proceed');
     const btnCancel = $('factor-confirm-cancel');
@@ -209,13 +303,13 @@ function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update')
 
     if (!modal || !listEl) {
       const summary = changes.map(c => `${c.label || c.key}: ${c.oldVal} -> ${c.newVal}\nWARNING: ${c.warning || ''}`).join('\n\n');
-      const ok = window.confirm(`${actionTitle}\n\nOperator: ${session?.name || 'Active'}\n\n${summary}\n\nProceed with update?`);
+      const ok = window.confirm(`${actionTitle}\n\n${summary}\n\nProceed with update?`);
       resolve(ok);
       return;
     }
 
+    if (parameterConfirmationPending) { resolve(false); return; }
     titleEl.textContent = actionTitle;
-    opEl.textContent = `Operator: ${session?.name || lastKnownOperator || 'Authenticated'} · Verified Lease`;
     listEl.replaceChildren();
 
     // Compact review: one row per change (from → to) and a single combined warning line.
@@ -233,32 +327,35 @@ function confirmParameterChanges(changes, actionTitle = 'Confirm Factor Update')
     table.appendChild(body);
     const warning = document.createElement('p');
     warning.className = 'factor-confirm-warning';
+    warning.id = 'factor-confirm-warning';
     const motorDynamics = changes.some(c => c.key === 'speed' || c.key === 'cal-speed');
     warning.textContent = (motorDynamics ? 'Speed changes motor dynamics. ' : '') +
       'Check clearance, cable slack and a clear workspace before confirming.';
     listEl.append(table, warning);
 
-    modal.style.display = 'flex';
-
-    function cleanup(result) {
-      modal.style.display = 'none';
-      btnProceed.removeEventListener('click', onProceed);
-      btnCancel.removeEventListener('click', onCancel);
-      btnClose.removeEventListener('click', onCancel);
-      document.removeEventListener('keydown', onKeyDown);
-      resolve(result);
-    }
-
-    function onProceed() { cleanup(true); }
-    function onCancel() { cleanup(false); }
-    function onKeyDown(e) {
-      if (e.key === 'Escape') cleanup(false);
-    }
-
-    btnProceed.addEventListener('click', onProceed);
-    btnCancel.addEventListener('click', onCancel);
-    btnClose.addEventListener('click', onCancel);
-    document.addEventListener('keydown', onKeyDown);
+    modal.showModal();
+    parameterConfirmationPending = true;
+    modal.returnValue = '';
+    const btnStop = $('factor-confirm-stop');
+    btnStop.onclick = () => {
+      modal.close();
+      void stopGen3Motion();
+    };
+    btnProceed.onclick = () => modal.close('confirm');
+    btnCancel.onclick = btnClose.onclick = () => modal.close();
+    modal.onkeydown = event => {
+      if (event.key !== 'Tab') return;
+      const edge = event.shiftKey ? btnClose : btnProceed;
+      if (document.activeElement !== edge) return;
+      event.preventDefault();
+      (event.shiftKey ? btnProceed : btnClose).focus();
+    };
+    modal.addEventListener('close', () => {
+      parameterConfirmationPending = false;
+      modal.onkeydown = null;
+      btnProceed.onclick = btnCancel.onclick = btnClose.onclick = btnStop.onclick = null;
+      resolve(modal.returnValue === 'confirm');
+    }, { once: true });
   });
 }
 window.confirmParameterChanges = confirmParameterChanges;
@@ -268,13 +365,9 @@ window.PARAMETER_METADATA = PARAMETER_METADATA;
 const btnApply = $('btn-apply');
 if (btnApply) {
   btnApply.onclick = () => {
-  if (!currentIsOperator) {
-    showError(new Error('Operator mode required to apply live tuning.'));
-    return;
-  }
   const draft = getDraftSettings();
   const changes = [];
-  ['yaw', 'pitch', 'bias', 'frequency', 'lag', 'offset', 'speed'].forEach(k => {
+  LIVE_GAIT_FIELDS.forEach(k => {
     let appVal = appliedSettings ? appliedSettings[k] : undefined;
     if (appVal !== undefined && Math.abs(Number(draft[k]) - Number(appVal)) > 0.001) {
       const meta = PARAMETER_METADATA[k] || { label: k, unit: '', warning: '' };
@@ -297,12 +390,9 @@ if (btnApply) {
 
     const state = await api('status', undefined, 'GET');
     if (state.execution === 'simulation') throw Error('Use the Simulation workspace for simulation settings.');
-    const res = await api('apply', {
-      settings: draft,
-      expected_revision: state.settings_revision,
-      run_id: currentRunId,
-      request_id: crypto.randomUUID()
-    });
+    if (state.run_id !== currentRunId) throw Error('The active run changed. Select the settings again.');
+    const settings = Object.fromEntries(LIVE_GAIT_FIELDS.map(key => [key, draft[key]]));
+    const res = await requestGaitTransition(state, settings);
     $('pending-readout').textContent = `Pending: Revision ${res.revision} transitioning (${res.transition_duration}s)…`;
     $('pending-readout').hidden = false;
   });

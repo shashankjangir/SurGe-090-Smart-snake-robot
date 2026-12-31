@@ -1,0 +1,388 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2308 1660" width="2308" height="1660" role="img" aria-labelledby="new-body-power-plan-title new-body-power-plan-desc" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<title id="new-body-power-plan-title">Gen 3 snake power plan</title>
+<desc id="new-body-power-plan-desc">Circuit of the head, one of eleven identical middle segments and the tail: batteries, fuses, protection, cut-off switches, buck converters, servos, controllers, sensors and the five wires that cross every joint.</desc>
+<rect width="2308" height="1660" fill="#f5f5f5"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#2d3142">Gen 3 snake power plan</text>
+<text x="2268" y="52" font-size="17" fill="#4f5d75" text-anchor="end">12 motor batteries  ·  1 head battery  ·  12 servos  ·  13 sensor boards  ·  draft, not built or tested</text>
+<rect x="1348" y="92" width="920" height="984" rx="10" fill="#ffffff" stroke="#bfc0c0" stroke-width="1.5"/>
+<rect x="644" y="92" width="672" height="984" rx="10" fill="#ffffff" stroke="#bfc0c0" stroke-width="1.5"/>
+<rect x="40" y="92" width="572" height="984" rx="10" fill="#ffffff" stroke="#bfc0c0" stroke-width="1.5"/>
+<path d="M204 212L280 212" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M204 248L280 248" fill="none" stroke="#2d3142" stroke-width="3"/>
+<path d="M396 212L436 212" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M338 272v14M327 286h22M331 291h14M335 296h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M444 272L444 520" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M444 344L194 344Q186 344 186 352L186 376" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<circle cx="444" cy="344" r="6" fill="#b91c1c"/>
+<path d="M186 468v14M175 482h22M179 487h14M183 492h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M340 544L84 544Q76 544 76 552L76 884" fill="none" stroke="#15803d" stroke-width="3"/>
+<path d="M520 884v14M509 898h22M513 903h14M517 908h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M76 596L96 596" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="76" cy="596" r="6" fill="#15803d"/>
+<path d="M276 596L340 596" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M76 668L96 668" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="76" cy="668" r="6" fill="#15803d"/>
+<path d="M276 668L340 668" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M76 740L96 740" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="76" cy="740" r="6" fill="#15803d"/>
+<path d="M276 740L340 740" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M76 812L96 812" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="76" cy="812" r="6" fill="#15803d"/>
+<path d="M276 812L340 812" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M76 884L96 884" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<path d="M276 884L340 884" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M380 884L380 932" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M416 884L416 932" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M488 884L488 932" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<path d="M520 988v14M509 1002h22M513 1007h14M517 1012h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M388 988L388 1168" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<path d="M468 988L468 1204" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<circle cx="388" cy="1168" r="6" fill="#1d4ed8"/>
+<circle cx="468" cy="1204" r="6" fill="#1d4ed8"/>
+<path d="M388 1040h10l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8h10" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="388" cy="1040" r="6" fill="#1d4ed8"/>
+<circle cx="468" cy="1040" r="6" fill="#1d4ed8"/>
+<path d="M548 240L564 240Q572 240 572 248L572 1240" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<circle cx="572" cy="1240" r="6" fill="#6d28d9"/>
+<path d="M820 212L912 212" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M820 248L912 248" fill="none" stroke="#2d3142" stroke-width="3"/>
+<path d="M1032 212L1084 212" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M972 272v14M961 286h22M965 291h14M969 296h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1148 272L1148 376" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M1148 344L798 344Q790 344 790 352L790 376" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<circle cx="1148" cy="344" r="6" fill="#b91c1c"/>
+<path d="M790 468v14M779 482h22M783 487h14M787 492h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1084 448v14M1073 462h22M1077 467h14M1081 472h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1148 448L1148 520" fill="none" stroke="#b45309" stroke-width="4"/>
+<path d="M700 420L668 420Q660 420 660 428L660 1276" fill="none" stroke="#0e7490" stroke-width="3"/>
+<circle cx="660" cy="1276" r="6" fill="#0e7490"/>
+<path d="M1016 544L688 544Q680 544 680 552L680 812" fill="none" stroke="#15803d" stroke-width="3"/>
+<path d="M1196 884v14M1185 898h22M1189 903h14M1193 908h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M680 596L700 596" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="680" cy="596" r="6" fill="#15803d"/>
+<path d="M880 596L1016 596" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M680 668L700 668" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="680" cy="668" r="6" fill="#15803d"/>
+<path d="M880 668L1016 668" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M680 740L700 740" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="680" cy="740" r="6" fill="#15803d"/>
+<path d="M880 740L1016 740" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M680 812L700 812" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<path d="M880 812L1016 812" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1056 884L1056 932" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1092 884L1092 932" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1164 884L1164 932" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<path d="M1196 988v14M1185 1002h22M1189 1007h14M1193 1012h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1064 988L1064 1168" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<path d="M1144 988L1144 1204" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<circle cx="1064" cy="1168" r="6" fill="#1d4ed8"/>
+<circle cx="1144" cy="1204" r="6" fill="#1d4ed8"/>
+<path d="M1212 240L1252 240Q1260 240 1260 248L1260 1240" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<circle cx="1260" cy="1240" r="6" fill="#6d28d9"/>
+<path d="M1524 212L1616 212" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M1524 248L1616 248" fill="none" stroke="#2d3142" stroke-width="3"/>
+<path d="M1736 212L1788 212" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M1676 272v14M1665 286h22M1669 291h14M1673 296h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1852 272L1852 376" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M1852 344L1502 344Q1494 344 1494 352L1494 376" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<circle cx="1852" cy="344" r="6" fill="#b91c1c"/>
+<path d="M1494 468v14M1483 482h22M1487 487h14M1491 492h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1788 448v14M1777 462h22M1781 467h14M1785 472h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1852 448L1852 520" fill="none" stroke="#b45309" stroke-width="4"/>
+<path d="M1404 420L1372 420Q1364 420 1364 428L1364 1276" fill="none" stroke="#0e7490" stroke-width="3"/>
+<circle cx="1364" cy="1276" r="6" fill="#0e7490"/>
+<path d="M1720 544L1392 544Q1384 544 1384 552L1384 812" fill="none" stroke="#15803d" stroke-width="3"/>
+<path d="M1900 884v14M1889 898h22M1893 903h14M1897 908h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1384 596L1404 596" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="1384" cy="596" r="6" fill="#15803d"/>
+<path d="M1584 596L1720 596" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1384 668L1404 668" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="1384" cy="668" r="6" fill="#15803d"/>
+<path d="M1584 668L1720 668" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1384 740L1404 740" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="1384" cy="740" r="6" fill="#15803d"/>
+<path d="M1584 740L1720 740" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1384 812L1404 812" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<path d="M1584 812L1720 812" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1760 884L1760 932" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1796 884L1796 932" fill="none" stroke="#4f5d75" stroke-width="2.5"/>
+<path d="M1868 884L1868 932" fill="none" stroke="#15803d" stroke-width="2.5"/>
+<path d="M1900 988v14M1889 1002h22M1893 1007h14M1897 1012h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M1768 988L1768 1168" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<path d="M1848 988L1848 1204" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<circle cx="1768" cy="1168" r="6" fill="#1d4ed8"/>
+<circle cx="1848" cy="1204" r="6" fill="#1d4ed8"/>
+<path d="M1768 1040h10l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8l2.50 -8l2.50 8l2.50 8l2.50 -8h10" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="1768" cy="1040" r="6" fill="#1d4ed8"/>
+<circle cx="1848" cy="1040" r="6" fill="#1d4ed8"/>
+<path d="M1916 240L1956 240Q1964 240 1964 248L1964 1240" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<circle cx="1964" cy="1240" r="6" fill="#6d28d9"/>
+<path d="M1760 212L1760 164Q1760 156 1768 156L2136 156Q2144 156 2144 164L2144 184" fill="none" stroke="#b91c1c" stroke-width="2.5"/>
+<circle cx="1760" cy="212" r="6" fill="#b91c1c"/>
+<path d="M2044 240L1964 240" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<circle cx="1964" cy="240" r="6" fill="#6d28d9"/>
+<path d="M1852 344H1952A12 12 0 0 1 1976 344H2136Q2144 344 2144 352V376" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<path d="M2072 448v14M2061 462h22M2065 467h14M2069 472h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M2144 448L2144 520" fill="none" stroke="#b45309" stroke-width="4"/>
+<path d="M2216 884v14M2205 898h22M2209 903h14M2213 908h6" stroke="#2d3142" stroke-width="2.5" fill="none"/>
+<path d="M2104 884L2104 1276" fill="none" stroke="#0e7490" stroke-width="3"/>
+<circle cx="2104" cy="1276" r="6" fill="#0e7490"/>
+<path d="M40 1132L2268 1132" fill="none" stroke="#2d3142" stroke-width="4"/>
+<path d="M40 1168L1768 1168" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<path d="M40 1204L1848 1204" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<path d="M40 1240L1964 1240" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M660 1276L2104 1276" fill="none" stroke="#0e7490" stroke-width="3"/>
+<rect x="84" y="184" width="120" height="88" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<rect x="224" y="203" width="36" height="18" rx="2" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/><path d="M224 212h36" stroke="#b91c1c" stroke-width="2"/>
+<rect x="280" y="184" width="116" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="436" y="184" width="112" height="88" rx="6" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
+<rect x="96" y="376" width="180" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="340" y="520" width="208" height="364" rx="6" fill="#eef2ff" stroke="#2d3142" stroke-width="2"/>
+<rect x="96" y="568" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="96" y="640" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="96" y="712" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="96" y="784" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="96" y="856" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="340" y="932" width="208" height="56" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="700" y="184" width="120" height="88" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<rect x="844" y="203" width="40" height="18" rx="2" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/><path d="M844 212h40" stroke="#b91c1c" stroke-width="2"/>
+<rect x="912" y="184" width="120" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1084" y="184" width="128" height="88" rx="6" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
+<rect x="700" y="376" width="180" height="92" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<rect x="1060" y="376" width="176" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<rect x="1016" y="520" width="208" height="364" rx="6" fill="#eef2ff" stroke="#2d3142" stroke-width="2"/>
+<rect x="700" y="568" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="700" y="640" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="700" y="712" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="700" y="784" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1016" y="932" width="208" height="56" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="1404" y="184" width="120" height="88" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<rect x="1548" y="203" width="40" height="18" rx="2" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/><path d="M1548 212h40" stroke="#b91c1c" stroke-width="2"/>
+<rect x="1616" y="184" width="120" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1788" y="184" width="128" height="88" rx="6" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
+<rect x="1404" y="376" width="180" height="92" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<rect x="1764" y="376" width="176" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<rect x="1720" y="520" width="208" height="364" rx="6" fill="#eef2ff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1404" y="568" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1404" y="640" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1404" y="712" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1404" y="784" width="180" height="54" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1720" y="932" width="208" height="56" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="2044" y="184" width="200" height="88" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+<rect x="2044" y="376" width="200" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<rect x="2044" y="520" width="200" height="364" rx="6" fill="#eef2ff" stroke="#2d3142" stroke-width="2"/>
+<path d="M628 92V1296" stroke="#4f5d75" stroke-width="2" stroke-dasharray="3,7"/>
+<path d="M1332 92V1296" stroke="#4f5d75" stroke-width="2" stroke-dasharray="3,7"/>
+<rect x="40" y="1380" width="540" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="600" y="1380" width="540" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1160" y="1380" width="540" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="1720" y="1380" width="540" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<text x="60" y="124" font-size="20" fill="#2d3142" font-weight="800" text-anchor="start">HEAD</text>
+<text x="144.0" y="214" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Battery</text>
+<text x="144.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">1S 3.7 V</text>
+<text x="144.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">600 mAh</text>
+<text x="198" y="206" font-size="18" fill="#b91c1c" font-weight="800" text-anchor="end">+</text>
+<text x="198" y="262" font-size="18" fill="#2d3142" font-weight="800" text-anchor="end">−</text>
+<text x="242.0" y="178" font-size="14" fill="#2d3142" font-weight="700" text-anchor="middle">Fuse</text>
+<text x="242.0" y="195" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">2 A *</text>
+<text x="338.0" y="224" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Protection</text>
+<text x="338.0" y="244" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">1S board *</text>
+<text x="492.0" y="214" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Cut-off</text>
+<text x="492.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">switch *</text>
+<text x="492.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">on with EN</text>
+<text x="186.0" y="408" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Camera board</text>
+<text x="186.0" y="428" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">XIAO ESP32-S3 Sense</text>
+<text x="186.0" y="448" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">sends video by Wi-Fi</text>
+<rect x="454" y="425" width="75" height="20" fill="#ffffff"/>
+<text x="458" y="440" font-size="15" fill="#b91c1c" font-weight="600" text-anchor="start">BAT pads</text>
+<rect x="260" y="321" width="50" height="20" fill="#ffffff"/>
+<text x="264" y="336" font-size="15" fill="#b91c1c" font-weight="600" text-anchor="start">3.7 V</text>
+<rect x="96" y="521" width="193" height="20" fill="#ffffff"/>
+<text x="100" y="536" font-size="15" fill="#15803d" font-weight="600" text-anchor="start">3.3 V made by the XIAO</text>
+<text x="444.0" y="698" font-size="19" fill="#2d3142" font-weight="700" text-anchor="middle">XIAO ESP32-C3</text>
+<text x="444.0" y="718" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">reads the head sensors</text>
+<text x="186.0" y="591" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Belly pad, left</text>
+<text x="186.0" y="611" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">FSR402 + 10 kΩ</text>
+<text x="334" y="588" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D1</text>
+<text x="186.0" y="663" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Belly pad, right</text>
+<text x="186.0" y="683" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">FSR402 + 10 kΩ</text>
+<text x="334" y="660" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D2</text>
+<text x="186.0" y="735" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">IMU</text>
+<text x="186.0" y="755" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">LSM6DSV16X</text>
+<text x="334" y="732" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">I²C</text>
+<text x="334" y="758" font-size="13" fill="#4f5d75" font-weight="400" text-anchor="end">D4 D5</text>
+<text x="186.0" y="807" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Forward distance</text>
+<text x="186.0" y="827" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">VL53L5CX</text>
+<text x="334" y="804" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">I²C</text>
+<text x="334" y="830" font-size="13" fill="#4f5d75" font-weight="400" text-anchor="end">D4 D5</text>
+<text x="186.0" y="879" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Down distance</text>
+<text x="186.0" y="899" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">VL53L4CD</text>
+<text x="334" y="876" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">I²C</text>
+<text x="334" y="902" font-size="13" fill="#4f5d75" font-weight="400" text-anchor="end">and D6</text>
+<rect x="354" y="900" width="24" height="19" fill="#ffffff"/>
+<text x="374" y="914" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D3</text>
+<rect x="420" y="900" width="32" height="19" fill="#ffffff"/>
+<text x="424" y="914" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="start">D10</text>
+<text x="444.0" y="956" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">CAN module</text>
+<text x="444.0" y="976" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">SN65HVD230, 3.3 V</text>
+<rect x="478" y="1030" width="50" height="20" fill="#ffffff"/>
+<text x="482" y="1045" font-size="15" fill="#1d4ed8" font-weight="600" text-anchor="start">120 Ω</text>
+<text x="664" y="124" font-size="20" fill="#2d3142" font-weight="800" text-anchor="start">MIDDLE SEGMENT  ×11  (all the same)</text>
+<text x="760.0" y="214" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Battery</text>
+<text x="760.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">3S 11.1 V</text>
+<text x="760.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">300 mAh</text>
+<text x="814" y="206" font-size="18" fill="#b91c1c" font-weight="800" text-anchor="end">+</text>
+<text x="814" y="262" font-size="18" fill="#2d3142" font-weight="800" text-anchor="end">−</text>
+<text x="864.0" y="178" font-size="14" fill="#2d3142" font-weight="700" text-anchor="middle">Fuse</text>
+<text x="864.0" y="195" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">5 A *</text>
+<text x="972.0" y="214" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Protection</text>
+<text x="972.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">3S board</text>
+<text x="972.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">+ balance plug</text>
+<text x="1148.0" y="214" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Cut-off</text>
+<text x="1148.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">switch *</text>
+<text x="1148.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">on while EN is on</text>
+<text x="790.0" y="408" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Servo 1 to 11</text>
+<text x="790.0" y="428" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">ST3215, 12 V type</text>
+<text x="790.0" y="448" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">0.9 A rated, 2.7 A stall</text>
+<text x="1148.0" y="408" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Buck converter</text>
+<text x="1148.0" y="428" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">MP1584, 11.1 V to 5 V</text>
+<rect x="1158" y="477" width="33" height="20" fill="#ffffff"/>
+<text x="1162" y="492" font-size="15" fill="#b45309" font-weight="600" text-anchor="start">5 V</text>
+<rect x="664" y="397" width="16" height="20" fill="#ffffff"/>
+<text x="668" y="412" font-size="15" fill="#0e7490" font-weight="600" text-anchor="start">D</text>
+<rect x="872" y="321" width="58" height="20" fill="#ffffff"/>
+<text x="876" y="336" font-size="15" fill="#b91c1c" font-weight="600" text-anchor="start">11.1 V</text>
+<rect x="700" y="521" width="193" height="20" fill="#ffffff"/>
+<text x="704" y="536" font-size="15" fill="#15803d" font-weight="600" text-anchor="start">3.3 V made by the XIAO</text>
+<text x="1120.0" y="688" font-size="19" fill="#2d3142" font-weight="700" text-anchor="middle">XIAO ESP32-C3</text>
+<text x="1120.0" y="708" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">reads this segment</text>
+<text x="1120.0" y="728" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">and its battery heat</text>
+<text x="790.0" y="591" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">IMU</text>
+<text x="790.0" y="611" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">LSM6DSV16X</text>
+<text x="1010" y="588" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">I²C</text>
+<text x="1010" y="614" font-size="13" fill="#4f5d75" font-weight="400" text-anchor="end">D4 D5</text>
+<text x="790.0" y="663" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Belly pad, left</text>
+<text x="790.0" y="683" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">FSR402 + 10 kΩ</text>
+<text x="1010" y="660" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D1</text>
+<text x="790.0" y="735" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Belly pad, right</text>
+<text x="790.0" y="755" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">FSR402 + 10 kΩ</text>
+<text x="1010" y="732" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D2</text>
+<text x="790.0" y="807" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Battery heat</text>
+<text x="790.0" y="827" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">10 kΩ thermistor + 10 kΩ</text>
+<text x="1010" y="804" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D0</text>
+<rect x="1030" y="900" width="24" height="19" fill="#ffffff"/>
+<text x="1050" y="914" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D3</text>
+<rect x="1096" y="900" width="32" height="19" fill="#ffffff"/>
+<text x="1100" y="914" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="start">D10</text>
+<text x="1120.0" y="956" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">CAN module</text>
+<text x="1120.0" y="976" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">SN65HVD230, 3.3 V</text>
+<text x="1010" y="1040" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="end">no 120 Ω here</text>
+<text x="1368" y="124" font-size="20" fill="#2d3142" font-weight="800" text-anchor="start">TAIL</text>
+<text x="1464.0" y="214" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Battery</text>
+<text x="1464.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">3S 11.1 V</text>
+<text x="1464.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">300 mAh</text>
+<text x="1518" y="206" font-size="18" fill="#b91c1c" font-weight="800" text-anchor="end">+</text>
+<text x="1518" y="262" font-size="18" fill="#2d3142" font-weight="800" text-anchor="end">−</text>
+<text x="1568.0" y="178" font-size="14" fill="#2d3142" font-weight="700" text-anchor="middle">Fuse</text>
+<text x="1568.0" y="195" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">5 A *</text>
+<text x="1676.0" y="214" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Protection</text>
+<text x="1676.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">3S board</text>
+<text x="1676.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">+ balance plug</text>
+<text x="1852.0" y="214" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Cut-off</text>
+<text x="1852.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">switch *</text>
+<text x="1852.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">on while EN is on</text>
+<text x="1494.0" y="408" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Servo 12</text>
+<text x="1494.0" y="428" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">ST3215, 12 V type</text>
+<text x="1494.0" y="448" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">0.9 A rated, 2.7 A stall</text>
+<text x="1852.0" y="408" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Buck converter</text>
+<text x="1852.0" y="428" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">MP1584, 11.1 V to 5 V</text>
+<rect x="1862" y="477" width="33" height="20" fill="#ffffff"/>
+<text x="1866" y="492" font-size="15" fill="#b45309" font-weight="600" text-anchor="start">5 V</text>
+<rect x="1368" y="397" width="16" height="20" fill="#ffffff"/>
+<text x="1372" y="412" font-size="15" fill="#0e7490" font-weight="600" text-anchor="start">D</text>
+<rect x="1576" y="321" width="58" height="20" fill="#ffffff"/>
+<text x="1580" y="336" font-size="15" fill="#b91c1c" font-weight="600" text-anchor="start">11.1 V</text>
+<rect x="1404" y="521" width="193" height="20" fill="#ffffff"/>
+<text x="1408" y="536" font-size="15" fill="#15803d" font-weight="600" text-anchor="start">3.3 V made by the XIAO</text>
+<text x="1824.0" y="668" font-size="19" fill="#2d3142" font-weight="700" text-anchor="middle">XIAO ESP32-C3</text>
+<text x="1824.0" y="688" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">reads this segment</text>
+<text x="1824.0" y="708" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">and its battery heat</text>
+<text x="1824.0" y="728" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">radio: sends all sensor</text>
+<text x="1824.0" y="748" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">data to the laptop</text>
+<text x="1494.0" y="591" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">IMU</text>
+<text x="1494.0" y="611" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">LSM6DSV16X</text>
+<text x="1714" y="588" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">I²C</text>
+<text x="1714" y="614" font-size="13" fill="#4f5d75" font-weight="400" text-anchor="end">D4 D5</text>
+<text x="1494.0" y="663" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Belly pad, left</text>
+<text x="1494.0" y="683" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">FSR402 + 10 kΩ</text>
+<text x="1714" y="660" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D1</text>
+<text x="1494.0" y="735" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Belly pad, right</text>
+<text x="1494.0" y="755" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">FSR402 + 10 kΩ</text>
+<text x="1714" y="732" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D2</text>
+<text x="1494.0" y="807" font-size="16" fill="#2d3142" font-weight="700" text-anchor="middle">Battery heat</text>
+<text x="1494.0" y="827" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">10 kΩ thermistor + 10 kΩ</text>
+<text x="1714" y="804" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D0</text>
+<rect x="1734" y="900" width="24" height="19" fill="#ffffff"/>
+<text x="1754" y="914" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="end">D3</text>
+<rect x="1800" y="900" width="32" height="19" fill="#ffffff"/>
+<text x="1804" y="914" font-size="14" fill="#4f5d75" font-weight="600" text-anchor="start">D10</text>
+<text x="1824.0" y="956" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">CAN module</text>
+<text x="1824.0" y="976" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">SN65HVD230, 3.3 V</text>
+<rect x="1858" y="1030" width="50" height="20" fill="#ffffff"/>
+<text x="1862" y="1045" font-size="15" fill="#1d4ed8" font-weight="600" text-anchor="start">120 Ω</text>
+<text x="2144.0" y="214" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">STOP button *</text>
+<text x="2144.0" y="234" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">normally closed, 1 kΩ</text>
+<text x="2144.0" y="254" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">press = all power off</text>
+<text x="2144.0" y="408" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Buck converter 2 *</text>
+<text x="2144.0" y="428" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">11.1 V to 8 V</text>
+<rect x="2154" y="477" width="33" height="20" fill="#ffffff"/>
+<text x="2158" y="492" font-size="15" fill="#b45309" font-weight="600" text-anchor="start">8 V</text>
+<text x="2144.0" y="658" font-size="18" fill="#2d3142" font-weight="700" text-anchor="middle">Motor driver board</text>
+<text x="2144.0" y="678" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">Waveshare Servo</text>
+<text x="2144.0" y="698" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">Driver with ESP32</text>
+<text x="2144.0" y="718" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">radio: gets motor</text>
+<text x="2144.0" y="738" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">commands from</text>
+<text x="2144.0" y="758" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">the laptop</text>
+<text x="2116" y="944" font-size="14" fill="#0e7490" font-weight="700" text-anchor="start">Servo plug:</text>
+<text x="2116" y="964" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="start">use DATA and</text>
+<text x="2116" y="984" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="start">ground only, leave</text>
+<text x="2116" y="1004" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="start">the V pin empty</text>
+<text x="44" y="1123" font-size="15" fill="#2d3142" font-weight="700" text-anchor="start">GROUND  ·  24 AWG</text>
+<text x="44" y="1159" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">CAN-H  ·  28 AWG</text>
+<text x="44" y="1195" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">CAN-L  ·  28 AWG</text>
+<text x="44" y="1231" font-size="15" fill="#6d28d9" font-weight="700" text-anchor="start">EN (power enable) *  ·  28 AWG</text>
+<text x="678" y="1267" font-size="15" fill="#0e7490" font-weight="700" text-anchor="start">SERVO DATA  ·  28 AWG</text>
+<text x="678" y="1122" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="start">every ground symbol joins this wire</text>
+<text x="628" y="1318" font-size="15" fill="#4f5d75" font-weight="700" text-anchor="middle">Joint 1</text>
+<text x="1332" y="1318" font-size="15" fill="#4f5d75" font-weight="700" text-anchor="middle">Joints 2 to 12</text>
+<text x="40" y="1366" font-size="15" fill="#4f5d75" font-weight="800" text-anchor="start">OUTSIDE THE SNAKE</text>
+<text x="310.0" y="1412" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Laptop</text>
+<text x="310.0" y="1432" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">runs the dashboard  ·  powers both boards by USB</text>
+<text x="870.0" y="1412" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Transmitter ESP32</text>
+<text x="870.0" y="1432" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">USB, 5 V  ·  motor commands to the driver board</text>
+<text x="1430.0" y="1412" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">XIAO ESP32-C3, sensor radio</text>
+<text x="1430.0" y="1432" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">USB, 5 V  ·  receives from the tail XIAO</text>
+<text x="1990.0" y="1412" font-size="17" fill="#2d3142" font-weight="700" text-anchor="middle">Overhead Raspberry Pi + camera</text>
+<text x="1990.0" y="1432" font-size="14" fill="#4f5d75" font-weight="400" text-anchor="middle">its own 5 V supply  ·  sees where the snake is</text>
+<text x="40" y="1500" font-size="15" fill="#4f5d75" font-weight="800" text-anchor="start">WIRES</text>
+<path d="M130 1495h34" stroke="#b91c1c" stroke-width="5"/>
+<text x="174" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">Battery voltage</text>
+<path d="M395 1495h34" stroke="#b45309" stroke-width="5"/>
+<text x="439" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">5 V or 8 V from a buck</text>
+<path d="M660 1495h34" stroke="#15803d" stroke-width="5"/>
+<text x="704" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">3.3 V</text>
+<path d="M925 1495h34" stroke="#2d3142" stroke-width="5"/>
+<text x="969" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">Ground</text>
+<path d="M1190 1495h34" stroke="#1d4ed8" stroke-width="5"/>
+<text x="1234" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">CAN, sensor data</text>
+<path d="M1455 1495h34" stroke="#0e7490" stroke-width="5"/>
+<text x="1499" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">Servo data</text>
+<path d="M1720 1495h34" stroke="#6d28d9" stroke-width="5"/>
+<text x="1764" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">Enable, for STOP</text>
+<path d="M1985 1495h34" stroke="#4f5d75" stroke-width="5"/>
+<text x="2029" y="1500" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">Sensor signal</text>
+<text x="40" y="1540" font-size="16" fill="#2d3142" font-weight="400" text-anchor="start">● = wires joined. Wires that cross without a dot do not touch.     * = not in the parts list yet, or a proposed design to check before buying.</text>
+<text x="40" y="1572" font-size="16" fill="#4f5d75" font-weight="400" text-anchor="start">Battery positive never crosses a joint: each battery feeds only its own segment. Ground must cross every joint, or the CAN and servo data will not work.</text>
+<text x="40" y="1598" font-size="16" fill="#4f5d75" font-weight="400" text-anchor="start">Join grounds after the protection board (its P− side), never at the battery minus. Take the 120 Ω resistor off every middle CAN module.</text>
+<text x="40" y="1624" font-size="16" fill="#4f5d75" font-weight="400" text-anchor="start">Set and measure each buck before connecting it. Do not plug USB into a XIAO while its buck is powering it, unless a diode is fitted in the 5 V wire.</text>
+</svg>

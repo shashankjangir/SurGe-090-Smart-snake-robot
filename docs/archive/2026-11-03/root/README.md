@@ -15,13 +15,13 @@ Older reports describe earlier hardware and must not replace the current map.
 
 | Folder | Contents |
 | --- | --- |
-| [generations/gen1-dynamixel](../../../../generations/gen1-dynamixel/README.md) | Original Dynamixel prototype, code, CAD and reports |
-| [generations/gen2-st3215](../../../../generations/gen2-st3215/README.md) | ST3215 planar robot, maintained ESP32 firmware and bench tools |
+| [legacy/gen1-dynamixel](../../../../legacy/gen1-dynamixel/README.md) | Original Dynamixel prototype, code, CAD and reports |
+| [legacy/gen2-st3215](../../../../legacy/gen2-st3215/README.md) | ST3215 planar robot, maintained ESP32 firmware and bench tools |
 | [generations/gen3-experimental-3d](../../../../generations/gen3-experimental-3d/README.md) | Current robot, shared backend, dashboard, simulation and runs |
 | [docs](../../../README.md) | Operations, hardware, architecture, research, development and history |
 | [tests](../../../../tests/README.md) | Cross-generation checks; generation-specific tests stay with their generation |
 | [tools](../../../../tools/README.md) | Repository verification utilities |
-| [artifacts](../../../../artifacts/README.md) | Preserved generated output; not runtime source |
+| [artifacts](../../../../graphify-out/GRAPH_REPORT.md) | Preserved generated output; not runtime source |
 
 The [folder guide and move map](../../../REPOSITORY_LAYOUT.md) explain the
 2 November 2026 reorganization. The [previous overview](../../README-before-reorganization-2026-11-02.md)
@@ -52,7 +52,7 @@ See [controller setup and mapping](../../../operations/CONTROLLER_UPGRADES.md).
 python tools/verify_layout.py
 conda run --no-capture-output -n surge python -B -m unittest discover -s tests
 conda run --no-capture-output -n surge python -B -m unittest discover -s generations/gen3-experimental-3d/tests
-conda run --no-capture-output -n surge python -B -m unittest discover -s generations/gen2-st3215/tests -p test_offline.py
+conda run --no-capture-output -n surge python -B -m unittest discover -s legacy/gen2-st3215/tests -p test_offline.py
 Get-ChildItem generations/gen3-experimental-3d/tests/test_*.cjs | ForEach-Object { node $_.FullName }
 python -m platformio run -e receiver_gen2_1 -e transmitter_gen2_1
 ```
@@ -62,5 +62,5 @@ Python checks require Playwright. Physical serial/motor tests must be run
 deliberately with the supported robot; they are not part of the commands above.
 
 The root `platformio.ini` selects firmware under
-`generations/gen2-st3215/firmware/`. The [firmware guide](../../../../generations/gen2-st3215/firmware/README.md)
+`legacy/gen2-st3215/firmware/`. The [firmware guide](../../../../legacy/gen2-st3215/firmware/README.md)
 describes which target belongs to each control arrangement.

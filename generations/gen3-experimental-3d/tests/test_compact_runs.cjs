@@ -12,13 +12,13 @@ test('journal keeps every run in one scrolling table without discarding annotati
   vm.runInContext(source.slice(start, source.indexOf('async function loadRuns()', start)), context);
   context.updateRunVisibility();
   assert.equal(rows.filter(row => !row.hidden).length, 7, 'no run is hidden behind a button');
-  assert.equal(elements['runs-visible-count'].textContent, '7 runs · scroll the table for older runs');
+  assert.equal(elements['runs-visible-count'].textContent, '7 of 7 loaded runs · scroll for more');
   assert(rows.every(row => row.draft === 'unsaved observation'));
   elements['runs-table-body'].children = rows.slice(0, 1);
-  context.updateRunVisibility();
-  assert.equal(elements['runs-visible-count'].textContent, '1 run');
+  context.updateRunVisibility(7);
+  assert.equal(elements['runs-visible-count'].textContent, '1 of 7 loaded runs');
   elements['runs-table-body'].children = [];
   context.updateRunVisibility();
-  assert.equal(elements['runs-visible-count'].textContent, 'No runs in this workspace.');
+  assert.equal(elements['runs-visible-count'].textContent, '0 of 0 loaded runs');
   assert(!source.includes("$('runs-show-more')"), 'the Show more button is gone');
 });

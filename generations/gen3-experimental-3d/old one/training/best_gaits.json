@@ -1,0 +1,1916 @@
+{
+  "stages": {
+    "caterpillar_pitch": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "pitch": 37.8762,
+        "frequency": 0.378,
+        "lag": 50.0248
+      },
+      "bench_score": -4.467879566167242,
+      "bench_metrics": {
+        "score": -4.467879566167242,
+        "mean_score": -4.152776191084789,
+        "min_score": -5.053071548463226,
+        "valid": true,
+        "forward_m": 0.5904429754692021,
+        "lateral_m": 0.015573254018469129,
+        "lateral_drift_m": 0.10813518569049753,
+        "delta_yaw_deg": 6.48259629402865,
+        "max_roll_deg": 92.44413080612911,
+        "speed_ratio": 0.45399434890768336,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -5.286704474205479,
+        "mean_score": -5.005695366965802,
+        "min_score": -5.8085785305077335,
+        "valid": true,
+        "forward_m": 0.22663649239042025,
+        "lateral_m": -0.030512716034079318,
+        "lateral_drift_m": 0.12183951573709029,
+        "delta_yaw_deg": 0.4673062705779342,
+        "max_roll_deg": 106.30922009109904,
+        "speed_ratio": 0.25318909682264407,
+        "regimes": 12
+      },
+      "promoted_round": 19,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-11T13:28:23.264258+00:00",
+      "train_count": 6
+    },
+    "lateral_undulation": {
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 29.3119,
+        "frequency": 0.5423,
+        "lag": 27.6969
+      },
+      "bench_score": 0.3839003267761504,
+      "bench_metrics": {
+        "score": 0.3839003267761504,
+        "mean_score": 0.8829069486828232,
+        "min_score": -0.5428262567648132,
+        "valid": true,
+        "forward_m": 1.3234705395485522,
+        "lateral_m": -0.044018332051833337,
+        "lateral_drift_m": 0.11521144262726103,
+        "delta_yaw_deg": -5.70914278819138,
+        "max_roll_deg": 12.360941857503748,
+        "speed_ratio": 0.46610220348037396,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.017729583985133412,
+        "mean_score": 0.24740939808460097,
+        "min_score": -0.5101305506860687,
+        "valid": true,
+        "forward_m": 0.5176908478713799,
+        "lateral_m": 0.015073513056899983,
+        "lateral_drift_m": 0.050011285473959555,
+        "delta_yaw_deg": -0.7405658517661414,
+        "max_roll_deg": 7.643637087346246,
+        "speed_ratio": 0.39616646914601955,
+        "regimes": 12
+      },
+      "promoted_round": 14,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:17:41.082053+00:00",
+      "train_count": 5
+    },
+    "serpenoid_3d": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 34.8179,
+        "pitch": 0.1416,
+        "frequency": 0.2935,
+        "lag": 92.8445,
+        "offset": 55.4319
+      },
+      "bench_score": -0.16547336145606412,
+      "bench_metrics": {
+        "score": -0.16547336145606412,
+        "mean_score": -0.02907006997269913,
+        "min_score": -0.4187937599251705,
+        "valid": true,
+        "forward_m": 0.2502059613011948,
+        "lateral_m": -0.028084565145284342,
+        "lateral_drift_m": 0.042713506156797115,
+        "delta_yaw_deg": 0.3997785998424675,
+        "max_roll_deg": 8.10370637913772,
+        "speed_ratio": 0.3472274866643093,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -3.7496576943900197,
+        "mean_score": -2.694657314414398,
+        "min_score": -5.708944114344746,
+        "valid": true,
+        "forward_m": 0.026106096758938838,
+        "lateral_m": -0.8427548083082853,
+        "lateral_drift_m": 0.8427548083082853,
+        "delta_yaw_deg": -13.333324774810352,
+        "max_roll_deg": 53.183233045290535,
+        "speed_ratio": 0.4211875093026102,
+        "regimes": 12
+      },
+      "promoted_round": 4,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:14:06.329093+00:00",
+      "train_count": 5
+    },
+    "turning_yaw": {
+      "params": {
+        "offset": 90.0,
+        "yaw": 38.3214,
+        "pitch": 11.1876,
+        "bias": 42.9599,
+        "frequency": 0.2934,
+        "lag": 55.4598
+      },
+      "bench_score": 0.8729725029318312,
+      "bench_metrics": {
+        "score": 0.8729725029318312,
+        "mean_score": 0.9794344220321274,
+        "min_score": 0.6752575103169953,
+        "valid": true,
+        "forward_m": -0.7911420927664241,
+        "lateral_m": 0.2043760381869636,
+        "lateral_drift_m": 0.2043760381869636,
+        "delta_yaw_deg": -139.82455948215969,
+        "max_roll_deg": 19.73806215083999,
+        "speed_ratio": 0.510039874175738,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -1.865563689965752,
+        "mean_score": -1.6781442838441307,
+        "min_score": -2.2136283013344773,
+        "valid": true,
+        "forward_m": -0.14866218171821677,
+        "lateral_m": -0.5676847357924731,
+        "lateral_drift_m": 0.5676847357924731,
+        "delta_yaw_deg": -24.93564136173416,
+        "max_roll_deg": 19.86700826946239,
+        "speed_ratio": 0.3931877738892825,
+        "regimes": 12
+      },
+      "promoted_round": 18,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:10:05.691654+00:00",
+      "train_count": 5
+    },
+    "taper_overrides": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 34.8179,
+        "pitch": 0.1416,
+        "frequency": 0.2935,
+        "lag": 92.8445,
+        "offset": 55.4319,
+        "head_gain": 0.8562,
+        "tail_gain": 1.3776,
+        "overrides": {
+          "1": {
+            "enabled": true,
+            "gain": 0.8562
+          },
+          "2": {
+            "enabled": true,
+            "gain": 0.9036
+          },
+          "3": {
+            "enabled": true,
+            "gain": 0.951
+          },
+          "4": {
+            "enabled": true,
+            "gain": 0.9984
+          },
+          "5": {
+            "enabled": true,
+            "gain": 1.0458
+          },
+          "6": {
+            "enabled": true,
+            "gain": 1.0932
+          },
+          "7": {
+            "enabled": true,
+            "gain": 1.1406
+          },
+          "8": {
+            "enabled": true,
+            "gain": 1.188
+          },
+          "9": {
+            "enabled": true,
+            "gain": 1.2354
+          },
+          "10": {
+            "enabled": true,
+            "gain": 1.2828
+          },
+          "11": {
+            "enabled": true,
+            "gain": 1.3302
+          },
+          "12": {
+            "enabled": true,
+            "gain": 1.3776
+          }
+        }
+      },
+      "bench_score": -0.1634063569557752,
+      "bench_metrics": {
+        "score": -0.1634063569557752,
+        "mean_score": -0.017339199960521173,
+        "min_score": -0.4346739342326756,
+        "valid": true,
+        "forward_m": 0.2598867454505365,
+        "lateral_m": -0.020986428034753066,
+        "lateral_drift_m": 0.03630165904721752,
+        "delta_yaw_deg": 0.6922280537660906,
+        "max_roll_deg": 5.379941728004409,
+        "speed_ratio": 0.47834058562875253,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.19690616030732822,
+        "mean_score": -0.027005632501387836,
+        "min_score": -0.5124357119469318,
+        "valid": true,
+        "forward_m": 0.2387762813051926,
+        "lateral_m": -0.02625025483644965,
+        "lateral_drift_m": 0.03485664558725531,
+        "delta_yaw_deg": 0.06243003190294733,
+        "max_roll_deg": 7.838322624892961,
+        "speed_ratio": 0.3993116096639557,
+        "regimes": 12
+      },
+      "promoted_round": 2,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:11:43.780418+00:00",
+      "train_count": 5
+    },
+    "reverse_undulation": {
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 44.6047,
+        "frequency": -0.4529,
+        "lag": 54.986
+      },
+      "bench_score": 0.20887933115415097,
+      "bench_metrics": {
+        "score": 0.20887933115415097,
+        "mean_score": 0.5879467931461267,
+        "min_score": -0.49510309825951837,
+        "valid": true,
+        "forward_m": -0.9932667474008449,
+        "lateral_m": 0.02952337781913236,
+        "lateral_drift_m": 0.0871752820916305,
+        "delta_yaw_deg": -8.741980970956703,
+        "max_roll_deg": 8.676638263002737,
+        "speed_ratio": 0.614255958616593,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": 0.007764581748578331,
+        "mean_score": 0.2604622430165906,
+        "min_score": -0.4615310748920159,
+        "valid": true,
+        "forward_m": -0.5068384558457945,
+        "lateral_m": -0.02647685696614258,
+        "lateral_drift_m": 0.029191158320651753,
+        "delta_yaw_deg": -1.5421670195859019,
+        "max_roll_deg": 7.201547764582761,
+        "speed_ratio": 0.39616646914601955,
+        "regimes": 12
+      },
+      "promoted_round": 7,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:01:01.802183+00:00",
+      "train_count": 4
+    },
+    "sidewinding_right": {
+      "params": {
+        "bias": 0.0,
+        "offset": 90.0,
+        "yaw": 54.1647,
+        "pitch": 6.9894,
+        "frequency": 0.4617,
+        "lag": 49.2052
+      },
+      "bench_score": 1.2723809911258992,
+      "bench_metrics": {
+        "score": 1.2723809911258992,
+        "mean_score": 1.381729163245813,
+        "min_score": 1.069305814331773,
+        "valid": true,
+        "forward_m": -0.05118702880217312,
+        "lateral_m": -1.9532661149470487,
+        "lateral_drift_m": 1.9532661149470487,
+        "delta_yaw_deg": -45.63229259359131,
+        "max_roll_deg": 13.216865446655525,
+        "speed_ratio": 0.7572660575073109,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.16795221223516954,
+        "mean_score": -0.1438263866427404,
+        "min_score": -0.21275731690682376,
+        "valid": true,
+        "forward_m": -0.015483211386260735,
+        "lateral_m": -0.3081885806381045,
+        "lateral_drift_m": 0.3081885806381045,
+        "delta_yaw_deg": 6.787014532128805,
+        "max_roll_deg": 38.034799472488835,
+        "speed_ratio": 0.33933296364747784,
+        "regimes": 12
+      },
+      "promoted_round": 10,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:52:32.684369+00:00",
+      "train_count": 3
+    },
+    "sidewinding_left": {
+      "params": {
+        "bias": 0.0,
+        "offset": -90.0,
+        "yaw": 54.1647,
+        "pitch": 6.9894,
+        "frequency": 0.4617,
+        "lag": 49.2052
+      },
+      "bench_score": 1.2723809911258992,
+      "bench_metrics": {
+        "score": 1.2723809911258992,
+        "mean_score": 1.381729163245813,
+        "min_score": 1.069305814331773,
+        "valid": true,
+        "forward_m": -0.05118702880217312,
+        "lateral_m": 1.9532661149470487,
+        "lateral_drift_m": 1.9532661149470487,
+        "delta_yaw_deg": 45.63229259359131,
+        "max_roll_deg": 13.216865446655525,
+        "speed_ratio": 0.7572660575073109,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.16795221223516954,
+        "mean_score": -0.1438263866427404,
+        "min_score": -0.21275731690682376,
+        "valid": true,
+        "forward_m": -0.015483211386260735,
+        "lateral_m": 0.3081885806381045,
+        "lateral_drift_m": 0.3081885806381045,
+        "delta_yaw_deg": -6.787014532128805,
+        "max_roll_deg": 38.034799472488835,
+        "speed_ratio": 0.33933296364747784,
+        "regimes": 12
+      },
+      "promoted_round": 10,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:52:32.684369+00:00",
+      "train_count": 3,
+      "mirrored_from": "sidewinding_right"
+    },
+    "lateral_rolling": {
+      "params": {
+        "bias": 0.0,
+        "lag": 0.0,
+        "offset": 90.0,
+        "yaw": 10.264,
+        "pitch": 10.1111,
+        "frequency": 0.4992
+      },
+      "bench_score": 0.6648781711971606,
+      "bench_metrics": {
+        "score": 0.6648781711971606,
+        "mean_score": 0.6834157083501737,
+        "min_score": 0.630451316484422,
+        "valid": true,
+        "forward_m": 0.006105697344295761,
+        "lateral_m": 0.7689229695294472,
+        "lateral_drift_m": 0.7689229695294472,
+        "delta_yaw_deg": 1.6212320406527938,
+        "max_roll_deg": 179.91168881260006,
+        "speed_ratio": 0.1526709712758053,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": 0.05644590546224299,
+        "mean_score": 0.09775024462136522,
+        "min_score": -0.020262152976126893,
+        "valid": true,
+        "forward_m": 0.009156504139919466,
+        "lateral_m": 0.36845869010561433,
+        "lateral_drift_m": 0.36845869010561433,
+        "delta_yaw_deg": 13.8127990531947,
+        "max_roll_deg": 179.6165679597723,
+        "speed_ratio": 0.25021040156590707,
+        "regimes": 12
+      },
+      "promoted_round": 10,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:02:48.154661+00:00",
+      "train_count": 4
+    },
+    "lateral_undulation_curve": {
+      "params": {
+        "pitch": 0.0,
+        "offset": 0.0,
+        "yaw": 68.1366,
+        "bias": 21.4751,
+        "frequency": 0.3125,
+        "lag": 57.815
+      },
+      "bench_score": 0.9075951730906097,
+      "bench_metrics": {
+        "score": 0.9075951730906097,
+        "mean_score": 1.046072581127706,
+        "min_score": 0.6504228438788593,
+        "valid": true,
+        "forward_m": -0.7439554185104775,
+        "lateral_m": 0.06073064667408493,
+        "lateral_drift_m": 0.11693092152067275,
+        "delta_yaw_deg": 31.050398670085453,
+        "max_roll_deg": 7.426697721520079,
+        "speed_ratio": 0.7743213638136018,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.6278760053512409,
+        "mean_score": -0.504426927303464,
+        "min_score": -0.857138578868541,
+        "valid": true,
+        "forward_m": 0.016646236483005755,
+        "lateral_m": -0.0776963393045544,
+        "lateral_drift_m": 0.08105257273363241,
+        "delta_yaw_deg": -5.207338354293053,
+        "max_roll_deg": 7.620488589272759,
+        "speed_ratio": 0.5603521516973624,
+        "regimes": 12
+      },
+      "promoted_round": 16,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:59:21.945532+00:00",
+      "train_count": 4
+    },
+    "caterpillar_reverse": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "pitch": 40.372,
+        "frequency": 0.3124,
+        "lag": -47.1739
+      },
+      "bench_score": -3.9242866257326163,
+      "bench_metrics": {
+        "score": -3.9242866257326163,
+        "mean_score": -3.705174210649645,
+        "min_score": -4.3312096823152775,
+        "valid": true,
+        "forward_m": -0.44656893498904765,
+        "lateral_m": 0.01053104462535076,
+        "lateral_drift_m": 0.11556292616560193,
+        "delta_yaw_deg": 6.937670074517848,
+        "max_roll_deg": 94.57942148562678,
+        "speed_ratio": 0.42079939245952613,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -4.704393433954067,
+        "mean_score": -4.362777626404084,
+        "min_score": -5.338822790832608,
+        "valid": true,
+        "forward_m": -0.2556112475061047,
+        "lateral_m": 0.04063631436480081,
+        "lateral_drift_m": 0.10821866853151642,
+        "delta_yaw_deg": 0.8178923352883176,
+        "max_roll_deg": 108.7453678918108,
+        "speed_ratio": 0.282976049390014,
+        "regimes": 12
+      },
+      "promoted_round": 2,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:16:26.070676+00:00",
+      "train_count": 5
+    },
+    "rolling_mirror": {
+      "params": {
+        "bias": 0.0,
+        "lag": 0.0,
+        "offset": -90.0,
+        "yaw": 10.264,
+        "pitch": 10.1111,
+        "frequency": 0.4992
+      },
+      "bench_score": 0.6648781711971606,
+      "bench_metrics": {
+        "score": 0.6648781711971606,
+        "mean_score": 0.6834157083501737,
+        "min_score": 0.630451316484422,
+        "valid": true,
+        "forward_m": 0.006105697344295761,
+        "lateral_m": -0.7689229695294472,
+        "lateral_drift_m": 0.7689229695294472,
+        "delta_yaw_deg": -1.6212320406527938,
+        "max_roll_deg": 179.91168881260006,
+        "speed_ratio": 0.1526709712758053,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": 0.05644590546224299,
+        "mean_score": 0.09775024462136522,
+        "min_score": -0.020262152976126893,
+        "valid": true,
+        "forward_m": 0.009156504139919466,
+        "lateral_m": -0.36845869010561433,
+        "lateral_drift_m": 0.36845869010561433,
+        "delta_yaw_deg": -13.8127990531947,
+        "max_roll_deg": 179.6165679597723,
+        "speed_ratio": 0.25021040156590707,
+        "regimes": 12
+      },
+      "promoted_round": 10,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:02:48.154661+00:00",
+      "train_count": 4,
+      "mirrored_from": "lateral_rolling"
+    },
+    "corkscrew": {
+      "params": {
+        "bias": 0.0,
+        "offset": 90.0,
+        "yaw": 58.6045,
+        "pitch": 11.1299,
+        "frequency": 0.4833,
+        "lag": 53.031
+      },
+      "bench_score": 0.5474261242057055,
+      "bench_metrics": {
+        "score": 0.5474261242057055,
+        "mean_score": 0.6360712270281677,
+        "min_score": 0.38279950467827584,
+        "valid": true,
+        "forward_m": 0.7492482470214615,
+        "lateral_m": -1.4828958435232327,
+        "lateral_drift_m": 1.4828958435232327,
+        "delta_yaw_deg": 3.1452590780452767,
+        "max_roll_deg": 21.134259072004237,
+        "speed_ratio": 0.8495028540584425,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.8674145729328853,
+        "mean_score": -0.1543943860584279,
+        "min_score": -2.191594919985449,
+        "valid": true,
+        "forward_m": 0.06841563125194754,
+        "lateral_m": -0.11597774493142159,
+        "lateral_drift_m": 0.41698342849540354,
+        "delta_yaw_deg": -5.091195081389798,
+        "max_roll_deg": 73.31072580619792,
+        "speed_ratio": 0.36101786511652295,
+        "regimes": 12
+      },
+      "promoted_round": 4,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:03:48.217087+00:00",
+      "train_count": 4
+    },
+    "sinus_lifting": {
+      "params": {
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 27.2397,
+        "pitch": 10.2042,
+        "frequency": 0.1023,
+        "lag": 149.8479
+      },
+      "bench_score": -0.3378904130793607,
+      "bench_metrics": {
+        "score": -0.3378904130793607,
+        "mean_score": -0.33586843786882015,
+        "min_score": -0.341645509898936,
+        "valid": true,
+        "forward_m": -0.010035536460527955,
+        "lateral_m": 0.0007232867075363413,
+        "lateral_drift_m": 0.0013610515855387525,
+        "delta_yaw_deg": -0.31232438859557327,
+        "max_roll_deg": 17.36181701922445,
+        "speed_ratio": 0.1475427306122923,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.204997744221158,
+        "mean_score": -5.971258517805725,
+        "min_score": -6.639084878992675,
+        "valid": true,
+        "forward_m": -0.0652899218120244,
+        "lateral_m": 0.3972495678959806,
+        "lateral_drift_m": 0.3972495678959806,
+        "delta_yaw_deg": 3.6336702134030148,
+        "max_roll_deg": 86.2858963834195,
+        "speed_ratio": 0.36101786511652295,
+        "regimes": 12
+      },
+      "promoted_round": 10,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:28:13.294470+00:00",
+      "train_count": 2
+    },
+    "sinus_lift_2_1": {
+      "params": {
+        "bias": 0.0,
+        "pitch_freq_ratio": 2.0,
+        "yaw": 64.0114,
+        "pitch": 12.8896,
+        "frequency": 0.4402,
+        "lag": 71.3032,
+        "offset": -128.885
+      },
+      "bench_score": -0.004645672161433745,
+      "bench_metrics": {
+        "score": -0.004645672161433745,
+        "mean_score": 0.2957915217231431,
+        "min_score": -0.5626004608042193,
+        "valid": true,
+        "forward_m": 0.6752110560165979,
+        "lateral_m": 0.0364863032738521,
+        "lateral_drift_m": 0.036610507673362803,
+        "delta_yaw_deg": 2.605739418582982,
+        "max_roll_deg": 7.655698592125805,
+        "speed_ratio": 0.8621355228037566,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.5102521847343209,
+        "mean_score": -0.3564530080223167,
+        "min_score": -0.7958792271994717,
+        "valid": true,
+        "forward_m": 0.12562427472985058,
+        "lateral_m": -0.0736989275563699,
+        "lateral_drift_m": 0.07649513020064093,
+        "delta_yaw_deg": -9.439139612553644,
+        "max_roll_deg": 19.079040282491185,
+        "speed_ratio": 0.4301235950728212,
+        "regimes": 12
+      },
+      "promoted_round": 19,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:04:51.730440+00:00",
+      "train_count": 4
+    },
+    "tripod_caterpillar": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "pitch": 43.117,
+        "frequency": 0.4561,
+        "lag": 35.8367,
+        "tripod_deg": 4.2454,
+        "overrides": {
+          "2": {
+            "enabled": true,
+            "gain": 0.0,
+            "bias": 4.2454
+          },
+          "4": {
+            "enabled": true,
+            "gain": 0.0,
+            "bias": -4.2454
+          },
+          "6": {
+            "enabled": true,
+            "gain": 0.0,
+            "bias": 4.2454
+          },
+          "8": {
+            "enabled": true,
+            "gain": 0.0,
+            "bias": -4.2454
+          },
+          "10": {
+            "enabled": true,
+            "gain": 0.0,
+            "bias": 4.2454
+          },
+          "12": {
+            "enabled": true,
+            "gain": 0.0,
+            "bias": -4.2454
+          }
+        }
+      },
+      "bench_score": -4.820253894060918,
+      "bench_metrics": {
+        "score": -4.820253894060918,
+        "mean_score": -4.400610229347911,
+        "min_score": -5.599592128527931,
+        "valid": true,
+        "forward_m": 0.9020178584112175,
+        "lateral_m": 0.06559153097193271,
+        "lateral_drift_m": 0.24317844742150416,
+        "delta_yaw_deg": -3.977826283103225,
+        "max_roll_deg": 96.24234921488372,
+        "speed_ratio": 0.597056556854927,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.253774482054811,
+        "mean_score": -5.985350884892154,
+        "min_score": -6.752275448214032,
+        "valid": true,
+        "forward_m": 0.1914974451482754,
+        "lateral_m": 0.09103060469590873,
+        "lateral_drift_m": 0.10592108118272432,
+        "delta_yaw_deg": 1.6728288465294359,
+        "max_roll_deg": 121.80514234805884,
+        "speed_ratio": 0.24306153294973834,
+        "regimes": 12
+      },
+      "promoted_round": 20,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:06:06.393603+00:00",
+      "train_count": 4
+    },
+    "self_learn_forward": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 33.4014,
+        "pitch": 0.0,
+        "frequency": 0.3188,
+        "lag": 67.4513,
+        "offset": -27.7132,
+        "pitch_freq_ratio": 1.3941
+      },
+      "bench_score": -0.03817213224634683,
+      "bench_metrics": {
+        "score": -0.03817213224634683,
+        "mean_score": 0.2489951117493384,
+        "min_score": -0.5714827282383337,
+        "valid": true,
+        "forward_m": 0.5100464673539477,
+        "lateral_m": -0.01652998365461138,
+        "lateral_drift_m": 0.04301714197053002,
+        "delta_yaw_deg": -2.6553972714266036,
+        "max_roll_deg": 8.413331460402537,
+        "speed_ratio": 0.3532384977434302,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.47655934350666257,
+        "mean_score": -0.32630996563972187,
+        "min_score": -0.7555939024024096,
+        "valid": true,
+        "forward_m": 0.13540698216151756,
+        "lateral_m": -0.06506525437396156,
+        "lateral_drift_m": 0.07058172863695823,
+        "delta_yaw_deg": -7.175751150421802,
+        "max_roll_deg": 11.834968645061695,
+        "speed_ratio": 0.45276167902402237,
+        "regimes": 12
+      },
+      "promoted_round": 4,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:12:55.252598+00:00",
+      "train_count": 5
+    },
+    "rectilinear_creep": {
+      "params": {
+        "yaw": 0.0,
+        "offset": 0.0,
+        "pitch": 5.2332,
+        "bias": 4.9679,
+        "frequency": 0.2229,
+        "lag": 95.1848
+      },
+      "bench_score": -0.300988236924085,
+      "bench_metrics": {
+        "score": -0.300988236924085,
+        "mean_score": -0.27312975877102225,
+        "min_score": -0.3527254106369158,
+        "valid": true,
+        "forward_m": -0.017518201386212212,
+        "lateral_m": 0.018599087302057827,
+        "lateral_drift_m": 0.018599087302057827,
+        "delta_yaw_deg": 0.972234270591,
+        "max_roll_deg": 14.72002720901174,
+        "speed_ratio": 0.04338482223446189,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.475231652694405,
+        "mean_score": -4.207914143250374,
+        "min_score": -10.685964170233321,
+        "valid": true,
+        "forward_m": -0.01964455778082141,
+        "lateral_m": -0.008219578230276841,
+        "lateral_drift_m": 0.03141087761314069,
+        "delta_yaw_deg": -0.3598773183716089,
+        "max_roll_deg": 151.617515698046,
+        "speed_ratio": 0.09293529201019407,
+        "regimes": 12
+      },
+      "promoted_round": 11,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:53:39.294229+00:00",
+      "train_count": 3
+    },
+    "rectilinear_high_arch": {
+      "params": {
+        "yaw": 0.0,
+        "offset": 0.0,
+        "pitch": 15.3497,
+        "bias": 9.3787,
+        "frequency": 0.1072,
+        "lag": 134.2227
+      },
+      "bench_score": -0.3393144916428394,
+      "bench_metrics": {
+        "score": -0.3393144916428394,
+        "mean_score": -0.3333311076515109,
+        "min_score": -0.35042649048387803,
+        "valid": true,
+        "forward_m": -0.01595641734909204,
+        "lateral_m": -0.005295559179156715,
+        "lateral_drift_m": 0.0073271375067856595,
+        "delta_yaw_deg": -0.40869586896680493,
+        "max_roll_deg": 9.277591345762243,
+        "speed_ratio": 0.08493333317454692,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -3.4335418736519623,
+        "mean_score": -3.3946354984955707,
+        "min_score": -3.5057965703709746,
+        "valid": true,
+        "forward_m": -0.10484077159568679,
+        "lateral_m": 0.06991719268484911,
+        "lateral_drift_m": 0.06991719268484911,
+        "delta_yaw_deg": 12.190347141090529,
+        "max_roll_deg": 65.80261117365025,
+        "speed_ratio": 0.25021040156590707,
+        "regimes": 12
+      },
+      "promoted_round": 9,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:29:09.714495+00:00",
+      "train_count": 2
+    },
+    "diagonal_sidewind_right": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 56.1962,
+        "pitch": 17.8124,
+        "frequency": 0.4724,
+        "lag": 41.7089,
+        "offset": 32.4561
+      },
+      "bench_score": 1.2003785312749327,
+      "bench_metrics": {
+        "score": 1.2003785312749327,
+        "mean_score": 1.2941197748041144,
+        "min_score": 1.0262876504350238,
+        "valid": true,
+        "forward_m": 0.6423957491795892,
+        "lateral_m": -1.7248956161922073,
+        "lateral_drift_m": 1.7248956161922073,
+        "delta_yaw_deg": 4.605121623562941,
+        "max_roll_deg": 25.48924603436279,
+        "speed_ratio": 0.799996760884645,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.4361107978144975,
+        "mean_score": -0.4069089229989846,
+        "min_score": -0.4903428510433072,
+        "valid": true,
+        "forward_m": 0.07589683314224532,
+        "lateral_m": -0.27016215432368307,
+        "lateral_drift_m": 0.27016215432368307,
+        "delta_yaw_deg": 22.07508184940175,
+        "max_roll_deg": 39.46010603694545,
+        "speed_ratio": 0.3544647355517017,
+        "regimes": 12
+      },
+      "promoted_round": 18,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:30:04.806365+00:00",
+      "train_count": 2
+    },
+    "diagonal_sidewind_left": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 56.1962,
+        "pitch": 17.8124,
+        "frequency": 0.4724,
+        "lag": 41.7089,
+        "offset": -32.4561
+      },
+      "bench_score": 1.2003785312749327,
+      "bench_metrics": {
+        "score": 1.2003785312749327,
+        "mean_score": 1.2941197748041144,
+        "min_score": 1.0262876504350238,
+        "valid": true,
+        "forward_m": 0.6423957491795892,
+        "lateral_m": 1.7248956161922073,
+        "lateral_drift_m": 1.7248956161922073,
+        "delta_yaw_deg": -4.605121623562941,
+        "max_roll_deg": 25.48924603436279,
+        "speed_ratio": 0.799996760884645,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.4361107978144975,
+        "mean_score": -0.4069089229989846,
+        "min_score": -0.4903428510433072,
+        "valid": true,
+        "forward_m": 0.07589683314224532,
+        "lateral_m": 0.27016215432368307,
+        "lateral_drift_m": 0.27016215432368307,
+        "delta_yaw_deg": -22.07508184940175,
+        "max_roll_deg": 39.46010603694545,
+        "speed_ratio": 0.3544647355517017,
+        "regimes": 12
+      },
+      "promoted_round": 18,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:30:04.806365+00:00",
+      "train_count": 2,
+      "mirrored_from": "diagonal_sidewind_right"
+    },
+    "high_wavenumber_slither": {
+      "params": {
+        "bias": 0.0,
+        "pitch_freq_ratio": 2.0,
+        "yaw": 62.5528,
+        "pitch": 3.1837,
+        "frequency": 0.2508,
+        "lag": 152.9718,
+        "offset": 77.6998
+      },
+      "bench_score": -0.15685256715336104,
+      "bench_metrics": {
+        "score": -0.15685256715336104,
+        "mean_score": -0.12280006002822756,
+        "min_score": -0.22009293752860892,
+        "valid": true,
+        "forward_m": 0.18815880449810038,
+        "lateral_m": 0.006295077636644816,
+        "lateral_drift_m": 0.009094782600952596,
+        "delta_yaw_deg": 0.517427429299833,
+        "max_roll_deg": 13.869930986115293,
+        "speed_ratio": 0.5601696706302486,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -7.654571239632242,
+        "mean_score": -4.143683850996374,
+        "min_score": -14.174790675670284,
+        "valid": true,
+        "forward_m": 0.018214785336155132,
+        "lateral_m": 0.02647403872668831,
+        "lateral_drift_m": 0.041763032500049445,
+        "delta_yaw_deg": 3.2096639700283425,
+        "max_roll_deg": 179.8941537538135,
+        "speed_ratio": 0.39616646914601955,
+        "regimes": 12
+      },
+      "promoted_round": 15,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:50:11.494955+00:00",
+      "train_count": 2
+    },
+    "escape_undulation": {
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 54.3443,
+        "frequency": 0.4576,
+        "lag": 54.1353
+      },
+      "bench_score": 0.09324437705634642,
+      "bench_metrics": {
+        "score": 0.09324437705634642,
+        "mean_score": 0.5924379449748833,
+        "min_score": -0.8338293919352222,
+        "valid": true,
+        "forward_m": 1.01860028891811,
+        "lateral_m": 0.006849066705325635,
+        "lateral_drift_m": 0.08738555764564644,
+        "delta_yaw_deg": 0.2498109867974859,
+        "max_roll_deg": 8.62186091827538,
+        "speed_ratio": 0.7544675063525369,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.028033136930457114,
+        "mean_score": 0.38775862396041544,
+        "min_score": -0.8002178357277919,
+        "valid": true,
+        "forward_m": 0.7726506461476021,
+        "lateral_m": 0.0636841790794223,
+        "lateral_drift_m": 0.07695080942723488,
+        "delta_yaw_deg": 1.6395449851037396,
+        "max_roll_deg": 7.42091691407088,
+        "speed_ratio": 0.6850999090495075,
+        "regimes": 12
+      },
+      "promoted_round": 3,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:07:46.292419+00:00",
+      "train_count": 5
+    },
+    "sinus_lift_2_1_turn": {
+      "params": {
+        "pitch_freq_ratio": 2.0,
+        "yaw": 40.3502,
+        "pitch": 6.9423,
+        "bias": 21.1027,
+        "frequency": 0.2519,
+        "lag": 27.6166,
+        "offset": -42.5389
+      },
+      "bench_score": 1.4604294168061014,
+      "bench_metrics": {
+        "score": 1.4604294168061014,
+        "mean_score": 1.5506425755223665,
+        "min_score": 1.2928906934758944,
+        "valid": true,
+        "forward_m": -0.4558836454722388,
+        "lateral_m": 0.024191136353831647,
+        "lateral_drift_m": 0.05721869748141767,
+        "delta_yaw_deg": -106.36616589543091,
+        "max_roll_deg": 18.64271131588737,
+        "speed_ratio": 0.42525826286960583,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.3839799250536927,
+        "mean_score": -0.3200109184832038,
+        "min_score": -0.5027795086846008,
+        "valid": true,
+        "forward_m": -0.19571990335648623,
+        "lateral_m": -0.05403179040779443,
+        "lateral_drift_m": 0.0653314033034351,
+        "delta_yaw_deg": -24.965311162005438,
+        "max_roll_deg": 24.273222734074974,
+        "speed_ratio": 0.41749392718425643,
+        "regimes": 12
+      },
+      "promoted_round": 12,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T08:08:50.191454+00:00",
+      "train_count": 5
+    },
+    "isotropic_tripod_arch": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 37.592,
+        "pitch": 12.0446,
+        "frequency": 0.113,
+        "lag": 127.252,
+        "offset": 52.7878
+      },
+      "bench_score": -0.3434955694510051,
+      "bench_metrics": {
+        "score": -0.3434955694510051,
+        "mean_score": -0.3393640253451114,
+        "min_score": -0.3511684370762363,
+        "valid": true,
+        "forward_m": 0.010539968265145508,
+        "lateral_m": 0.013067987175816845,
+        "lateral_drift_m": 0.013067987175816845,
+        "delta_yaw_deg": 0.5134757528075128,
+        "max_roll_deg": 19.99738927844539,
+        "speed_ratio": 0.21320061342175314,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -4.121477661916241,
+        "mean_score": -4.0687759376837125,
+        "min_score": -4.219352292633794,
+        "valid": true,
+        "forward_m": 0.015627182772158386,
+        "lateral_m": 0.026820147520974228,
+        "lateral_drift_m": 0.026820147520974228,
+        "delta_yaw_deg": 8.360059834269256,
+        "max_roll_deg": 84.05698887414303,
+        "speed_ratio": 0.23233823002548512,
+        "regimes": 12
+      },
+      "promoted_round": 18,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:56:30.114901+00:00",
+      "train_count": 1
+    },
+    "channel_concertina": {
+      "params": {
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 18.0,
+        "pitch": 5.2721,
+        "frequency": 0.1036,
+        "lag": 143.587
+      },
+      "bench_score": -0.3205148590088671,
+      "bench_metrics": {
+        "score": -0.3205148590088671,
+        "mean_score": -0.3099927045589233,
+        "min_score": -0.34005600298733424,
+        "valid": true,
+        "forward_m": -0.0039383465022570395,
+        "lateral_m": 0.010474314457546161,
+        "lateral_drift_m": 0.010721239883154111,
+        "delta_yaw_deg": 0.6682494656618986,
+        "max_roll_deg": 19.564909596500787,
+        "speed_ratio": 0.09805388193937091,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -1.526200928771853,
+        "mean_score": -1.495857445184943,
+        "min_score": -1.5825531125761148,
+        "valid": true,
+        "forward_m": -0.011588180447859059,
+        "lateral_m": 0.1917457038319809,
+        "lateral_drift_m": 0.1917457038319809,
+        "delta_yaw_deg": -3.5450082535122345,
+        "max_roll_deg": 30.804376602687174,
+        "speed_ratio": 0.37531560234886063,
+        "regimes": 12
+      },
+      "promoted_round": 3,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:57:51.419882+00:00",
+      "train_count": 3
+    },
+    "closed_loop_residual": {
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 29.3119,
+        "frequency": 0.5423,
+        "lag": 27.6969,
+        "kp_yaw": -0.4645,
+        "kd_yaw": -0.2471,
+        "kp_pitch": 0.2047,
+        "kd_pitch": 0.0986,
+        "k_roll_yaw": 0.0267,
+        "k_roll_pitch": 0.4252,
+        "k_pitch_att": 0.0682,
+        "k_amp_roll": -0.8361
+      },
+      "bench_score": -0.2970579238301665,
+      "bench_metrics": {
+        "score": -0.2970579238301665,
+        "mean_score": -0.2356152971109906,
+        "min_score": -0.41116565916577896,
+        "valid": true,
+        "forward_m": 0.07957959311765693,
+        "lateral_m": 0.03138793655514592,
+        "lateral_drift_m": 0.033356050601746366,
+        "delta_yaw_deg": -1.0070443387468997,
+        "max_roll_deg": 7.889188464035011,
+        "speed_ratio": 0.6521952474072397,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.362724217826018,
+        "mean_score": -0.30082450562082164,
+        "min_score": -0.477680826207097,
+        "valid": true,
+        "forward_m": 0.08225881134685088,
+        "lateral_m": 0.009748642557261834,
+        "lateral_drift_m": 0.051544266591173137,
+        "delta_yaw_deg": -4.912644136790709,
+        "max_roll_deg": 8.143963329905878,
+        "speed_ratio": 0.6521952474072397,
+        "regimes": 12
+      },
+      "promoted_round": 18,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:55:04.217746+00:00",
+      "train_count": 3
+    },
+    "pitch_wave_5": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 90.0,
+        "pitch": 12.5734,
+        "frequency": 0.1259,
+        "lag": 30.0826
+      },
+      "bench_score": -5.041610439398393,
+      "bench_metrics": {
+        "score": -5.041610439398393,
+        "mean_score": -4.89525180717823,
+        "min_score": -5.313419327807267,
+        "valid": true,
+        "forward_m": 0.0034965260416052277,
+        "lateral_m": 0.014472185054783773,
+        "lateral_drift_m": 0.058013554615683395,
+        "delta_yaw_deg": -1.0238965633405666,
+        "max_roll_deg": 98.28295842053889,
+        "speed_ratio": 0.07517431063608933,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -7.937519398600973,
+        "mean_score": -7.7267710962078615,
+        "min_score": -8.328909103045323,
+        "valid": true,
+        "forward_m": -0.0023331180695346453,
+        "lateral_m": 0.042853580669753914,
+        "lateral_drift_m": 0.049370108209967435,
+        "delta_yaw_deg": -0.06682430674476354,
+        "max_roll_deg": 136.22273853289948,
+        "speed_ratio": 0.0268082573106329,
+        "regimes": 12
+      },
+      "promoted_round": 12,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:31:31.757589+00:00",
+      "train_count": 2
+    },
+    "pitch_wave_10": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 90.0,
+        "pitch": 19.5804,
+        "frequency": 0.1436,
+        "lag": 31.8632
+      },
+      "bench_score": -4.985880308193825,
+      "bench_metrics": {
+        "score": -4.985880308193825,
+        "mean_score": -4.903559982444398,
+        "min_score": -5.138760913157047,
+        "valid": true,
+        "forward_m": 0.0070852599457098655,
+        "lateral_m": 0.013190034836280862,
+        "lateral_drift_m": 0.06282027160032212,
+        "delta_yaw_deg": -0.17574133588248722,
+        "max_roll_deg": 96.42593440178304,
+        "speed_ratio": 0.12532670704725182,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -7.245506866296191,
+        "mean_score": -7.104768134443017,
+        "min_score": -7.506878796880656,
+        "valid": true,
+        "forward_m": -0.0038202388661857174,
+        "lateral_m": 0.04527864080679941,
+        "lateral_drift_m": 0.05546436968481097,
+        "delta_yaw_deg": -0.010448479118973758,
+        "max_roll_deg": 126.61793924593543,
+        "speed_ratio": 0.0536165146212658,
+        "regimes": 12
+      },
+      "promoted_round": 20,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:32:50.171352+00:00",
+      "train_count": 2
+    },
+    "caterpillar_crawl_10_commissioning": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "pitch": 19.5773,
+        "frequency": 0.0951,
+        "lag": -21.4255
+      },
+      "bench_score": -4.981046302830101,
+      "bench_metrics": {
+        "score": -4.981046302830101,
+        "mean_score": -4.912147061443508,
+        "min_score": -5.109002036833773,
+        "valid": true,
+        "forward_m": -0.01044838983844922,
+        "lateral_m": 0.04875035105800462,
+        "lateral_drift_m": 0.06837514543876572,
+        "delta_yaw_deg": 0.06661730598316494,
+        "max_roll_deg": 95.69879189771679,
+        "speed_ratio": 0.1026807185920218,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.611886905454799,
+        "mean_score": -6.522458944509115,
+        "min_score": -6.777967404353927,
+        "valid": true,
+        "forward_m": 0.003447702694105431,
+        "lateral_m": 0.04756771380376671,
+        "lateral_drift_m": 0.0550164549011816,
+        "delta_yaw_deg": 0.3784310974661878,
+        "max_roll_deg": 117.74554534880268,
+        "speed_ratio": 0.0536165146212658,
+        "regimes": 12
+      },
+      "promoted_round": 15,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:34:17.722817+00:00",
+      "train_count": 2
+    },
+    "caterpillar_crawl_20": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "pitch": 34.1954,
+        "frequency": 0.1012,
+        "lag": -40.2796
+      },
+      "bench_score": -4.954531301051551,
+      "bench_metrics": {
+        "score": -4.954531301051551,
+        "mean_score": -4.8237977784167585,
+        "min_score": -5.197322128801879,
+        "valid": true,
+        "forward_m": 0.004487140501475994,
+        "lateral_m": 0.009471877186488205,
+        "lateral_drift_m": 0.02970272321833325,
+        "delta_yaw_deg": -6.292137130159868,
+        "max_roll_deg": 97.53525792892927,
+        "speed_ratio": 0.1843216500955126,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.360867708386097,
+        "mean_score": -5.996703739545674,
+        "min_score": -7.037172221946885,
+        "valid": true,
+        "forward_m": 0.016583058721701915,
+        "lateral_m": 0.02369998398136865,
+        "lateral_drift_m": 0.045064620791620304,
+        "delta_yaw_deg": -1.3741632627975668,
+        "max_roll_deg": 120.96041375979792,
+        "speed_ratio": 0.17872171540421936,
+        "regimes": 12
+      },
+      "promoted_round": 18,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:35:51.882177+00:00",
+      "train_count": 2
+    },
+    "sinus_lift_2_1_isotropic": {
+      "params": {
+        "bias": 0.0,
+        "pitch_freq_ratio": 2.0,
+        "yaw": 20.4898,
+        "pitch": 15.1745,
+        "frequency": 0.295,
+        "lag": 95.5775,
+        "offset": -52.5782
+      },
+      "bench_score": -0.2898939593140045,
+      "bench_metrics": {
+        "score": -0.2898939593140045,
+        "mean_score": -0.283410473154869,
+        "min_score": -0.3019347193238276,
+        "valid": true,
+        "forward_m": 0.06715636571542108,
+        "lateral_m": -0.00920853103553317,
+        "lateral_drift_m": 0.009247041796263256,
+        "delta_yaw_deg": 0.08943403917509747,
+        "max_roll_deg": 9.153328566320173,
+        "speed_ratio": 0.2585452079115931,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.8095201177812115,
+        "mean_score": -0.7862977410397395,
+        "min_score": -0.8526473888725167,
+        "valid": true,
+        "forward_m": -0.17298817901325317,
+        "lateral_m": -0.07333478909721841,
+        "lateral_drift_m": 0.07333478909721841,
+        "delta_yaw_deg": -14.352096374494268,
+        "max_roll_deg": 19.079040282491185,
+        "speed_ratio": 0.4301235950728212,
+        "regimes": 12
+      },
+      "promoted_round": 20,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:36:58.658606+00:00",
+      "train_count": 2
+    },
+    "tripod_caterpillar_isotropic": {
+      "params": {
+        "yaw": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "pitch": 34.7735,
+        "frequency": 0.3941,
+        "lag": 53.2675,
+        "tripod_deg": 10.988
+      },
+      "bench_score": -5.100231133926688,
+      "bench_metrics": {
+        "score": -5.100231133926688,
+        "mean_score": -4.957740756832241,
+        "min_score": -5.364856119959235,
+        "valid": true,
+        "forward_m": -0.02215919676315749,
+        "lateral_m": 0.027600591218010135,
+        "lateral_drift_m": 0.0622485349563053,
+        "delta_yaw_deg": -2.410002443679558,
+        "max_roll_deg": 92.42989350302445,
+        "speed_ratio": 0.4301456100137247,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.556814756875401,
+        "mean_score": -6.250769304840419,
+        "min_score": -7.125184882083225,
+        "valid": true,
+        "forward_m": -0.02073235364946413,
+        "lateral_m": 0.0681470544461775,
+        "lateral_drift_m": 0.08399239348078241,
+        "delta_yaw_deg": 0.9273873137086571,
+        "max_roll_deg": 117.6207018882065,
+        "speed_ratio": 0.24306153294973834,
+        "regimes": 12
+      },
+      "promoted_round": 2,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:38:08.758267+00:00",
+      "train_count": 2
+    },
+    "rectilinear_creep_low_profile": {
+      "params": {
+        "yaw": 0.0,
+        "offset": 0.0,
+        "pitch": 5.9353,
+        "bias": 8.7028,
+        "frequency": 0.1287,
+        "lag": 74.1501
+      },
+      "bench_score": -0.2927665959616117,
+      "bench_metrics": {
+        "score": -0.2927665959616117,
+        "mean_score": -0.2705280035772259,
+        "min_score": -0.3340668389611853,
+        "valid": true,
+        "forward_m": -0.013236267197778297,
+        "lateral_m": 0.01241777033824322,
+        "lateral_drift_m": 0.01245012063137027,
+        "delta_yaw_deg": 0.5627296828278024,
+        "max_roll_deg": 18.583733320894382,
+        "speed_ratio": 0.03588221163335851,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -7.691583621147395,
+        "mean_score": -4.968820580973937,
+        "min_score": -12.748143552898103,
+        "valid": true,
+        "forward_m": -0.02128544505751564,
+        "lateral_m": 0.004056845982552592,
+        "lateral_drift_m": 0.04350812156291064,
+        "delta_yaw_deg": -0.043308597532713065,
+        "max_roll_deg": 169.78952789804893,
+        "speed_ratio": 0.09293529201019407,
+        "regimes": 12
+      },
+      "promoted_round": 19,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:39:09.755382+00:00",
+      "train_count": 2
+    },
+    "rectilinear_high_arch_progression": {
+      "params": {
+        "yaw": 0.0,
+        "offset": 0.0,
+        "pitch": 14.2416,
+        "bias": 9.161,
+        "frequency": 0.1145,
+        "lag": 132.1195
+      },
+      "bench_score": -0.3338435643772466,
+      "bench_metrics": {
+        "score": -0.3338435643772466,
+        "mean_score": -0.3262080450464142,
+        "min_score": -0.3480238145630783,
+        "valid": true,
+        "forward_m": -0.01165553800257714,
+        "lateral_m": 0.004688080047279519,
+        "lateral_drift_m": 0.009193746067868614,
+        "delta_yaw_deg": 0.7159776230044851,
+        "max_roll_deg": 13.552291997569592,
+        "speed_ratio": 0.08127937628174998,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -3.435706306660972,
+        "mean_score": -3.3979653954325095,
+        "min_score": -3.5057965703709746,
+        "valid": true,
+        "forward_m": -0.10495940548702248,
+        "lateral_m": 0.07047795357610026,
+        "lateral_drift_m": 0.07047795357610026,
+        "delta_yaw_deg": 12.238714115165463,
+        "max_roll_deg": 65.80261117365025,
+        "speed_ratio": 0.25021040156590707,
+        "regimes": 12
+      },
+      "promoted_round": 15,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:40:51.824776+00:00",
+      "train_count": 2
+    },
+    "diagonal_sidewind_right_45": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 53.5489,
+        "pitch": 11.7119,
+        "frequency": 0.2425,
+        "lag": 130.0,
+        "offset": 72.5539
+      },
+      "bench_score": -0.3284072198740605,
+      "bench_metrics": {
+        "score": -0.3284072198740605,
+        "mean_score": -0.32192005231510185,
+        "min_score": -0.34045481676926953,
+        "valid": true,
+        "forward_m": 0.05928220439774945,
+        "lateral_m": -0.0010591539512362867,
+        "lateral_drift_m": 0.0025836468073790514,
+        "delta_yaw_deg": 2.102751401416955,
+        "max_roll_deg": 19.106655335065582,
+        "speed_ratio": 0.46894721203444106,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -2.312491491367776,
+        "mean_score": -2.272833992972553,
+        "min_score": -2.386141131244618,
+        "valid": true,
+        "forward_m": 0.07589683314224532,
+        "lateral_m": -0.27016215432368307,
+        "lateral_drift_m": 0.27016215432368307,
+        "delta_yaw_deg": 22.07508184940175,
+        "max_roll_deg": 39.46010603694545,
+        "speed_ratio": 0.3544647355517017,
+        "regimes": 12
+      },
+      "promoted_round": 9,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:48:59.933669+00:00",
+      "train_count": 1
+    },
+    "diagonal_sidewind_left_45": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 21.7848,
+        "pitch": 8.2162,
+        "frequency": 0.1202,
+        "lag": 129.459,
+        "offset": -17.2132
+      },
+      "bench_score": -0.3614820688638687,
+      "bench_metrics": {
+        "score": -0.3614820688638687,
+        "mean_score": -0.35876233379978045,
+        "min_score": -0.3665330054114612,
+        "valid": true,
+        "forward_m": -0.009226321670397455,
+        "lateral_m": 0.01621165246963152,
+        "lateral_drift_m": 0.01621165246963152,
+        "delta_yaw_deg": -1.3162521266909777,
+        "max_roll_deg": 20.566652749504694,
+        "speed_ratio": 0.12728877408945571,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -3.2034731397705754,
+        "mean_score": -3.0336406525866035,
+        "min_score": -3.518876330255094,
+        "valid": true,
+        "forward_m": -0.17129242119525534,
+        "lateral_m": 0.6016806138412267,
+        "lateral_drift_m": 0.6016806138412267,
+        "delta_yaw_deg": 13.244098826913863,
+        "max_roll_deg": 46.823123095842696,
+        "speed_ratio": 0.3544647355517017,
+        "regimes": 12
+      },
+      "promoted_round": 15,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:51:39.305405+00:00",
+      "train_count": 2
+    },
+    "high_wavenumber_slither_base": {
+      "params": {
+        "bias": 0.0,
+        "pitch_freq_ratio": 2.0,
+        "yaw": 20.6482,
+        "pitch": 24.8593,
+        "frequency": 0.3807,
+        "lag": 95.0253,
+        "offset": 21.808
+      },
+      "bench_score": -0.2490171575551714,
+      "bench_metrics": {
+        "score": -0.2490171575551714,
+        "mean_score": -0.24007659177768528,
+        "min_score": -0.2656210654276456,
+        "valid": true,
+        "forward_m": 0.1367545035215639,
+        "lateral_m": 0.0007929748902171563,
+        "lateral_drift_m": 0.0032828977313508543,
+        "delta_yaw_deg": -0.11228015820604931,
+        "max_roll_deg": 10.519810463024367,
+        "speed_ratio": 0.52509115601503,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -7.654568492438811,
+        "mean_score": -4.143683869458446,
+        "min_score": -14.174782792259489,
+        "valid": true,
+        "forward_m": 0.018214785336155132,
+        "lateral_m": 0.02647403872668831,
+        "lateral_drift_m": 0.041763032500049445,
+        "delta_yaw_deg": 3.2096639700283425,
+        "max_roll_deg": 179.8941537538135,
+        "speed_ratio": 0.39616646914601955,
+        "regimes": 12
+      },
+      "promoted_round": 17,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:41:54.566133+00:00",
+      "train_count": 2
+    },
+    "escape_undulation_fast": {
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 45.1091,
+        "frequency": 0.5138,
+        "lag": 70.3095
+      },
+      "bench_score": -0.4672608103821885,
+      "bench_metrics": {
+        "score": -0.4672608103821885,
+        "mean_score": -0.404972006687812,
+        "min_score": -0.5829400172431733,
+        "valid": true,
+        "forward_m": 0.05447594027089705,
+        "lateral_m": -0.01081606200722432,
+        "lateral_drift_m": 0.025753722726374096,
+        "delta_yaw_deg": -0.003665334615624636,
+        "max_roll_deg": 6.720128314685312,
+        "speed_ratio": 0.6866653463758791,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.8234438256123875,
+        "mean_score": -0.604644612278174,
+        "min_score": -1.2297852218044982,
+        "valid": true,
+        "forward_m": 0.043532284346345484,
+        "lateral_m": -0.04468943907474132,
+        "lateral_drift_m": 0.05383876265160036,
+        "delta_yaw_deg": -4.085432437542878,
+        "max_roll_deg": 7.889736450660296,
+        "speed_ratio": 0.6850999090495075,
+        "regimes": 12
+      },
+      "promoted_round": 11,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:43:12.786513+00:00",
+      "train_count": 2
+    },
+    "sinus_lift_2_1_turn_bias": {
+      "params": {
+        "pitch_freq_ratio": 2.0,
+        "yaw": 18.5657,
+        "pitch": 25.5315,
+        "bias": 12.5506,
+        "frequency": 0.1507,
+        "lag": 117.6051,
+        "offset": -30.8747
+      },
+      "bench_score": -0.31738372048575264,
+      "bench_metrics": {
+        "score": -0.31738372048575264,
+        "mean_score": -0.30976103222740053,
+        "min_score": -0.3315401415369779,
+        "valid": true,
+        "forward_m": 0.08414950876908119,
+        "lateral_m": 0.01448020415800181,
+        "lateral_drift_m": 0.01448020415800181,
+        "delta_yaw_deg": 6.173267613029426,
+        "max_roll_deg": 18.748462936529396,
+        "speed_ratio": 0.25942366327010413,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -0.8802924821594593,
+        "mean_score": -0.8240313514876041,
+        "min_score": -0.9847774391214762,
+        "valid": true,
+        "forward_m": -0.19571990335648623,
+        "lateral_m": -0.05403179040779443,
+        "lateral_drift_m": 0.0653314033034351,
+        "delta_yaw_deg": -24.965311162005438,
+        "max_roll_deg": 24.273222734074974,
+        "speed_ratio": 0.41749392718425643,
+        "regimes": 12
+      },
+      "promoted_round": 20,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:44:19.493595+00:00",
+      "train_count": 1
+    },
+    "isotropic_tripod_arch_3d": {
+      "params": {
+        "bias": 0.0,
+        "yaw": 37.6503,
+        "pitch": 12.0107,
+        "frequency": 0.1293,
+        "lag": 131.1276,
+        "offset": 62.7211
+      },
+      "bench_score": -0.3455037602481623,
+      "bench_metrics": {
+        "score": -0.3455037602481623,
+        "mean_score": -0.34209305316623956,
+        "min_score": -0.3518379305431617,
+        "valid": true,
+        "forward_m": 0.02128595050572979,
+        "lateral_m": 0.012379012142066331,
+        "lateral_drift_m": 0.012379012142066331,
+        "delta_yaw_deg": 1.318129136802924,
+        "max_roll_deg": 20.68990198780537,
+        "speed_ratio": 0.22815545773829982,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -4.121477677595233,
+        "mean_score": -4.068775961805238,
+        "min_score": -4.219352292633794,
+        "valid": true,
+        "forward_m": 0.015627182772158386,
+        "lateral_m": 0.026820147520974228,
+        "lateral_drift_m": 0.026820147520974228,
+        "delta_yaw_deg": 8.360059834269256,
+        "max_roll_deg": 84.05698887414303,
+        "speed_ratio": 0.23233823002548512,
+        "regimes": 12
+      },
+      "promoted_round": 19,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:45:47.080243+00:00",
+      "train_count": 1
+    },
+    "channel_concertina_brace": {
+      "params": {
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 18.1799,
+        "pitch": 5.303,
+        "frequency": 0.1159,
+        "lag": 123.7537
+      },
+      "bench_score": -0.3292222364029589,
+      "bench_metrics": {
+        "score": -0.3292222364029589,
+        "mean_score": -0.3184964993426215,
+        "min_score": -0.349141462372157,
+        "valid": true,
+        "forward_m": -0.002384510292524412,
+        "lateral_m": 0.021391154668365237,
+        "lateral_drift_m": 0.021391154668365237,
+        "delta_yaw_deg": -0.4822525848444031,
+        "max_roll_deg": 19.556055687740724,
+        "speed_ratio": 0.10436247039373461,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -1.526200930598464,
+        "mean_score": -1.4958574479951137,
+        "min_score": -1.5825531125761148,
+        "valid": true,
+        "forward_m": -0.011588180447859059,
+        "lateral_m": 0.1917457038319809,
+        "lateral_drift_m": 0.1917457038319809,
+        "delta_yaw_deg": -3.5450082535122345,
+        "max_roll_deg": 30.804376602687174,
+        "speed_ratio": 0.37531560234886063,
+        "regimes": 12
+      },
+      "promoted_round": 16,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-09T07:47:38.309067+00:00",
+      "train_count": 1
+    },
+    "snake_caterpillar": {
+      "params": {
+        "bias": 0.0,
+        "frequency": 0.3,
+        "lag": 60.0,
+        "offset": 30.0,
+        "yaw": 32.143,
+        "pitch": 3.2437
+      },
+      "bench_score": -0.5200170191560982,
+      "bench_metrics": {
+        "score": -0.5200170191560982,
+        "mean_score": -0.5125927647389377,
+        "min_score": -0.5338049202165391,
+        "valid": true,
+        "forward_m": 3.0344462634071534e-05,
+        "lateral_m": -0.007148134857580465,
+        "lateral_drift_m": 0.009401699094973341,
+        "delta_yaw_deg": -12.531884143942817,
+        "max_roll_deg": 17.056492087379688,
+        "speed_ratio": 0.7851024534258357,
+        "regimes": 12
+      },
+      "baseline_metrics": {
+        "score": -6.154516195023247,
+        "mean_score": -2.020825569390759,
+        "min_score": -13.831370214055013,
+        "valid": true,
+        "forward_m": 0.019055629316594064,
+        "lateral_m": -0.021620539519848315,
+        "lateral_drift_m": 0.03619152610661256,
+        "delta_yaw_deg": -15.907703003455177,
+        "max_roll_deg": 179.57259176991548,
+        "speed_ratio": 0.8548855386835157,
+        "regimes": 12
+      },
+      "promoted_round": 20,
+      "optimizer": "cmaes",
+      "reward_version": 2,
+      "trained_at": "2026-12-11T13:21:36.404137+00:00",
+      "train_count": 2
+    }
+  },
+  "updated_at": "2026-12-11T13:28:23.264258+00:00",
+  "last_trained_stage": "caterpillar_pitch"
+}

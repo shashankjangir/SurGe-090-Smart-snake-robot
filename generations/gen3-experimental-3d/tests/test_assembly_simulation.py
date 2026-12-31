@@ -1,4 +1,4 @@
-"""Native assembly provenance, rigid ownership and articulated joint placement."""
+"""CAD provenance, rigid ownership and articulated joint placement of the v2 body."""
 import hashlib
 import json
 from pathlib import Path
@@ -13,10 +13,11 @@ import xml.etree.ElementTree as ET
 
 
 class AssemblyTest(unittest.TestCase):
-    def test_native_source_and_rigid_body_ownership(self):
+    def test_cad_source_and_rigid_body_ownership(self):
         model = json.loads((MODELS / 'gen3-cad.json').read_text())
-        source = next(k for k in model['sources'] if k.endswith('.SLDASM'))
-        self.assertEqual(hashlib.sha256((ROOT / source).read_bytes()).hexdigest(), model['sources'][source])
+        self.assertEqual(len(model['sources']), 3)
+        for source, digest in model['sources'].items():   # fails when the CAD changed but tools/export_body.py was not run
+            self.assertEqual(hashlib.sha256((ROOT / source).read_bytes()).hexdigest(), digest, source)
         self.assertEqual(len(model['bodies']), 13)
         for i in range(1, 13):
             case = next(m for m in model['meshes'] if m['name'] == f'servo_ID{i}_case_nominal_step')
@@ -25,7 +26,7 @@ class AssemblyTest(unittest.TestCase):
             self.assertEqual(horn['body'], i-1)
         urdf = ET.fromstring(robot_xml(load_map(), None, .25))
         for i, joint in enumerate(urdf.findall('joint')):
-            self.assertAlmostEqual(float(joint.find('origin').get('xyz').split()[0]), -.02061 if i == 0 else -.05837)
+            self.assertAlmostEqual(float(joint.find('origin').get('xyz').split()[0]), -.042 if i == 0 else -.106)
         for i, link in enumerate(urdf.findall('link')):
             self.assertTrue(Path(link.find('visual/geometry/mesh').get('filename')).is_file())
             self.assertEqual([float(v) for v in link.find('inertial/origin').get('xyz').split()], model['bodies'][i]['center'])

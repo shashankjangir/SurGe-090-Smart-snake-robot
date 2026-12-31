@@ -4,8 +4,8 @@ window.MotionState = {
     if (/failed|unconfirmed|error|fault/i.test(status)) return 'unknown';
     if (/^Stop requested/i.test(status)) return 'stopping';
     if (running) return 'running';
-    if (/^(Stopped|Completed)\b|^Path Complete$/i.test(status)) return 'stopped';
-    if (/^(Idle|Disconnected|Connected|Ready|Planar simulation)\b/i.test(status)) return 'idle';
+    if (/^(Stopped|Completed|Goal reached)\b|^Path Complete$/i.test(status)) return 'stopped';
+    if (/^(Idle|Disconnected|Connected|Ready)\b/i.test(status)) return 'idle';
     return 'unknown';
   },
   label(state) {

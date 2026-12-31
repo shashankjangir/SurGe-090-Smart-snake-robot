@@ -1,0 +1,16 @@
+<dialog id="preset-dialog" class="modal-overlay" aria-labelledby="preset-dialog-title">
+  <form id="preset-dialog-form" class="modal-content preset-dialog">
+    <h2 id="preset-dialog-title"></h2>
+    <p id="preset-dialog-text"></p>
+    <div id="preset-dialog-fields">
+      <label>Name<input id="preset-dialog-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Carpet crawl"></label>
+      <label>Description (optional)<input id="preset-dialog-desc" type="text" maxlength="500" autocomplete="off"></label>
+    </div>
+    <p id="preset-dialog-status" role="alert"></p>
+    <button type="button" id="preset-dialog-stop" class="btn btn-danger">Stop / torque off</button>
+    <div class="preset-manage">
+      <button type="button" id="preset-dialog-cancel" class="btn btn-secondary">Cancel</button>
+      <button type="submit" id="preset-dialog-ok" class="btn"></button>
+    </div>
+  </form>
+</dialog>

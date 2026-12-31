@@ -5,6 +5,7 @@
 /* Base palette, type scale, spacing and radii (the sticker system). */
 :root {
   /* Colors — Slush Shared Sticker Palette */
+  --color-stop-danger: #b91c1c;
   --color-carbon: #000000;
   --color-paper-white: #ffffff;
   --color-sky-wash: #dceeff;
@@ -24,10 +25,12 @@
   --badge-actual-text: #000000;
   --color-btn-start: #15803d;
   --color-btn-start-hover: #166534;
+  --color-sky-readout: #0369a1;
 
   /* Typography — Font Families */
   --font-lateral: 'Bowlby One', 'Antonio', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-aeonik-pro: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Typography — Scale */
   --text-caption: 12px;
@@ -59,7 +62,7 @@
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
 
-  /* Spacing */
+  /* Spacing (4px grid) */
   --spacing-4: 4px;
   --spacing-8: 8px;
   --spacing-12: 12px;
@@ -78,6 +81,7 @@
   --radius-nav: 999px;
   --radius-body: 30px;
   --radius-cards: 20px;
+  --radius-cards-sm: 12px;
   --radius-pills: 999px;
   --radius-buttons: 999px;
   --radius-wallet-icon: 16px;
@@ -95,6 +99,17 @@
 :root {
   --color-brand-blue: #1d4ed8;
   --color-brand-dark: #0f172a;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-switch-bg: #e9eef5;
+  --color-switch-hover: #dbe4ef;
   --color-border: #cbd5e1;
   --color-border-dark: #64748b;
   --color-bg-light: #f8fafc;
@@ -108,6 +123,7 @@
   --color-warning: #b45309;
   --color-warning-bg: #fef3c7;
   --color-focus: #3b82f6;
+  --color-focus-ring: #1d4ed8;
 }
 
 /* Effects: distorted glass and headlight (kept as-is). */
@@ -118,6 +134,36 @@
   --glass-highlight: rgba(255, 255, 255, 0.9);
   --glass-shadow: rgba(0, 0, 0, 0.08);
   --headlight-glow: rgba(2, 132, 199, 0.55);
+}
+
+/* Elevation & Hard Sticker Shadows */
+:root {
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-elevated: 0 14px 28px -4px rgba(15, 23, 42, 0.22);
+  --shadow-hard-sm: 2px 2px 0 var(--color-brand-dark);
+  --shadow-hard-md: 3px 3px 0 var(--color-brand-dark);
+}
+
+/* Motion & Transitions (transitions-dev + make-interfaces-feel-better) */
+:root {
+  --dur-instant: 90ms;
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-scale: 0.96;
+}
+
+/* Z-Index Scale */
+:root {
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-dropdown: 100;
+  --z-dock: 900;
+  --z-modal: 1000;
+  --z-overlay: 9999;
 }
 
 /* Motion-state fills for the run buttons. */

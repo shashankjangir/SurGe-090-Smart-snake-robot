@@ -7,8 +7,8 @@ Waveshare Servo Driver with ESP32, and a 3S LiPo on **split power bus v3**.
 
 - Power design and numbers: [`hardware/power_split_bus_v3.md`](power_split_bus_v3.md)
 - Full drawing: [`hardware/wiring_split_bus_v3.svg`](../../../../hardware/wiring_split_bus_v3.svg)
-- Firmware for this wiring: `generations/gen2-st3215/firmware/robot_esp32_v2/`
-- Gen 1 (Dynamixel XL330 + U2D2) wiring is kept in [`../gen1-dynamixel/docs/wiring_diagram.md`](../../../../../generations/gen1-dynamixel/docs/wiring_diagram.md)
+- Firmware for this wiring: `legacy/gen2-st3215/firmware/robot_esp32_v2/`
+- Gen 1 (Dynamixel XL330 + U2D2) wiring is kept in [`../gen1-dynamixel/docs/wiring_diagram.md`](../../../../../legacy/gen1-dynamixel/docs/wiring_diagram.md)
 
 > The one rule of v3: **DATA and GND run as one continuous wire from the controller to ID10. +12 V is cut before every inject board**, so each pair of servos is powered only by its own fused feed.
 
@@ -104,7 +104,7 @@ Total from the battery while walking is about 3–5 A. If fuses trip when all se
 1. **Before any servo is connected:** battery → fuse → loop key → main line. The meter should read 12.x V.
 2. Set the buck to **7.5 V**, then connect the Servo Driver.
 3. **Set servo IDs first** (all ST3215s ship as ID 1): connect one servo at a time and use the
-   `assign_ids` firmware or `generations/gen2-st3215/tools/assign_id.py` to set IDs 1–10.
+   `assign_ids` firmware or `legacy/gen2-st3215/tools/assign_id.py` to set IDs 1–10.
 4. Connect **group 1 only** (ID1–2). Flash `robot_esp32_v2`, open the serial monitor at 115200 and type `PING`.
 5. Add groups 2 → 5 one at a time, checking for 12 V at each inject board and running `PING` after each.
 6. Type `CENTER` and fit the horns with every joint straight. Type `STOP`.
@@ -130,7 +130,7 @@ Total from the battery while walking is about 3–5 A. If fuses trip when all se
 | Compute / link | Raspberry Pi 4 on the robot, USB to U2D2 | ESP32 on the robot; Pi 5 base station over ESP-NOW | Robot runs untethered |
 
 <details>
-<summary>Previous version of this document (before 24 Sep 2026) — Gen 1 Dynamixel wiring, also in <code>generations/gen1-dynamixel/docs/wiring_diagram.md</code></summary>
+<summary>Previous version of this document (before 24 Sep 2026) — Gen 1 Dynamixel wiring, also in <code>legacy/gen1-dynamixel/docs/wiring_diagram.md</code></summary>
 
 # SURGE-SNAKE Wiring & Circuit Diagram
 

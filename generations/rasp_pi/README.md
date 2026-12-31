@@ -1,8 +1,8 @@
 # SurGe on Raspberry Pi
 
-This package is the legacy **10-joint** distribution. Its code and calibration map are a matched pair for IDs 1–10. For the current 12-joint robot, export the maintained `generations/gen3-experimental-3d/` dashboard and its matching map together, then follow the same Pi setup steps.
+This package contains the current **12-joint** Gen 3 runtime and its matching joint map. Odd IDs are pitch and even IDs are yaw. ID 1 has sign +1, the other pitch joints have sign -1, and yaw joints have sign +1.
 
-The included map saves speed 2144 counts/s, tracking error 492 counts, tracking timeout 0.5 seconds and `calibrated: true`. Its joint travel is 796–3300 counts (±110°). The shared gait validator caps yaw and pitch amplitudes at 90° and shared bias at ±90°. Match this package to a ten-joint assembly before physical operation.
+The included map saves speed 3000 counts/s, tracking error 492 counts, tracking timeout 0.5 seconds and `calibrated: true`. Its joint travel is 796–3300 counts (±110°). The shared gait validator caps yaw and pitch amplitudes at 90° and shared bias at ±90°. The saved calibrated flag reflects the owner’s confirmation, not a verification of every gait or physical clearance.
 
 Copy the whole rasp_pi folder onto the Pi. These steps assume 64-bit Raspberry Pi OS with Python 3 and a laptop that can reach the Pi over the local network.
 
@@ -46,6 +46,8 @@ The phone controller is served at /phone. A separate phone needs its own access 
 
 In the Simulation workspace, choose **3D Motions · controller steered** in the gait preset list and select Load preset. Connect the simulation engine, enable the Simulation controller, hold LB, press A, then hold RT to move. Left stick left/right sets the direction of travel, and the snake turns there from the head back. Up/down raises the head up to 30° or lowers it to the floor. The viewport's 3D STEER line shows the current → desired heading and head pitch. Turns are slower with the head raised. 3D Motions runs in Simulation and Dry run only; Hardware refuses it until it has been trialled on the robot.
 
-The package includes its 10-joint map. It omits the PC's serial-port hint, passwords, run history, and the firmware build/upload toolchain.
+The package includes its 12-joint map. It omits the PC's serial-port hint, passwords, run history, and the firmware build/upload toolchain.
+
+The current receiver source expects 12 motors, but the last recorded installed firmware supports 10. Follow `docs/hardware/12_MOTOR_UPGRADE.md` in the main project before physical operation; verify the installed firmware and all 12 torque-off replies.
 
 The default manual controller has no server input-gap timeout. LB release, B and Stop remain the normal stop controls. Keep the laptop controls available and stop before leaving them.

@@ -1,0 +1,114 @@
+{
+  "_about": "Physical values used by the MuJoCo model. status is measured, fitted, datasheet or estimate. Replace estimates after the bench work in docs/gen3/BENCH_MEASUREMENTS.md.",
+  "body": {
+    "head_mass_kg": {
+      "value": 0.08,
+      "status": "estimate",
+      "source": "45 cm3 CAD volume, PETG 1.27 g/cm3, wiring"
+    },
+    "mid_mass_kg": {
+      "value": 0.12,
+      "status": "estimate",
+      "source": "71.5 cm3 CAD volume, one 69 g servo, PETG, wiring"
+    },
+    "tail_mass_kg": {
+      "value": 0.17,
+      "status": "estimate",
+      "source": "92.7 cm3 CAD volume, one servo, controller board, wiring"
+    },
+    "radius_m": {
+      "value": 0.0285,
+      "status": "measured",
+      "source": "gen3-cad.json, 57 mm shell"
+    },
+    "joint_stop_deg": {
+      "value": 92,
+      "status": "measured",
+      "source": "V2 CAD mesh sweep, docs/ideas/gen3-simulation-upgrade.md"
+    }
+  },
+  "servo": {
+    "stall_torque_nm": {
+      "value": 2.94,
+      "status": "datasheet",
+      "source": "Waveshare ST3215, 30 kg.cm at 12 V"
+    },
+    "rated_torque_nm": {
+      "value": 0.98,
+      "status": "datasheet",
+      "source": "Waveshare ST3215, 10 kg.cm at 12 V"
+    },
+    "no_load_speed_rad_s": {
+      "value": 4.71,
+      "status": "datasheet",
+      "source": "Waveshare ST3215, 45 RPM at 12 V"
+    },
+    "reference_voltage": {
+      "value": 12.0,
+      "status": "datasheet",
+      "source": "Waveshare ST3215"
+    },
+    "supply_voltage": {
+      "value": 11.1,
+      "status": "estimate",
+      "source": "3S LiPo nominal; sag under load is not logged"
+    },
+    "delay_s": {
+      "value": 0.14,
+      "status": "fitted",
+      "source": "tools/fit_servo.py on 24 runs; 2.1 deg RMS on 11 hidden runs"
+    },
+    "stiffness_nm_rad": {
+      "value": 45.0,
+      "status": "fitted",
+      "source": "tools/fit_servo.py on 24 runs; 2.1 deg RMS on 11 hidden runs"
+    },
+    "friction_nm": {
+      "value": 0.1,
+      "status": "estimate",
+      "source": "hardware logs do not reveal it; needs a pendulum test"
+    },
+    "armature_kg_m2": {
+      "value": 0.01,
+      "status": "estimate",
+      "source": "geared-servo order of magnitude; needs a pendulum test"
+    },
+    "deadband_counts": {
+      "value": 3,
+      "status": "fitted",
+      "source": "24-26 October hardware logs, simulation.py"
+    }
+  },
+  "surfaces": {
+    "tile": {
+      "value": 0.4,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "wood": {
+      "value": 0.35,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "concrete": {
+      "value": 0.55,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "carpet": {
+      "value": 0.7,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "rubber": {
+      "value": 0.9,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "wet_tile": {
+      "value": 0.2,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    }
+  }
+}

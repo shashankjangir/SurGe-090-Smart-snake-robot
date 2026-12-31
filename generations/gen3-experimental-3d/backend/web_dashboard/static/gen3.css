@@ -16,7 +16,7 @@
 }
 .gen3 .halo-field::before {
   content: ''; position: absolute; inset: -2px; border-radius: inherit; z-index: -1;
-  background: linear-gradient(110deg, #1d4ed8, #38bdf8, #cbd5e1, #1d4ed8);
+  background: linear-gradient(110deg, var(--color-brand-blue), #38bdf8, var(--color-border), var(--color-brand-blue));
   background-size: 220% 100%; opacity: 0; transition: opacity 150ms ease-out;
 }
 .gen3 .halo-field:focus-within::before { opacity: 1; animation: search-halo 5s ease-in-out 2; }
@@ -102,7 +102,7 @@
   text-transform: uppercase;
   padding: 8px 16px;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -168,7 +168,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #94a3b8;
+  background: var(--color-slate-400);
   display: inline-block;
 }
 .gen3 .status-indicator-dot.running {
@@ -176,7 +176,7 @@
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 .gen3 .status-indicator-dot.idle {
-  background: #64748b;
+  background: var(--color-border-dark);
 }
 
 /* Badges */
@@ -187,16 +187,11 @@
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  background: #e2e8f0;
-  color: #334155;
-}
-.gen3 .badge-operator {
-  background: #dbeafe;
-  color: #1e40af;
-  border: 1px solid #bfdbfe;
+  background: var(--color-slate-200);
+  color: var(--color-slate-700);
 }
 .gen3 .badge-locked {
-  background: #fee2e2;
+  background: var(--color-danger-bg);
   color: #991b1b;
   border: 1px solid #fecaca;
 }
@@ -227,7 +222,7 @@
   text-transform: uppercase;
   padding: 8px 18px;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -293,7 +288,7 @@
   margin-bottom: 16px;
   border-radius: 14px;
   border: 1px solid var(--color-border-dark, #cbd5e1);
-  background: #ffffff;
+  background: var(--color-paper-white);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
@@ -318,7 +313,7 @@
   font-size: 16px;
   font-weight: 700;
   margin: 0;
-  color: #0f172a;
+  color: var(--color-brand-dark);
   letter-spacing: -0.01em;
 }
 
@@ -326,7 +321,7 @@
 .gen3 .gait-card-header .mode-toggles {
   margin-bottom: 0;
   padding: 2px;
-  background: #e2e8f0;
+  background: var(--color-slate-200);
   border-radius: 6px;
   display: inline-flex;
   gap: 2px;
@@ -339,23 +334,57 @@
   border-radius: 4px;
   min-height: 26px;
   height: 26px;
-  color: #475569;
+  color: var(--color-slate-600);
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
 .gen3 .gait-card-header .mode-btn.active {
-  background: #ffffff;
+  background: var(--color-paper-white);
   color: var(--color-brand-blue, #0284c7);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 /* Setup Toolbar */
 .gen3 .gait-toolbar {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 12px;
 }
+.gen3 .gait-toolbar .hw-dry-run label { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; }
+.gen3 .gait-toolbar .hw-dry-run input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; }
+.gen3 .gait-toolbar .hw-preset-picker { flex: 1 1 420px; }
+.gen3 .hw-preset-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.gen3 .hw-preset-fields input { flex: 0 1 200px; }
+.gen3 .hw-preset-fields select { flex: 1 1 200px; }
+.gen3 .gait-toolbar #copy-from-simulation { min-height: 32px; margin: 0; padding: 6px 12px; font-size: 13px; }
+
+/* Hardware tab: three cards, with less-used settings folded */
+.gen3 main { width: 100%; }
+.gen3 #panel-operate [hidden] { display: none !important; }
+.gen3 .hw-status-card .gait-card-header .control-group { display: flex; flex-flow: row wrap; max-width: 100%; align-items: center; gap: 10px; margin: 0; }
+.gen3 .hw-status-card .gait-card-header label { margin: 0; white-space: nowrap; }
+.gen3 .hw-status-card .gait-card-header .input-with-button { display: flex; gap: 6px; }
+.gen3 .hw-status-card .gait-card-header select { width: min(260px, 100%); min-height: 36px; padding-block: 6px; font-size: 14px; }
+.gen3 .hw-status-card .gait-card-header button { min-height: 36px; }
+/* The title sits outside the grid, so the light beams run between the values. */
+.gen3 .hw-status-card > .grid-beam-header-bar { padding: 0; border: 0; }
+.gen3 .hw-fold { border-top: 1px solid var(--color-border); }
+.gen3 .hw-fold > summary { display: flex; align-items: baseline; gap: 10px; padding: 12px 4px; cursor: pointer; font-weight: 700; list-style: none; }
+.gen3 .hw-fold > summary::-webkit-details-marker { display: none; }
+.gen3 .hw-fold > summary::before { content: '+'; width: 1ch; }
+.gen3 .hw-fold[open] > summary::before { content: '\2212'; }
+.gen3 .hw-fold > summary small { font-weight: 400; color: var(--color-text-muted); }
+.gen3 .hw-fold > :not(summary) { margin-inline: 4px; }
+.gen3 .hw-fold > :last-child { margin-bottom: 16px; }
+.gen3 .hw-fold > .controls { margin-bottom: 8px; }
+.gen3 .gait-tuning-card .dock-metric-pill { flex-wrap: wrap; }
+.gen3 .gait-tuning-card .gait-dock-bar p { margin: 0; }
+/* Apply appears only when there is something to apply. */
+.gen3 #btn-apply:disabled { display: none; }
+.gen3 .joint-control-card[data-view="pose"] .joint-control-table :is(th, td):nth-child(n+4),
+.gen3 .joint-control-card[data-view="gait"] .joint-control-table :is(th, td):nth-child(3) { display: none; }
 
 .gen3 .gait-toolbar .control-group {
   display: flex;
@@ -368,7 +397,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #475569;
+  color: var(--color-slate-600);
   margin-bottom: 2px;
 }
 
@@ -388,11 +417,11 @@
 
 /* Parameter Grid (5 columns x 2 rows) */
 .gen3 .gait-fieldset {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
   padding: 8px 12px 10px;
   margin: 0 0 10px 0;
-  background: #f8fafc;
+  background: var(--color-bg-light);
 }
 
 .gen3 .gait-fieldset legend {
@@ -421,7 +450,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: #475569;
+  color: var(--color-slate-600);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -439,13 +468,13 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: #475569;
+  color: var(--color-slate-600);
 }
 
 .gen3 .label-with-equiv .unit-equiv {
   font-size: 12px;
   font-weight: 700;
-  color: #0369a1;
+  color: var(--color-sky-readout);
 }
 
 .gen3 .gait-params-grid input,
@@ -455,9 +484,9 @@
   padding: 3px 6px;
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 5px;
-  background: #ffffff;
+  background: var(--color-paper-white);
   font-variant-numeric: tabular-nums;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -476,8 +505,8 @@
   align-items: center;
   gap: 12px;
   padding: 6px 12px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--color-slate-100);
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
 }
 
@@ -505,7 +534,7 @@
 .gen3 .dock-val-wrap .rolling-number {
   font-size: 15px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-brand-dark);
   font-variant-numeric: tabular-nums;
 }
 
@@ -525,13 +554,13 @@
 }
 
 .gen3 .dock-metric-pill .badge-success {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .gen3 .dock-metric-pill .badge-danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--color-danger-bg);
+  color: var(--color-stop-danger);
 }
 
 .gen3 .dock-metric-pill #demand-readout {
@@ -560,7 +589,7 @@
 }
 
 .gen3 .dock-status-pill .applied-indicator {
-  color: #334155;
+  color: var(--color-slate-700);
   font-weight: 500;
 }
 
@@ -571,9 +600,9 @@
 
 .gen3 .dock-actions-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  white-space: nowrap;
 }
 
 .gen3 .btn-compact {
@@ -611,9 +640,6 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  .gen3 .gait-toolbar {
-    grid-template-columns: 1fr;
-  }
   .gen3 .gait-params-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -635,7 +661,7 @@
 .gen3 .control-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--color-slate-700);
 }
 .gen3 .field-hint {
   font-size: 12px;
@@ -648,138 +674,16 @@
   border-radius: 6px;
   padding: 8px 12px;
   min-height: 40px;
-  background: #ffffff;
+  background: var(--color-paper-white);
 }
-/* Header controls use their own component styles, matching Gen 2.1 paper aesthetic */
-.gen3 .operator-login-form {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-.gen3 .operator-select,
-.gen3 select.operator-select,
-.gen3 #login-name {
-  min-height: 32px !important;
-  height: 32px !important;
-  max-height: 32px !important;
-  padding: 4px 24px 4px 10px !important;
-  border-radius: 20px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  background-color: var(--color-paper-light, #ffffff) !important;
-  border: 1.1px solid rgba(0, 0, 0, 0.18) !important;
-  color: var(--color-carbon, #18181b) !important;
-  line-height: 1.2 !important;
-  box-shadow: none !important;
-  cursor: pointer !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease !important;
-}
-
-.gen3 .operator-select:hover,
-.gen3 select.operator-select:hover,
-.gen3 #login-name:hover {
-  border-color: rgba(0, 0, 0, 0.35) !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
-}
-
-.gen3 .morphing-button-wrapper {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-}
-
-.gen3 .morphing-button-container {
-  height: 32px !important;
-  min-height: 32px !important;
-  box-sizing: border-box !important;
-  background-color: #f4f4f4 !important;
-  border: 1.1px solid rgba(0, 0, 0, 0.18) !important;
-  border-radius: 32px !important;
-  padding: 2px !important;
-  overflow: hidden !important;
-  transition: max-width 0.38s cubic-bezier(0.34, 1.35, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-.gen3 .morphing-button-container.is-expanded {
-  border-color: rgba(0, 0, 0, 0.28) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
-}
-
-.gen3 .morphing-action-btn,
-.gen3 button.morphing-action-btn,
-.gen3 #btn-login {
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
-  border: none !important;
-  border-radius: var(--radius-pills) !important;
-  background-color: #f4f4f4 !important;
-  color: #18181b !important;
-  padding: 2px 12px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  box-shadow: none !important;
-  letter-spacing: normal !important;
-  text-transform: none !important;
-  outline: none !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease !important;
-}
-
-.gen3 .morphing-action-btn:hover,
-.gen3 button.morphing-action-btn:hover,
-.gen3 #btn-login:hover {
-  background-color: #eaeaea !important;
-  color: #000000 !important;
-}
-
-.gen3 .morphing-button-container.is-expanded .morphing-action-btn,
-.gen3 .morphing-button-container.is-expanded #btn-login {
-  background-color: #18181b !important;
-  color: #ffffff !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important;
-}
-
-.gen3 .morphing-button-container.is-expanded .morphing-action-btn:hover,
-.gen3 .morphing-button-container.is-expanded #btn-login:hover {
-  background-color: #27272a !important;
-  color: #ffffff !important;
-}
-
-.gen3 .morphing-icon-slot {
-  display: inline-flex !important;
-  align-items: center !important;
-  color: inherit !important;
-}
-
-.gen3 .morphing-icon {
-  width: 14px !important;
-  height: 14px !important;
-  stroke: currentColor !important;
-}
-
-.gen3 .morphing-label {
-  color: inherit !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-}
-
 .gen3 .marquee-toggle-btn {
   min-height: 28px;
   height: 28px;
   padding: 0 10px;
   border-radius: var(--radius-pills);
-  border-color: #fff;
-  background: #000;
-  color: #fff;
+  border-color: var(--color-paper-white);
+  background: var(--color-carbon);
+  color: var(--color-paper-white);
 }
 
 .gen3 .morphing-password-input {
@@ -850,13 +754,13 @@
   font-weight: 700;
   font-size: 13px;
   padding: 0 6px;
-  color: #475569;
+  color: var(--color-slate-600);
 }
 
 .gen3 .mode-toggles {
   display: inline-flex;
   gap: 4px;
-  background: #e2e8f0;
+  background: var(--color-slate-200);
   padding: 4px;
   border-radius: 6px;
   margin-bottom: 12px;
@@ -872,7 +776,7 @@
   min-height: auto;
 }
 .gen3 .mode-btn.active {
-  background: #ffffff;
+  background: var(--color-paper-white);
   color: var(--color-brand-blue);
   box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
@@ -883,7 +787,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   padding: 14px 16px;
-  background: #f1f5f9;
+  background: var(--color-slate-100);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   margin: 16px 0;
@@ -922,42 +826,38 @@
   outline: 2px solid var(--color-electric-blue, #0284c7);
   outline-offset: 2px;
 }
-.gen3 button[data-operator-required="true"]:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
 
 .gen3 .btn-primary {
   background: #0284c7;
-  color: #ffffff;
+  color: var(--color-paper-white);
   border-color: #0284c7;
 }
 .gen3 .btn-primary:hover:not(:disabled) { background: #0369a1; }
 
 .gen3 .btn-accent {
   background: #7c3aed;
-  color: #ffffff;
+  color: var(--color-paper-white);
   border-color: #7c3aed;
 }
 .gen3 .btn-accent:hover:not(:disabled) { background: #6d28d9; }
 
 .gen3 .btn-secondary {
-  background: #334155;
-  color: #ffffff;
-  border-color: #334155;
+  background: var(--color-slate-700);
+  color: var(--color-paper-white);
+  border-color: var(--color-slate-700);
 }
 .gen3 .btn-secondary:hover:not(:disabled) { background: #1e293b; }
 
 .gen3 .btn-warning {
   background: #d97706;
-  color: #ffffff;
+  color: var(--color-paper-white);
   border-color: #d97706;
 }
 .gen3 .btn-warning:hover:not(:disabled) { background: #b45309; }
 
 .gen3 .btn-danger {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--color-paper-white);
   border-color: #dc2626;
 }
 .gen3 .btn-danger:hover:not(:disabled) { background: #b91c1c; }
@@ -970,8 +870,8 @@
 
 .gen3 .stop {
   background: #dc2626;
-  color: #ffffff;
-  border: 2px solid #b91c1c;
+  color: var(--color-paper-white);
+  border: 2px solid var(--color-stop-danger);
   min-width: 180px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -988,7 +888,7 @@
 
 /* Callouts & Alerts */
 .gen3 .notice {
-  background: #f8fafc;
+  background: var(--color-bg-light);
   border-left: 4px solid #38bdf8;
   padding: 10px 14px;
   font-size: 13px;
@@ -1056,9 +956,9 @@
   white-space: nowrap;
 }
 .gen3 th {
-  background: #f1f5f9;
+  background: var(--color-slate-100);
   font-weight: 600;
-  color: #334155;
+  color: var(--color-slate-700);
 }
 .gen3 tr:hover { background: #f8fafc; }
 
@@ -1077,6 +977,8 @@
 .gen3 .preset-picker { min-width: 0; }
 .gen3 .preset-options { border: 0; padding: 0; margin: 0; }
 .gen3 .preset-options legend { font-weight: 600; margin-bottom: 8px; }
+.gen3 .preset-options .control-group { margin-bottom: 8px; }
+.gen3 .preset-options .preset-card[hidden] { display: none; }
 .gen3 .compact-preset-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1108,7 +1010,7 @@
   border: 1px solid var(--color-border);
   border-radius: 6px;
   padding: 12px;
-  background: #ffffff;
+  background: var(--color-paper-white);
   margin-top: 0;
 }
 .runs-sim-gait-card h3 {
@@ -1142,7 +1044,7 @@
   border: 1px solid var(--color-border);
   border-radius: 6px;
   padding: 12px;
-  background: #ffffff;
+  background: var(--color-paper-white);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1199,7 +1101,7 @@
   position: relative;
 }
 .gen3 .mode-toggles .animated-bg-pill {
-  background: #ffffff;
+  background: var(--color-paper-white);
   border-radius: 4px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.12);
 }
@@ -1208,7 +1110,7 @@
   position: relative;
 }
 .gen3 .tab-nav .animated-bg-pill {
-  background: #f1f5f9;
+  background: var(--color-slate-100);
   border-radius: 6px 6px 0 0;
   border-bottom: 3px solid var(--color-brand-blue);
 }
@@ -1217,7 +1119,7 @@
   position: relative;
 }
 .gen3 .presets-grid .animated-bg-pill {
-  background: #f1f5f9;
+  background: var(--color-slate-100);
   border-radius: 8px;
   border: 1px solid var(--color-border);
 }
@@ -1239,7 +1141,7 @@
 }
 
 /* Keep controls within the viewport; only data tables scroll horizontally. */
-body.gen3 { display: block; min-width: 0; width: 100%; height: auto; overflow: auto; }
+body.gen3 { display: block; min-width: 0; width: 100%; height: auto; overflow: visible; /* the window scrolls; a scroll box here breaks animation-timeline: view() */ }
 .gen3 .floating-stop-btn { background: #c62828; color: #fff; }
 .gen3 .floating-stop-btn:hover { background: #a51f1f; }
 .gen3 main, .gen3 section, .gen3 .header-meta, .gen3 fieldset { min-width: 0; max-width: 100%; }
@@ -1508,7 +1410,7 @@ body.gen3 { display: block; min-width: 0; width: 100%; height: auto; overflow: a
 
 /* The journal keeps measurements available without expanding every editor. */
 .runs-journal { padding: 16px; }
-.runs-journal-header, .runs-journal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.runs-journal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .runs-journal-header h2 { margin: 0; }
 .runs-journal-header label { display: flex; align-items: center; gap: 8px; margin: 0; }
 .runs-journal-header select { width: auto; }
@@ -1523,12 +1425,10 @@ body.gen3 { display: block; min-width: 0; width: 100%; height: auto; overflow: a
 .runs-journal summary { cursor: pointer; min-height: 32px; display: list-item; align-content: center; white-space: nowrap; }
 .runs-journal details[open] .annotation-box { margin-top: 6px; }
 .runs-journal .run-draft-actions button { display: block; margin-top: 4px; }
-.runs-journal-footer { margin-top: 8px; font-size: 12px; }
 .runs-journal [hidden] { display: none !important; }
 
 .gen3 .runs-journal .table-scroll { max-height: min(320px, 45vh); overflow: auto; overscroll-behavior: contain; }
 .runs-journal thead { position: sticky; top: 0; z-index: 1; background: var(--color-paper-white, #fff); }
-.runs-journal-footer { min-height: 40px; }
 
 /* Dense rows: compact inputs inside tables; inline forms keep label, field and action on one line. */
 .gen3 td input:not([type="checkbox"]), .gen3 td select { min-height: 32px; padding: 4px 8px; }
@@ -1541,3 +1441,477 @@ body.gen3 { display: block; min-width: 0; width: 100%; height: auto; overflow: a
   .gen3 .controls { flex-direction: column; align-items: stretch; }
   .gen3 .controls > label:not(.check) input { width: 100%; }
 }
+
+.runs-filter { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+#runs-visible-count { font-size: var(--text-caption, 12px); font-variant-numeric: tabular-nums; }
+
+/* ML Training Workspace */
+.gen3 .ml-training-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.gen3 .ml-nn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gen3 .ml-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.gen3 .ml-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gen3 .ml-trainer-options {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) repeat(2, minmax(0, 0.7fr));
+  gap: 8px;
+  align-items: end;
+}
+@media (max-width: 720px) {
+  .gen3 .ml-trainer-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.gen3 .ml-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.gen3 .ml-field select,
+.gen3 .ml-field input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.gen3 .ml-animator-bar {
+  padding-top: 8px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.gen3 .ml-lr-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-carbon);
+  white-space: nowrap;
+}
+.gen3 .ml-range-input {
+  -webkit-appearance: auto;
+  appearance: auto;
+  width: 120px;
+  height: 6px;
+  accent-color: #eab308;
+  cursor: pointer;
+  border: none !important;
+  background: rgba(15, 23, 42, 0.16) !important;
+  border-radius: 999px;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: auto !important;
+}
+.gen3 .ml-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.gen3 .ml-metric-tile {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.gen3 .ml-metric-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.gen3 .ml-metric-val {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-carbon);
+  font-variant-numeric: tabular-nums;
+}
+.gen3 .ml-canvas-frame {
+  position: relative;
+  background: radial-gradient(circle at 50% 25%, var(--color-brand-dark), #03070e);
+  border-radius: 16px;
+  border: 1px solid var(--color-carbon);
+  overflow: hidden;
+}
+.gen3 #ml-nn-canvas,
+.gen3 #ml-loss-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gen3 .ml-loss-wrap {
+  background: #070d18;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px;
+}
+.gen3 .ml-schematic-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.gen3 .ml-curricula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.gen3 .ml-curriculum-card {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gen3 .ml-curriculum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gen3 .ml-curriculum-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-carbon);
+}
+.gen3 .ml-delta-badge {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pills);
+  background: var(--color-mint-pop);
+  color: var(--color-carbon);
+  font-variant-numeric: tabular-nums;
+}
+.gen3 .ml-curriculum-stats {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+@media (max-width: 980px) {
+  .gen3 .ml-training-grid { grid-template-columns: 1fr; }
+  .gen3 .ml-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.gen3 .ml-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.gen3 .ml-summary-table th,
+.gen3 .ml-summary-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: normal;
+}
+.gen3 .ml-training-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pills);
+  font-size: 11px;
+  font-weight: 700;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+@keyframes syncDonePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.gen3 .is-sync-done {
+  background: var(--color-mint-pop) !important;
+  color: #064e3b !important;
+  border-color: #34d399 !important;
+  animation: syncDonePop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gen3 .is-sync-done { animation: none; }
+}
+.gen3 .ml-hardcoded-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pills);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--color-mint-pop);
+  color: var(--color-carbon);
+}
+
+/* ==========================================================================
+   Gen 3 effects (docs/ideas/gen3-effects-animation-plan.md)
+   Rules: never animate or cover the STOP dock; animate the frame around a live value,
+   never the value; move panels with translate, not scale, because list heights are measured
+   on screen; use "backwards", not "both", so no transform is left behind.
+   ========================================================================== */
+.gen3 main .tab-panel h2 { position: relative; }
+.gen3 main .tab-panel h2::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.16;
+  transform-origin: left;
+}
+
+.gen3-toasts {
+  position: fixed;
+  top: 52px;
+  right: 20px;
+  z-index: var(--z-dock);
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 40px));
+  pointer-events: none;
+}
+.gen3-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 12px;
+  border: 2px solid var(--color-carbon);
+  border-radius: var(--radius-cards);
+  background: var(--color-paper-white);
+  box-shadow: var(--shadow-hard-md);
+  color: var(--color-text-main);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.gen3-toast svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Connection lost: hatch the measured feedback until a sample arrives. */
+.gen3 .table-scroll.is-stale {
+  background: repeating-linear-gradient(135deg, transparent 0 8px, rgb(15 23 42 / 7%) 8px 16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gen3 .tab-panel[data-enter] { animation: gen3-panel-in var(--dur-base) var(--ease-out) backwards; }
+  .gen3 .tab-panel[data-enter="previous"] { --enter-x: -24px; }
+  .gen3 .tab-panel[data-enter] :is(#presets-list > .preset-card, #runs-table-body > tr):nth-child(-n+4) {
+    animation: gen3-rise var(--dur-base) var(--ease-out) backwards;
+  }
+  .gen3 .tab-panel[data-enter] :is(#presets-list > .preset-card, #runs-table-body > tr):nth-child(2) { animation-delay: 40ms; }
+  .gen3 .tab-panel[data-enter] :is(#presets-list > .preset-card, #runs-table-body > tr):nth-child(3) { animation-delay: 80ms; }
+  .gen3 .tab-panel[data-enter] :is(#presets-list > .preset-card, #runs-table-body > tr):nth-child(4) { animation-delay: 120ms; }
+
+  .gen3-toast {
+    animation: gen3-toast-in var(--dur-base) var(--ease-out) backwards,
+      gen3-toast-out var(--dur-fast) ease-in 3250ms forwards;
+  }
+  .gen3-toast path { stroke-dasharray: 24; animation: gen3-check-draw var(--dur-slow) 80ms var(--ease-out) backwards; }
+
+  .gen3 .status-primary[data-tick] { animation: gen3-tick var(--dur-slow) var(--ease-out); }
+
+  .sim-link-up {
+    position: absolute;
+    inset: 12px;
+    overflow: clip;
+    pointer-events: none;
+    --bracket: linear-gradient(var(--color-mint-pop) 0 0) no-repeat;
+    background:
+      var(--bracket) 0 0 / 32px 3px, var(--bracket) 0 0 / 3px 32px,
+      var(--bracket) 100% 0 / 32px 3px, var(--bracket) 100% 0 / 3px 32px,
+      var(--bracket) 0 100% / 32px 3px, var(--bracket) 0 100% / 3px 32px,
+      var(--bracket) 100% 100% / 32px 3px, var(--bracket) 100% 100% / 3px 32px;
+    animation: gen3-brackets 480ms var(--ease-out) both;
+  }
+  .sim-link-up::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-bottom: 2px solid var(--color-mint-pop);
+    animation: gen3-scan 480ms var(--ease-in-out) both;
+  }
+
+  .gen3 #factor-confirm-modal[open] .modal-content { animation: gen3-dialog-in var(--dur-fast) var(--ease-out) backwards; }
+
+  .gen3 .ml-schematic-svg[data-running] .ml-flow { stroke-dasharray: 10 6; animation: gen3-flow 800ms linear infinite; }
+  .gen3 .ml-schematic-svg[data-running] .ml-flow-feedback { stroke-dasharray: 4 3; --flow: -14; }
+
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .gen3 details { interpolate-size: allow-keywords; }
+    .gen3 details::details-content {
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 6px;
+      transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+    }
+    .gen3 details[open]::details-content { block-size: auto; }
+    .gen3 details[data-instant]::details-content { transition: none; }
+  }
+
+  /* Scroll-linked: progress follows the scroll position, and stays off the control tabs' cards. */
+  @supports (animation-timeline: view()) {
+    .gen3 main .tab-panel h2 {
+      animation: gen3-wipe linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0px entry 96px;
+    }
+    .gen3 main .tab-panel h2::after {
+      animation: gen3-rule linear backwards;
+      animation-timeline: view();
+      animation-range: entry 40px entry 160px;
+    }
+    .gen3 :is(#panel-runs, #panel-ml-training) .card {
+      view-timeline: --gen3-card;
+      animation: gen3-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0px entry 160px;
+    }
+    /* The rows sit in their own scroll box, so they follow the card's timeline. */
+    .gen3 .ml-summary-table tbody tr:nth-child(-n+8) {
+      animation: gen3-rise linear backwards;
+      animation-timeline: --gen3-card;
+      animation-range: entry calc(100px + var(--row, 0) * 50px) entry calc(220px + var(--row, 0) * 50px);
+    }
+    .gen3 .ml-summary-table tbody tr:nth-child(2) { --row: 1; }
+    .gen3 .ml-summary-table tbody tr:nth-child(3) { --row: 2; }
+    .gen3 .ml-summary-table tbody tr:nth-child(4) { --row: 3; }
+    .gen3 .ml-summary-table tbody tr:nth-child(5) { --row: 4; }
+    .gen3 .ml-summary-table tbody tr:nth-child(6) { --row: 5; }
+    .gen3 .ml-summary-table tbody tr:nth-child(7) { --row: 6; }
+    .gen3 .ml-summary-table tbody tr:nth-child(8) { --row: 7; }
+  }
+}
+@keyframes gen3-panel-in { from { opacity: 0.35; transform: translate3d(var(--enter-x, 24px), 0, 0); } }
+@keyframes gen3-rise { from { opacity: 0.35; transform: translate3d(0, 16px, 0); } }
+@keyframes gen3-wipe {
+  from { clip-path: inset(-8px 100% -8px -8px); }
+  to { clip-path: inset(-8px); }
+}
+@keyframes gen3-rule { from { transform: scaleX(0); } }
+@keyframes gen3-toast-in { from { opacity: 0; transform: translate3d(0, -12px, 0); } }
+@keyframes gen3-toast-out { to { opacity: 0; } }
+@keyframes gen3-check-draw { from { stroke-dashoffset: 24; } }
+@keyframes gen3-tick {
+  from { outline: 2px solid rgb(15 23 42 / 80%); outline-offset: 0; }
+  to { outline: 2px solid rgb(15 23 42 / 0%); outline-offset: 6px; }
+}
+@keyframes gen3-brackets {
+  from { clip-path: inset(0 100% 0 0); }
+  50%, 75% { clip-path: inset(0); opacity: 1; }
+  to { clip-path: inset(0); opacity: 0; }
+}
+@keyframes gen3-scan { from { transform: translate3d(0, -100%, 0); } }
+@keyframes gen3-dialog-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+@keyframes gen3-flow { to { stroke-dashoffset: var(--flow, -16); } }
+/* End of Gen 3 effects */
+
+/* Environment card and learned policy card */
+#sim-environment-card .sim-seed-row { display: flex; gap: 8px; }
+#sim-environment-card .sim-seed-row input { flex: 1 1 80px; min-width: 0; }
+#sim-environment-card select { width: 100%; }
+#sim-environment-status { margin: 8px 0 0; font-size: 13px; line-height: 1.45; }
+#sim-environment-card :disabled { opacity: .55; }
+.policy-card { margin-bottom: 16px; padding: 16px; }
+.policy-card h2 { margin: 0; }
+.policy-intro { margin: 12px 0 16px; max-width: 72ch; font-size: 14px; line-height: 1.5; }
+.policy-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.policy-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.policy-form input { min-height: 40px; padding: 8px; }
+#policy-status { margin: 12px 0; font-size: 14px; font-weight: 600; }
+#policy-chart { display: block; width: 100%; max-width: 760px; height: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+#policy-chart text { fill: var(--color-text-muted); }
+#policy-chart .policy-grid { stroke: var(--color-border); }
+#policy-chart .policy-line { fill: none; stroke: var(--color-voltage-violet); stroke-width: 2.5; stroke-linejoin: round; }
+#policy-chart .policy-level { stroke: var(--color-text-muted); stroke-dasharray: 3 4; }
+.policy-table { overflow-x: auto; }
+.policy-table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.policy-table th, .policy-table td { padding: 8px; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
+.policy-actions { display: flex; gap: 8px; }
+#policy-case-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+
+/* Training method descriptions (ML Training and Old Training Methods pages). */
+.gen3 .method-doc { margin-top: 24px; padding: 16px; font-size: 14px; line-height: 1.6; }
+.gen3 .method-doc h2 { margin: 0 0 12px; }
+.gen3 .method-doc h3 { margin: 24px 0 8px; font-size: 15px; }
+.gen3 .method-doc p { max-width: 76ch; margin: 8px 0; }
+.gen3 .method-doc math[display="block"] { margin: 12px 0; padding: 4px 0; overflow-x: auto; overflow-y: hidden; font-size: 16px; }
+.gen3 .method-doc code { overflow-wrap: anywhere; }
+.gen3 .ml-results-table { table-layout: fixed; min-width: 640px; }
+.gen3 .ml-results-table :is(th, td) { padding-inline: 8px; overflow-wrap: anywhere; }
+.gen3 .ml-results-table .progress-actions .btn { display: block; width: 100%; margin: 0 0 6px; padding-inline: 4px; font-size: 11px; }
+.gen3 .ml-metrics-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gen3 .ml-demo-card { margin-top: 24px; padding: 16px; }
+@media (max-width: 720px) { .gen3 .ml-metrics-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gen3 .ml-results-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.gen3 .ml-results-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-paper-white, #fff); }
+
+/* Create and delete presets beside the preset pickers, and their pop-up */
+.gen3 .preset-manage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.gen3 .preset-manage .btn { min-height: 40px; }
+.gen3 .preset-manage-status { margin: 8px 0 0; font-size: 12px; }
+.gen3 .preset-manage-status:empty, .gen3 #preset-dialog-status:empty { display: none; }
+.gen3 .preset-dialog { width: 94%; max-width: 440px; display: grid; gap: 12px; }
+.gen3 .preset-dialog h2, .gen3 .preset-dialog p { margin: 0; }
+.gen3 #preset-dialog-fields:not([hidden]) { display: grid; gap: 12px; }
+.gen3 #preset-dialog-stop[hidden] { display: none; }
+.gen3 #preset-dialog-status { color: #991b1b; font-weight: 600; }
+
+/* Training view: watch a learned-policy run */
+.training-view { max-width: 960px; margin: 16px 0; }
+.training-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+body.gen3 .training-modes .btn.btn-secondary[aria-pressed="true"] { background: var(--color-brand-dark); color: var(--color-paper-white); }
+#training-mode-help { margin: 8px 0 12px; max-width: 72ch; font-size: 14px; line-height: 1.5; }
+.training-view .policy-form { margin-bottom: 12px; gap: 16px; align-items: flex-end; }
+.training-view .policy-form input { width: 220px; }
+.training-view .policy-form[hidden] { display: none; }
+.training-view select { min-height: 40px; padding: 8px; }
+.training-stage { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--color-carbon); border-radius: 12px; background: var(--color-brand-dark); }
+.training-stage[hidden] { display: none; }
+#training-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#training-canvas:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.training-readout, .training-outcome { position: absolute; left: 12px; margin: 0; padding: 6px 10px; border-radius: 6px; pointer-events: none; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.training-stage .training-readout { top: 12px; max-width: calc(100% - 24px); background: rgb(15 23 42 / .8); color: var(--color-paper-white); white-space: pre-line; }
+.training-stage .training-outcome { bottom: 12px; background: var(--color-danger-bg); color: var(--color-danger); }
+.training-stage .training-outcome.reached { background: var(--color-success-bg); color: var(--color-success); }
+.training-attempts, .training-places { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.training-attempts li { padding: 4px 8px; border-radius: 6px; }
+.training-attempts .failed { background: var(--color-danger-bg); color: var(--color-danger); }
+.training-attempts .reached { background: var(--color-success-bg); color: var(--color-success); }
+.training-places { gap: 4px 20px; }
+.training-places .learned { color: var(--color-success); font-weight: 600; }
+.training-places { margin-bottom: 12px; }

@@ -1099,6 +1099,10 @@ document.addEventListener('DOMContentLoaded', () => {
             applyState(isPaused);
         });
     }
+    window.addEventListener('surge-session', event => {
+        const hint = document.getElementById('gen21-operator-hint');
+        if (hint) hint.hidden = Boolean(event.detail.is_current_operator);
+    });
     initMarqueeToggle();
     window.SurgeGenerationTransition?.ready();
 });

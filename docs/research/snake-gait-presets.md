@@ -186,8 +186,7 @@ about 150° so the wave is still visible.
 - **Related source:** Zhang et al. ([arXiv 2106.08454](https://arxiv.org/pdf/2106.08454))
   model "symmetric" lifting with the lifting wavenumber at **2×** the lateral one (λ = 2). They
   report it moves only forward, citing Hu et al. PNAS 2009.
-- **Mapping:** **not expressible**, because pitch would need twice the spatial *and* temporal
-  frequency of yaw. Any approximation through overrides is **unverified**.
+- **Mapping:** Now **expressible** via `pitch_freq_ratio = 2.0` in `gait.py` (added after 3 Nov 2026), which multiplies both temporal `phase` and spatial `-k·lag` on pitch. See §4 for the 12-joint presets.
 
 ### 1.11 Concertina
 - **Tesch:** a stop-and-go gait that is "7 times less efficient" in real snakes. CMU "found a
@@ -289,3 +288,32 @@ Hardware notes:
 - Gong et al., ICRA 2013 "Extended gait equation for sidewinding".
 - CMU Biorobotics gaits page ([link](https://biorobotics.ri.cmu.edu/projects/modsnake/gaits.html)
   failed TLS and returned 404).
+
+## 4. Extended real-snake gaits for 12 joints (8 December 2026)
+
+Since 7 November 2026, Gen 3 uses **12 joints** (6 pitch: IDs 1,3,5,7,9,11; 6 yaw: IDs 2,4,6,8,10,12), `speed = 2144` counts/s, `±110°` joint limits, `A + |bias| <= 90°` shared cap, and `pitch_freq_ratio` (`0.5–2.5`) in `gait.py`. Every preset below was verified with `gait.validate_gait()` and `gait.calc_peak_speed()` against `generations/gen3-experimental-3d/joint_map.json` (`<= 2144` counts/s).
+
+### Clean presets (no per-joint overrides needed)
+
+| Preset | yaw ° | pitch ° | bias ° | f Hz | lag ° | offset ° | ratio | ramp s | dur s | Peak (counts/s) | Primary source & biological basis |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Rectilinear low-profile creep** | 0 | 12 | 5 | 0.20 | 60 | 0 | 1.0 | 2.5 | 20 | **257.4** | Marvi, Bridges & Hu (*J. R. Soc. Interface* 10:20130188, 2013); Tesch et al. (*Adv. Robotics* 2009 §4.1.1, §5.1). Smooth 1.0-wave belly-scale peristaltic arch across 6 pitch joints with a 5° yaw stabilizing arc. |
+| **Rectilinear high-arch progression** | 0 | 28 | 10 | 0.25 | 90 | 0 | 1.0 | 2.5 | 20 | **700.6** | Tesch et al. (2009 §4.1.1); Marvi et al. (2013). Higher-clearance 1.5-wave vertical progression with 10° yaw anti-tipping bias. |
+| **Diagonal sidewinding · right (45°)** | 35 | 20 | 0 | 0.30 | 72 | 45 | 1.0 | 2.5 | 20 | **1000.8** | Tesch et al. (2009 §4.1.1); Rollinson (CMU-RI-TR-14-13, 2014); Astley et al. (*PNAS* 112:6200, 2015). Intermediate `offset = +45°` shifts the travel vector diagonally forward-and-right without stopping to turn. |
+| **Diagonal sidewinding · left (−45°)** | 35 | 20 | 0 | 0.30 | 72 | -45 | 1.0 | 2.5 | 20 | **1000.8** | Mirror of diagonal sidewinding right (`offset = -45°`) for forward-and-left travel. |
+| **High-wavenumber slithering (Hu 2009)** | 35 | 8 | 0 | 0.35 | 135 | -90 | 2.0 | 2.5 | 20 | **1125.9** | Hu, Nirody, Scott & Shelley (*PNAS* 106:11457, 2009, `λ/L ≈ 0.4`); Ohno & Hirose (2002); Zhang et al. (*arXiv:2106.08454*, 2021). Short-wavelength (~1.88 waves across 6 yaw joints, below 180° aliasing) with subtle 2:1 weight-lifting. |
+| **Fast S-wave escape undulation** | 50 | 0 | 0 | 0.45 | 72 | 0 | 1.0 | 2.0 | 12 | **2055.3** | Jayne (*Integr. Comp. Biol.* 2020); Mohammadi et al. (*IEEE TCST* 2016). High-amplitude, exact 1.0-wave (`5×72° = 360°`) rapid sprint/escape undulation inside the 2144 counts/s cap. |
+| **Sinus-lifting 2:1 · turning (12° bias)** | 36 | 16 | 12 | 0.32 | 65 | -90 | 2.0 | 2.5 | 20 | **1166.7** | Hu et al. (*PNAS* 2009); Ohno & Hirose (2002); Zhang et al. (2021). Adds yaw-offset steering (`bias = 12°`) to 2:1 isotropic sinus-lifting (`A + |bias| = 48°`). |
+| **Isotropic 3D tripod-arch crawl** | 18 | 26 | 0 | 0.25 | 90 | 45 | 1.0 | 2.5 | 20 | **650.5** | Zhang et al. (*arXiv:2106.08454*, 2021); Tesch et al. (2009). Adds an 18° yaw wave at `offset = 45°` to form a wide 3-point contact polygon that resists tipping on slick 1:1 isotropic floors. |
+| **Channel-brace concertina approx** | 42 | 15 | 0 | 0.25 | 108 | 0 | 1.0 | 2.5 | 20 | **1050.9** | Marvi & Hu (*J. R. Soc. Interface* 9:3067, 2012); Liljebäck et al. (NTNU); Tesch et al. (2009 §4.1.1). Continuous-wave channel-crawling approximation (lateral crests brace walls while in-phase pitch unloads and advances). |
+
+### Override-only postures (not shared-wave presets)
+- **Periscope / head-raise exploration:** Anterior pitch bias (`ID 1: +40°, ID 3: -30°, gain=0`) + posterior yaw S-coil anchor (`yaw=35°, lag=120°, f=0.15 Hz`, peak 583.8 counts/s).
+- **Tapered concertina (anchor-and-extend):** Posterior high-gain anchor (`IDs 10,12: gain=1.4–1.5`) + anterior low-gain extension (`IDs 1,2: gain=0.4–0.5, ID 1 bias=+10°`, peak 1313.6 counts/s).
+
+### Additional primary sources (8 December 2026)
+- Hu, Nirody, Scott, Shelley. *The mechanics of slithering locomotion.* PNAS 106(28) (2009) 11457–11462.
+- Marvi, Bridges, Hu. *Snakes mimic earthworms: propulsion using rectilinear travelling waves.* J. R. Soc. Interface 10 (2013) 20130188.
+- Marvi & Hu. *Friction enhancement in concertina locomotion of snakes.* J. R. Soc. Interface 9 (2012) 3067–3080.
+- Astley et al. *Modulation of orthogonal body waves enables high maneuverability in sidewinding locomotion.* PNAS 112(19) (2015) 6200–6205.
+- Jayne. *What defines different modes of snake locomotion?* Integr. Comp. Biol. 60(1) (2020) 156–170.

@@ -22,7 +22,7 @@
   </div>
 
   <!-- Full-bleed Marquee Scrolling Banner -->
-  <aside class="marquee-banner" aria-label="Announcement strip">
+  <aside class="marquee-banner is-paused" aria-label="Announcement strip">
     <div class="marquee-track">
       <div class="marquee-content">
         <span class="star">✦</span>
@@ -53,9 +53,9 @@
         <span>±110° HARDWARE POSITION CLAMP</span>
       </div>
     </div>
-    <button type="button" class="marquee-toggle-btn" id="marquee-toggle" aria-pressed="false" aria-label="Pause announcement ticker">
-      <span class="marquee-toggle-icon" data-icon="pause" aria-hidden="true"></span>
-      <span class="marquee-toggle-label">Pause</span>
+    <button type="button" class="marquee-toggle-btn" id="marquee-toggle" aria-pressed="true" aria-label="Play announcement ticker">
+      <span class="marquee-toggle-icon" data-icon="play" aria-hidden="true"></span>
+      <span class="marquee-toggle-label">Play</span>
     </button>
   </aside>
 
@@ -338,7 +338,7 @@
               <button type="button" id="btn-gen3-sim-reset" class="btn btn-secondary btn-sm" title="Reset the camera view">Reset view</button>
               <button type="button" id="sim-fullscreen-stop" class="btn btn-danger">Stop / torque off</button>
             </div>
-            <span class="motion-permission-hint" style="font-size: 12px; color: var(--color-muted, #64748b); display: block;" hidden>Log in as Operator to start</span>
+            <span class="motion-permission-hint">Select an operator to use these controls.</span>
           </div>
           <p id="sim-model-status">Loading CAD visuals… Assembly spacing, mass and contact are illustrative; the removed battery section is excluded.</p>
         </section>
@@ -453,6 +453,7 @@
           <div class="gait-toolbar">
             <div class="control-group">
               <label for="hardware-dry-run"><input type="checkbox" id="hardware-dry-run" checked> Dry run · no connection</label>
+              <p id="hardware-calibration-warning" role="status" hidden>Calibrate the saved joint map before starting a hardware run.</p>
             </div>
             <div class="control-group">
               <label for="port">Transmitter Port</label>
@@ -548,7 +549,7 @@
             <div class="dock-actions-group">
               <button type="button" id="btn-apply" class="btn-accent btn-compact" disabled>Apply Live Tuning (0 changes)</button>
               <button type="submit" id="btn-start" class="btn-primary job btn-compact">Start Finite Motion Trial</button>
-              <span class="motion-permission-hint" style="font-size: 12px; color: var(--color-muted, #64748b); display: block;" hidden>Log in as Operator to start</span>
+              <span class="motion-permission-hint">Select an operator to use these controls.</span>
             </div>
           </div>
         </form>
@@ -735,7 +736,7 @@
       <section class="card runs-journal" aria-labelledby="runs-heading">
         <div class="runs-journal-header">
         <h2 id="runs-heading">Runs Journal &amp; Annotations</h2>
-        <label for="runs-workspace-filter">Workspace<select id="runs-workspace-filter"><option value="all">All</option><option value="simulation">Simulation</option><option value="hardware">Hardware</option><option value="preview">Dry run</option></select></label>
+        <div class="runs-filter">          <label for="runs-workspace-filter">Workspace<select id="runs-workspace-filter"><option value="all">All</option><option value="simulation">Simulation</option><option value="hardware">Hardware</option><option value="preview">Dry run</option></select></label>          <span id="runs-visible-count" role="status"></span>        </div>
         </div>
         <p class="runs-journal-help">All runs are saved. Open Annotations to edit observations.</p>
 
@@ -782,7 +783,7 @@
           </table>
         </div>
         <div class="runs-journal-footer">
-          <span id="runs-visible-count" role="status"></span>
+
           <button type="button" id="runs-show-more" class="btn-sm" aria-controls="runs-table-body" hidden>Show 3 more</button>
         </div>
       </section>
@@ -977,7 +978,7 @@
   </aside>
 
   <!-- Factor Update Confirmation Modal -->
-  <div id="factor-confirm-modal" class="modal-overlay" style="display: none;" role="dialog" aria-labelledby="factor-confirm-title">
+  <dialog id="factor-confirm-modal" class="modal-overlay" aria-labelledby="factor-confirm-title" aria-describedby="factor-confirm-operator factor-confirm-warning">
     <div class="modal-content factor-confirm-dialog" style="max-width: 460px; width: 94%; max-height: 85vh; overflow-y: auto; background: var(--color-paper-white, #ffffff); border: 2px solid var(--color-carbon, #000000); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); padding: 16px 18px;">
       <div style="display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid var(--color-carbon, #000); padding-bottom: 8px; margin-bottom: 10px;">
         <div>
@@ -995,11 +996,12 @@
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-        <button type="button" id="factor-confirm-cancel" class="btn btn-secondary" style="font-weight: 600; padding: 8px 18px;">Cancel</button>
+        <button type="button" id="factor-confirm-stop">Stop / torque off</button>
+        <button type="button" id="factor-confirm-cancel" autofocus class="btn btn-secondary" style="font-weight: 600; padding: 8px 18px;">Cancel</button>
         <button type="button" id="factor-confirm-proceed" class="btn btn-primary" style="font-weight: 800; padding: 8px 22px; background: #000000; color: #ffffff;">Confirm</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
 </body>
 </html>

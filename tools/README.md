@@ -17,4 +17,4 @@ The [offline CI workflow](../.github/workflows/python-package.yml) runs these ch
 
 Generation-specific tools stay beside their code. Use the [repository guide](../docs/REPOSITORY_LAYOUT.md) to find bench, replay and CAD work. Read [the handoff](../docs/GEN3_HANDOFF.md) before selecting a tool that can connect serial hardware or upload firmware.
 
-The [move manifest](../docs/reorganization/moves.csv) records earlier file moves. The saved Graphify output under `artifacts/graphify-out/` predates the current layout, so confirm its paths against the source.
+The [move manifest](../docs/reorganization/moves.csv) records earlier file moves. The project graph is in `graphify-out/`. Open `graph.html`, or refresh it with `graphify update .`.

@@ -12,8 +12,8 @@ Reviewer: Codex (Independent Review)
 
 Before implementation began, the repository was inspected at commit `077dedb` on branch `codex/gen3-dashboard`. Pre-existing uncommitted work in the working tree was documented and strictly preserved:
 - `README.md`
-- `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp` & `transmitter_gen2_1.cpp`
-- `generations/gen2-st3215/tests/*`
+- `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp` & `transmitter_gen2_1.cpp`
+- `legacy/gen2-st3215/tests/*`
 - `generations/gen3-experimental-3d/test_3d_snake.py`, `tests/test_gait.py`, `tests/test_web.py`
 - `generations/gen3-experimental-3d/joint_map.json` (measured handoff calibration: all zeros at 2048, odd pitch, even yaw, pitch signs 1: +1, 3/5/7/9: -1, yaw signs: +1, limits 1252–2844, speed 100 counts/s, tracking error 25 counts)
 - `tests/test_gen2_1.py`

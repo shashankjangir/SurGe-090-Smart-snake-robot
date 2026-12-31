@@ -1,0 +1,119 @@
+{
+  "_about": "Physical values used by the MuJoCo model. status is measured, fitted, datasheet or estimate. Replace estimates after the bench work in docs/gen3/BENCH_MEASUREMENTS.md.",
+  "body": {
+    "head_mass_kg": {
+      "value": 0.12,
+      "status": "estimate",
+      "source": "v2 CAD: 57 g solid PETG, 18 g cell, about 45 g boards, sensors, wiring and nose"
+    },
+    "mid_mass_kg": {
+      "value": 0.21,
+      "status": "estimate",
+      "source": "v2 CAD: 76 g solid PETG, one 69 g servo, 30 g pack, about 35 g boards, wiring and covers"
+    },
+    "tail_mass_kg": {
+      "value": 0.24,
+      "status": "estimate",
+      "source": "v2 CAD: 83 g solid PETG, one 69 g servo, 30 g pack, about 58 g boards, wiring and cap"
+    },
+    "radius_m": {
+      "value": 0.032,
+      "status": "estimate",
+      "source": "v2 CAD, 64 mm shell; measure the printed part"
+    },
+    "joint_stop_deg": {
+      "value": 120,
+      "status": "estimate",
+      "source": "v2 CAD clearance check; confirm on a printed joint"
+    },
+    "belly_grip_ratio": {
+      "value": 1.7,
+      "status": "estimate",
+      "source": "sideways grip divided by forward grip. Real snakes on cloth, 0.19 / 0.11 (Hu et al. 2009). 1 means no skin; measure the made skin"
+    }
+  },
+  "servo": {
+    "stall_torque_nm": {
+      "value": 2.94,
+      "status": "datasheet",
+      "source": "Waveshare ST3215, 30 kg.cm at 12 V"
+    },
+    "rated_torque_nm": {
+      "value": 0.98,
+      "status": "datasheet",
+      "source": "Waveshare ST3215, 10 kg.cm at 12 V"
+    },
+    "no_load_speed_rad_s": {
+      "value": 4.71,
+      "status": "datasheet",
+      "source": "Waveshare ST3215, 45 RPM at 12 V"
+    },
+    "reference_voltage": {
+      "value": 12.0,
+      "status": "datasheet",
+      "source": "Waveshare ST3215"
+    },
+    "supply_voltage": {
+      "value": 11.1,
+      "status": "estimate",
+      "source": "3S LiPo nominal; sag under load is not logged"
+    },
+    "delay_s": {
+      "value": 0.14,
+      "status": "fitted",
+      "source": "tools/fit_servo.py on 24 runs; 2.1 deg RMS on 11 hidden runs"
+    },
+    "stiffness_nm_rad": {
+      "value": 45.0,
+      "status": "fitted",
+      "source": "tools/fit_servo.py on 24 runs; 2.1 deg RMS on 11 hidden runs"
+    },
+    "friction_nm": {
+      "value": 0.1,
+      "status": "estimate",
+      "source": "hardware logs do not reveal it; needs a pendulum test"
+    },
+    "armature_kg_m2": {
+      "value": 0.01,
+      "status": "estimate",
+      "source": "geared-servo order of magnitude; needs a pendulum test"
+    },
+    "deadband_counts": {
+      "value": 3,
+      "status": "fitted",
+      "source": "24-26 October hardware logs, simulation.py"
+    }
+  },
+  "surfaces": {
+    "tile": {
+      "value": 0.4,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "wood": {
+      "value": 0.35,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "concrete": {
+      "value": 0.55,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "carpet": {
+      "value": 0.7,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "rubber": {
+      "value": 0.9,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    },
+    "wet_tile": {
+      "value": 0.2,
+      "status": "estimate",
+      "source": "needs a tilt test with the real shell"
+    }
+  }
+}

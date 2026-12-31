@@ -1,0 +1,36 @@
+{# Head sensors. Server side: surge_control/sensors.py. Reads only; it cannot move or stop a motor. #}
+<section class="card" aria-labelledby="sensors-heading">
+  <h2 id="sensors-heading">Head sensors</h2>
+  <p>Live readings from the board in the head. The rest of the body is known from the motors. This page only reads: it cannot move or stop the motors.</p>
+  <div class="sensor-bar">
+    <label for="sensor-port">Source</label>
+    <select id="sensor-port"></select>
+    <button type="button" id="sensor-ports-refresh" class="btn btn-secondary">Refresh</button>
+    <button type="button" id="sensor-connect" class="btn btn-primary">Connect sensors</button>
+    <button type="button" id="sensor-straight" class="btn btn-secondary" disabled>Set straight</button>
+    <button type="button" id="sensor-record" class="btn btn-secondary" disabled aria-pressed="false">Record</button>
+  </div>
+  <p id="sensor-status" role="status">Not connected</p>
+  <div class="sensor-layout">
+    <div>
+      <h3>Head direction</h3>
+      <dl class="sensor-values">
+        <div><dt>Roll</dt><dd id="sensor-roll">–</dd></div>
+        <div><dt>Pitch</dt><dd id="sensor-pitch">–</dd></div>
+        <div><dt>Yaw</dt><dd id="sensor-yaw">–</dd></div>
+        <div><dt>Turning</dt><dd id="sensor-turning">–</dd></div>
+      </dl>
+      <p class="physics-help">Lay the snake straight and flat, then press Set straight. Roll, pitch and yaw count from that pose. Yaw drifts slowly, so set it again before a test.</p>
+      <h3>Distance</h3>
+      <p>Down: <strong id="sensor-down">–</strong></p>
+      <div id="sensor-forward" role="img" aria-label="Forward distance, 4 by 4 zones"></div>
+      <p class="physics-help">Forward view in centimetres. Darker is closer.</p>
+    </div>
+    <div>
+      <h3>Head camera</h3>
+      <button type="button" id="sensor-camera-toggle" class="btn btn-secondary" aria-pressed="false">Show camera</button>
+      <p id="sensor-camera-status" class="physics-help" role="status"></p>
+      <img id="sensor-camera" alt="Live picture from the head camera" hidden>
+    </div>
+  </div>
+</section>

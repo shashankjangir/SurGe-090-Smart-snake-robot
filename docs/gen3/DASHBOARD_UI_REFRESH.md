@@ -59,4 +59,12 @@ Screens live in `templates/pages/` and `static/pages/`. Shared markup and behavi
 
 The busy-button helper is now `static/components/button-busy.js`. Unused customization-popover code and orphaned styles were removed. The shader's public palette and variation methods remain. GridBeam pauses while its panel or browser tab is hidden, while outside the viewport, and under reduced motion.
 
-The helper-hiding block now lists 17 selectors. Phone pairing links are visible again, while the routine gamepad status and preset lines remain hidden. The separate [refined dashboard](../../generations/gen3-dashboard-refined/README.md) has its own design and bundled assets. Its cleanup removed five poster-effect implementations that the main generation still retains.
+The helper-hiding block now lists 17 selectors. Phone pairing links are visible again, while the routine gamepad status and preset lines remain hidden. The separate refined dashboard (`generations/gen3-dashboard-refined/`, not present in this checkout) had its own design and bundled assets. Its cleanup removed five poster-effect implementations that the main generation still retains.
+
+## Gen 3 state effects (25 December 2026)
+
+The [effects plan](../ideas/gen3-effects-animation-plan.md) was applied to `/gen3` only, using CSS and the Web Animations API without a new library. `body.gen3` changed from `overflow: auto` to `visible`: the body was a scroll box that never scrolled, so scroll-linked effects could not play. All 41 Node tests pass. A Chrome comparison measured about 60 fps before and after while idle, scrolling and running the simulator. No hardware was connected.
+
+## Open layout without cards (27 December 2026)
+
+The owner asked for no cards. `static/open-layout.css` loads last, on `/gen3` only, and removes the box, border and shadow from every section and from the smaller boxes inside them. Space, headings and thin lines separate sections instead. The Simulation viewport now takes two thirds of the width, with Environment and Gait Preset beside it. Colours, fonts, buttons, ticker, headline and state effects are unchanged. The run/STOP dock, pop-ups, toasts and search results keep a surface because they lie over other content. To add a section, use `class="card"` as before; it is drawn open. Removing the stylesheet link restores the cards.

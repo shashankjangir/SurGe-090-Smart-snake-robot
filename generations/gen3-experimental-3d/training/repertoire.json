@@ -1,0 +1,255 @@
+{
+  "cells": {
+    "s1_y2": {
+      "stage": "sidewinding_right",
+      "score": 3.0076361217226273,
+      "params": {
+        "bias": 0.0,
+        "offset": 90.0,
+        "yaw": 43.0717,
+        "pitch": 4.6413,
+        "frequency": 0.5351,
+        "lag": 80.0718
+      },
+      "metrics": {
+        "score": 3.0076361217226273,
+        "passed": true,
+        "tests_passed": 6,
+        "mean_score": 3.0273926892459104,
+        "min_score": 2.970945353465101,
+        "valid": true,
+        "forward_m": 0.28925133552556753,
+        "lateral_m": -1.599420677391141,
+        "lateral_drift_m": 1.599420677391141,
+        "delta_yaw_deg": 2.4943802819628442,
+        "max_roll_deg": 7.672287973972872,
+        "speed_ratio": 0.6775132715998722,
+        "width_m": 1.3118312384116322,
+        "torque_rms": 0.7689276937453636,
+        "mech_energy_j": 49.93997717761863,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    },
+    "s2_y2": {
+      "stage": "diagonal_sidewind_right",
+      "score": 2.793850796943844,
+      "params": {
+        "bias": 0.0,
+        "yaw": 38.7366,
+        "pitch": 21.8425,
+        "frequency": 0.4144,
+        "lag": 50.2086,
+        "offset": 46.0355
+      },
+      "metrics": {
+        "score": 2.793850796943844,
+        "passed": true,
+        "tests_passed": 6,
+        "mean_score": 2.829072578288539,
+        "min_score": 2.7284389173036963,
+        "valid": true,
+        "forward_m": 0.6252831219989852,
+        "lateral_m": -2.067725319799698,
+        "lateral_drift_m": 2.067725319799698,
+        "delta_yaw_deg": 5.961169862628889,
+        "max_roll_deg": 44.96441848986139,
+        "speed_ratio": 0.49790730953867585,
+        "width_m": 1.2923227136216864,
+        "torque_rms": 1.1161565273194056,
+        "mech_energy_j": 74.46076468354856,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    },
+    "s0_y2": {
+      "stage": "reverse_undulation",
+      "score": 2.4906340329126997,
+      "params": {
+        "pitch": 0.0,
+        "bias": 0.0,
+        "offset": 0.0,
+        "yaw": 57.2112,
+        "frequency": -0.5036,
+        "lag": 60.5856
+      },
+      "metrics": {
+        "score": 2.4906340329126997,
+        "passed": true,
+        "tests_passed": 6,
+        "mean_score": 2.596367302881143,
+        "min_score": 2.2942722458284477,
+        "valid": true,
+        "forward_m": -0.6085334529516038,
+        "lateral_m": 0.03828390966624815,
+        "lateral_drift_m": 0.04006467609608983,
+        "delta_yaw_deg": 1.5921561446417751,
+        "max_roll_deg": 2.73399489591046,
+        "speed_ratio": 0.8569815945872363,
+        "width_m": 0.5813305637894237,
+        "torque_rms": 0.7280588294508687,
+        "mech_energy_j": 69.43851890994867,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    },
+    "s3_y2": {
+      "stage": "sinus_lift_2_1_isotropic",
+      "score": 2.8851692953741237,
+      "params": {
+        "bias": 0.0,
+        "pitch_freq_ratio": 2.0,
+        "yaw": 68.8697,
+        "pitch": 32.7074,
+        "frequency": 0.4375,
+        "lag": -54.6606,
+        "offset": -177.5436
+      },
+      "metrics": {
+        "score": 2.8851692953741237,
+        "passed": true,
+        "tests_passed": 6,
+        "mean_score": 2.9148513665911255,
+        "min_score": 2.8300454488282636,
+        "valid": true,
+        "forward_m": 1.288757414757034,
+        "lateral_m": -0.027983041053872098,
+        "lateral_drift_m": 0.03975517930083713,
+        "delta_yaw_deg": -4.634015401631419,
+        "max_roll_deg": 35.37416817840156,
+        "speed_ratio": 0.9231383192530475,
+        "width_m": 0.5794800736435444,
+        "torque_rms": 0.8544255289132116,
+        "mech_energy_j": 112.82668942136873,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    },
+    "s0_y3": {
+      "stage": "diagonal_sidewind_left",
+      "score": -1.160819544487245,
+      "params": {
+        "bias": 0.0,
+        "yaw": 56.1962,
+        "pitch": 17.8124,
+        "frequency": 0.4724,
+        "lag": 41.7089,
+        "offset": -32.4561
+      },
+      "metrics": {
+        "score": -1.160819544487245,
+        "mean_score": -0.1897824339249415,
+        "min_score": -2.9641741783886655,
+        "valid": true,
+        "forward_m": -1.2388321971283218,
+        "lateral_m": 2.0782002297203794,
+        "lateral_drift_m": 2.0782002297203794,
+        "delta_yaw_deg": 42.610567488180784,
+        "max_roll_deg": 34.20024814639585,
+        "speed_ratio": 0.799996760884645,
+        "regimes": 12
+      }
+    },
+    "s1_y4": {
+      "stage": "sinus_lift_2_1_turn_bias",
+      "score": 2.628226835680866,
+      "params": {
+        "pitch_freq_ratio": 2.0,
+        "yaw": 70.0472,
+        "pitch": 9.1865,
+        "bias": 30.0,
+        "frequency": 0.3774,
+        "lag": -55.7982,
+        "offset": -82.6592
+      },
+      "metrics": {
+        "score": 2.628226835680866,
+        "passed": true,
+        "tests_passed": 6,
+        "mean_score": 2.7309331818725138,
+        "min_score": 2.437486478467805,
+        "valid": true,
+        "forward_m": 0.0320518404944081,
+        "lateral_m": 0.030392428575942255,
+        "lateral_drift_m": 0.06776257124410204,
+        "delta_yaw_deg": 319.32029586839883,
+        "max_roll_deg": 16.05565148036542,
+        "speed_ratio": 0.9279639730907828,
+        "width_m": 1.3059209723378116,
+        "torque_rms": 0.9219824324166396,
+        "mech_energy_j": 81.89092248024782,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    },
+    "s1_y3": {
+      "stage": "isotropic_tripod_arch",
+      "score": 0.49,
+      "params": {
+        "bias": 0.0,
+        "yaw": 11.3829,
+        "pitch": 41.4027,
+        "frequency": 0.432,
+        "lag": 51.1438,
+        "offset": 27.1041
+      },
+      "metrics": {
+        "score": 0.49,
+        "passed": false,
+        "tests_passed": 3,
+        "mean_score": 0.9495631362067408,
+        "min_score": -0.1724893191956764,
+        "valid": true,
+        "forward_m": 0.20654600162767403,
+        "lateral_m": 0.04529748028248123,
+        "lateral_drift_m": 0.25110025563859545,
+        "delta_yaw_deg": 41.901985881283856,
+        "max_roll_deg": 98.42849849501359,
+        "speed_ratio": 0.5495407723288018,
+        "width_m": 1.2966260673750396,
+        "torque_rms": 0.9119739033325768,
+        "mech_energy_j": 65.4938445067482,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    },
+    "s1_y0": {
+      "stage": "turning_yaw",
+      "score": 2.6934343727786114,
+      "params": {
+        "offset": 90.0,
+        "yaw": 37.6201,
+        "pitch": 21.6989,
+        "bias": -40.8317,
+        "frequency": 0.4266,
+        "lag": -49.0588
+      },
+      "metrics": {
+        "score": 2.6934343727786114,
+        "passed": true,
+        "tests_passed": 6,
+        "mean_score": 2.7550379745704254,
+        "min_score": 2.579027683736671,
+        "valid": true,
+        "forward_m": -0.13403672078479192,
+        "lateral_m": -0.11264340477303991,
+        "lateral_drift_m": 0.12034887039238558,
+        "delta_yaw_deg": -365.64965742639134,
+        "max_roll_deg": 56.352178929002164,
+        "speed_ratio": 0.616118323009459,
+        "width_m": 1.3098575849232055,
+        "torque_rms": 1.2210187364246958,
+        "mech_energy_j": 89.0233934674301,
+        "seconds": 8.0,
+        "regimes": 6,
+        "engine": "mujoco"
+      }
+    }
+  }
+}

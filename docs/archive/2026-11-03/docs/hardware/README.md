@@ -30,7 +30,7 @@ actual behavior depends on wiring, connectors and operating conditions.
 | `power_centre_fed_v1.md` / `wiring_centre_fed_v1.svg` | Superseded — centre-fed, two half-chains |
 | `wiring_diagram_v1.svg` / `system_architecture.svg` | Superseded — first Gen 2 concept (dual LiPo, separate adapter + ESP32) |
 
-The CAD spec for the body segment lives with the model: [`../../gen2-st3215/cad/segments/v6/README.md`](../../../../../generations/gen2-st3215/cad/segments/v6/README.md).
+The CAD spec for the body segment lives with the model: [`../../gen2-st3215/cad/segments/v6/README.md`](../../../../../legacy/gen2-st3215/cad/segments/v6/README.md).
 
 ---
 
@@ -70,4 +70,4 @@ commanded by the assistant during that work unless stated.
   *PROTOTYPE fit and load validation required*.
 - Holders and plates are in `cad/plate chains/`.
 - Design brief: `docs/research/GEN3_WAVESHARE_HARDWARE_RESEARCH.md`.
-- `generations/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
+- `legacy/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.

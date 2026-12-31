@@ -13,6 +13,8 @@
   const client = crypto.getRandomValues(new Uint32Array(2)).join('-');
   let key = new URLSearchParams(location.search).get('key') || '';
   let throttle = 0, sequence = 0, inFlight = false;
+  let stopRequestedAt = 0, stopFailed = false, lastStatus = '';
+  const resetPointers = [];
 
   try {
     if (key) localStorage.setItem('surge-phone-key', key);
@@ -45,8 +47,10 @@
   };
   function setLink(state, message) {
     const chip = $('link');
+    const label = message || LINK_TEXT[state];
+    if (chip.dataset.state === state && chip.textContent === label) return;
     chip.dataset.state = state;
-    chip.textContent = message || LINK_TEXT[state];
+    chip.textContent = label;
     $('key-form').hidden = state !== 'key';
   }
 
@@ -69,11 +73,22 @@
   }
 
   function stopNow() {
-    // A direct stop, independent of the laptop relaying B.
-    fetch('/api/stop', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', keepalive: true}).catch(() => {});
+    const request = stopRequestedAt = performance.now();
+    stopFailed = false;
+    showRunState('Stop requested', 'Waiting for dashboard confirmation.', false);
+    // Stop is sent directly even when the laptop is not consuming phone input.
+    fetch('/api/stop', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}',
+      keepalive: true, signal: timeout(1500)})
+      .then(response => { if (!response.ok) throw Error('Stop request failed'); })
+      .catch(() => {
+        if (stopRequestedAt !== request) return;
+        stopFailed = true;
+        showRunState('Stop unconfirmed', 'Check the laptop dashboard. Use the physical stop if needed.', false);
+      });
   }
 
   function releaseAll() {
+    resetPointers.forEach(reset => reset());
     held.fill(false);
     pressedUntil.fill(0);
     axes.fill(0);
@@ -93,6 +108,12 @@
   document.querySelectorAll('[data-button]').forEach(el => {
     const index = Number(el.dataset.button);
     const pointers = new Set();
+    resetPointers.push(() => pointers.clear());
+    if (el.id !== 'stop') el.addEventListener('click', event => {
+      if (event.detail !== 0) return;
+      pressedUntil[index] = performance.now() + MIN_PRESS_MS;
+      void send();
+    });
     el.addEventListener('pointerdown', event => {
       event.preventDefault();
       capture(el, event.pointerId);
@@ -117,17 +138,46 @@
   function bindStick(el, ix, iy) {
     const knob = el.querySelector('.knob');
     let id = null, cx = 0, cy = 0, radius = 1;
+    const keys = new Set();
+    resetPointers.push(() => { id = null; keys.clear(); });
+    function update(dx, dy) {
+      const length = Math.max(1, Math.hypot(dx, dy));
+      axes[ix] = dx / length;
+      axes[iy] = dy / length;
+      knob.style.transform = `translate(${axes[ix] * radius}px, ${axes[iy] * radius}px)`;
+    }
+    function useKeys(event) {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) || id !== null) return;
+      event.preventDefault();
+      if (event.type === 'keydown') keys.add(event.key);
+      else keys.delete(event.key);
+      radius = Math.max(1, (el.clientWidth - knob.offsetWidth) / 2);
+      update(Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')),
+        Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp')));
+      el.classList.toggle('is-active', keys.size > 0);
+      void send();
+    }
+    el.addEventListener('keydown', useKeys);
+    el.addEventListener('keyup', useKeys);
+    function centreKeys() {
+      if (!keys.size) return;
+      keys.clear();
+      update(0, 0);
+      el.classList.remove('is-active');
+    }
+    el.addEventListener('blur', () => {
+      if (!keys.size) return;
+      centreKeys();
+      void send();
+    });
     function move(event) {
       if (event.pointerId !== id) return;
-      let dx = (event.clientX - cx) / radius, dy = (event.clientY - cy) / radius;
-      const length = Math.hypot(dx, dy);
-      if (length > 1) { dx /= length; dy /= length; }
-      axes[ix] = dx; axes[iy] = dy;
-      knob.style.transform = `translate(${dx * radius}px, ${dy * radius}px)`;
+      update((event.clientX - cx) / radius, (event.clientY - cy) / radius);
     }
     el.addEventListener('pointerdown', event => {
       if (id !== null) return;
       event.preventDefault();
+      keys.clear();
       id = event.pointerId;
       capture(el, id);
       const box = el.getBoundingClientRect();
@@ -146,22 +196,24 @@
       void send();
     };
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, end);
+    return {useKeys, centreKeys};
   }
-  bindStick($('steer'), 0, 1);
+  const steering = bindStick($('steer'), 0, 1);
   bindStick($('head'), 2, 3);
 
   // HOLD pad: touching holds LB; sliding up from the first touch raises RT.
   const hold = $('hold');
-  let holdId = null, startY = 0;
+  let holdId = null, startY = 0, keyboardHold = false;
+  resetPointers.push(() => { holdId = null; keyboardHold = false; });
   function renderHold() {
     const percent = Math.round((held[LB] ? throttle : 0) * 100);
     $('hold-fill').style.height = `${percent}%`;
     $('hold-value').textContent = held[LB] ? `Speed ${percent}%` : 'to run';
-    hold.setAttribute('aria-valuenow', String(percent));
+    hold.setAttribute('aria-pressed', String(held[LB]));
     hold.classList.toggle('is-held', held[LB]);
   }
   hold.addEventListener('pointerdown', event => {
-    if (holdId !== null) return;
+    if (holdId !== null || keyboardHold) return;
     event.preventDefault();
     holdId = event.pointerId;
     capture(hold, holdId);
@@ -180,12 +232,42 @@
   const releaseHold = event => {
     if (event.pointerId !== holdId) return;
     holdId = null;
+    releaseHoldInput();
+  };
+  function releaseHoldInput() {
+    if (keyboardHold) steering.centreKeys();
+    keyboardHold = false;
     held[LB] = false;
     throttle = 0;
     renderHold();
     void send();
-  };
+  }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) hold.addEventListener(type, releaseHold);
+  hold.addEventListener('keydown', event => {
+    if (event.key === ' ' && holdId === null) {
+      event.preventDefault();
+      if (event.repeat) return;
+      keyboardHold = held[LB] = true;
+    } else if (keyboardHold && event.key.toLowerCase() === 'a' && !event.repeat) {
+      pressedUntil[0] = performance.now() + MIN_PRESS_MS;
+    } else if (keyboardHold && (['ArrowLeft', 'ArrowRight'].includes(event.key) ||
+        (event.shiftKey && ['ArrowUp', 'ArrowDown'].includes(event.key)))) {
+      steering.useKeys(event);
+      return;
+    } else if (keyboardHold && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+      event.preventDefault();
+      throttle = Math.max(0, Math.min(1, throttle + (event.key === 'ArrowUp' ? .1 : -.1)));
+    } else return;
+    renderHold();
+    void send();
+  });
+  window.addEventListener('keyup', event => {
+    if (!keyboardHold) return;
+    if (event.key === ' ') releaseHoldInput();
+    else steering.useKeys(event);
+  });
+  hold.addEventListener('blur', () => { if (keyboardHold) releaseHoldInput(); });
+  window.addEventListener('blur', releaseAll);
 
   document.addEventListener('contextmenu', event => event.preventDefault());
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
@@ -199,32 +281,70 @@
     setLink('connecting');
   });
 
-  $('fullscreen').addEventListener('click', async () => {
+  const fullscreen = $('fullscreen');
+  const fullscreenMessage = $('fullscreen-message');
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+  });
+  fullscreen.addEventListener('click', async () => {
+    fullscreenMessage.textContent = '';
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else {
-        await document.documentElement.requestFullscreen();
-        await screen.orientation?.lock?.('landscape');
-      }
-    } catch (_) { /* Some phones refuse full screen or orientation lock. */ }
+      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+      await document.documentElement.requestFullscreen();
+    } catch (_) {
+      fullscreenMessage.textContent = 'Full screen is unavailable in this browser.';
+      return;
+    }
+    if (screen.orientation?.lock) {
+      try { await screen.orientation.lock('landscape'); return; }
+      catch (_) { /* The device may still rotate manually. */ }
+    }
+    fullscreenMessage.textContent = 'Rotate your phone for landscape controls.';
   });
 
-  // Robot status from the dashboard server
+  function showRunState(label, detail, busy) {
+    const heading = $('run-state');
+    if (heading.textContent !== label) heading.textContent = label;
+    heading.dataset.busy = String(busy);
+    $('run-detail').textContent = detail;
+  }
+
   async function status() {
+    const startedAt = performance.now();
     try {
       const response = await fetch('/api/gen3/status', {cache: 'no-store', signal: timeout(1500)});
+      if (!response.ok) throw Error('Status request failed');
       const state = await response.json();
+      if (typeof state.busy !== 'boolean' || typeof state.status !== 'string') throw Error('Invalid status');
+      if (stopRequestedAt > startedAt) return;
+      const failed = /failed|unconfirmed|error|fault/i.test(state.status);
+      const stopped = !state.busy && /^(Stopped|Completed|Idle|Disconnected|Ready)\b/i.test(state.status);
+      const stopping = /^Stop requested/i.test(state.status);
       const mode = {hardware: 'Robot running', simulation: 'Simulation running', preview: 'Dry run'}[state.execution] || 'Running';
-      $('run-state').textContent = state.busy ? mode : 'Stopped';
-      $('run-state').dataset.busy = String(Boolean(state.busy));
+      const label = failed ? 'Robot status unknown' : stopping ? 'Stop requested' : state.busy ? mode
+        : /^Stopped\b/i.test(state.status) ? 'Stopped' : stopped ? 'Idle' : 'Robot status unknown';
+      lastStatus = label === 'Robot status unknown' ? '' : `${label} at ${new Date().toLocaleTimeString()}`;
+      if (stopRequestedAt && (failed || stopped)) {
+        stopRequestedAt = 0;
+        stopFailed = false;
+      } else if (stopRequestedAt) {
+        const unconfirmed = stopFailed || performance.now() - stopRequestedAt > 3000;
+        showRunState(unconfirmed ? 'Stop unconfirmed' : 'Stop requested',
+          unconfirmed ? 'Check the laptop dashboard. Use the physical stop if needed.' : 'Waiting for dashboard confirmation.', false);
+        return;
+      }
       const c = state.controller;
-      $('run-detail').textContent = state.busy && c
-        ? `Shape ${c.preset + 1} · yaw ${Math.round(c.yaw_gain * 100)}% · pitch ${Math.round(c.pitch_gain * 100)}% · rate ${c.rate.toFixed(2)}${c.reversed ? ' · reversed' : ''}`
-        : (state.status || 'Idle');
+      const detail = label === mode && c
+        ? `Shape ${c.preset + 1} · yaw ${Math.round(c.yaw_gain * 100)}% · pitch ${Math.round(c.pitch_gain * 100)}% · rate ${Number(c.rate).toFixed(2)}${c.reversed ? ' · reversed' : ''}`
+        : state.status;
+      showRunState(label, detail, label === mode);
     } catch (_) {
-      $('run-detail').textContent = 'Status unavailable';
+      if (stopRequestedAt > startedAt) return;
+      showRunState(stopRequestedAt ? 'Stop unconfirmed' : 'Robot status unknown',
+        lastStatus ? `Last known: ${lastStatus}. Dashboard status unavailable.` : 'Dashboard status unavailable.', false);
+    } finally {
+      setTimeout(status, 500);
     }
-    setTimeout(status, 500);
   }
 
   renderHold();

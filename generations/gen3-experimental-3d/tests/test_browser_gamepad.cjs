@@ -5,7 +5,7 @@ const path = require('node:path');
 const {readAsset} = require('./asset-source.cjs');
 const source = readAsset(path.resolve(__dirname, '../backend/web_dashboard/static/components/controller-input.js'));
 
-function setup(generation = '3') {
+function setup() {
   const defaults = {deadzone: [.15, .05, .4], sensitivity: [1, .2, 1]};
   const elements = {};
   const events = {}, docEvents = {}, calls = [], starts = [], storage = new Map();
@@ -31,30 +31,29 @@ function setup(generation = '3') {
   vm.runInContext(readAsset(path.resolve(__dirname, '../backend/web_dashboard/static/data/browser-preferences.js')), context);
   vm.runInContext(source, context);
   elements['controller-panel'].querySelector = selector => elements[`gamepad-${selector.match(/"(.*?)"/)[1]}`];
-  context.window.SurgeGamepad.mount(elements['controller-panel'], {generation, visible: () => visible,
+  context.window.SurgeGamepad.mount(elements['controller-panel'], {visible: () => visible,
     start: async (options, fresh) => { starts.push({options, input: fresh()}); return {run_id: 'run-1'}; }});
-  const state = generation === '3' ? {busy: false} : {is_running: true, is_paused: true};
+  const state = {busy: false};
   context.window.SurgeGamepad.observe(state);
-  events['surge-session']({detail: {is_current_operator: true}});
   async function enable() { elements['gamepad-enable'].onclick(); await tick(); }
   async function press(...indexes) { pad.buttons.forEach((b, i) => { b.pressed = indexes.includes(i); b.value = b.pressed ? 1 : 0; }); await tick(); }
   return {context, elements, calls, starts, events, docEvents, pad, tick, enable, press, storage, state,
     age: () => { now += 1600; }, hideTab: () => { visible = false; }, blur: () => { focus = false; }};
 }
 
-for (const generation of ['2.1', '3']) {
-  test(`${generation}: hold required, streamed inputs sequenced, throttle separate, release stops`, async () => {
-    const h = setup(generation); await h.enable();
+{
+  test('hold required, streamed inputs sequenced, throttle separate, release stops', async () => {
+    const h = setup(); await h.enable();
     await h.press(0); assert.equal(h.starts.length, 0);
     await h.press(); await h.press(0, 4); assert.equal(h.starts.length, 1);
     h.pad.axes[0] = 1;
     await h.press(4, 7); await h.press(4, 7);
-    assert.equal(h.calls[0].url, generation === '3' ? '/api/gen3/controller' : '/api/controller');
+    assert.equal(h.calls[0].url, '/api/gen3/controller');
     assert.equal(h.calls[0].body.throttle, 1);
     assert.equal(h.calls[0].body.stick_x, 1);
     assert(h.calls[1].body.sequence > h.calls[0].body.sequence);
     await h.press();
-    assert.equal(h.calls.at(-1).url, '/api/stop');
+    assert.equal(h.calls.at(-1).url, '/api/gen3/stop');
     assert.equal(h.elements['gamepad-enable']['aria-pressed'], 'true');
     await h.press(); await h.press(0, 4); assert.equal(h.starts.length, 2);
   });
@@ -64,7 +63,7 @@ test('buttons initially held cannot start; B overrides simultaneous A', async ()
   const h = setup(); h.pad.buttons[0].pressed = true; await h.enable();
   await h.press(0, 4); assert.equal(h.starts.length, 0);
   await h.press(); await h.press(0, 1, 4);
-  assert.equal(h.starts.length, 0); assert.equal(h.calls.at(-1).url, '/api/stop');
+  assert.equal(h.starts.length, 0); assert.equal(h.calls.at(-1).url, '/api/gen3/stop');
 });
 
 for (const reason of ['offline', 'hidden', 'tab', 'blur']) {
@@ -75,20 +74,19 @@ for (const reason of ['offline', 'hidden', 'tab', 'blur']) {
     if (reason === 'tab') h.hideTab();
     if (reason === 'blur') h.events.blur?.();
     await h.press(0, 4);
-    assert.notEqual(h.calls.at(-1)?.url, '/api/stop');
+    assert.notEqual(h.calls.at(-1)?.url, '/api/gen3/stop');
     assert.equal(h.elements['gamepad-enable']['aria-pressed'], 'true');
   });
 }
 
-for (const reason of ['viewer', 'disconnect', 'mapping']) {
-  test(`active controller stops on ${reason}; only losing operator disables it`, async () => {
+for (const reason of ['disconnect', 'mapping']) {
+  test(`active controller stops on ${reason}`, async () => {
     const h = setup(); await h.enable(); await h.press(0, 4);
-    if (reason === 'viewer') h.events['surge-session']({detail: {is_current_operator: false}});
     if (reason === 'disconnect') h.pad.connected = false;
     if (reason === 'mapping') h.pad.mapping = '';
     await h.tick(); await h.press(0, 4);
-    assert.equal(h.starts.length, 1); assert.equal(h.calls.at(-1).url, '/api/stop');
-    assert.equal(h.elements['gamepad-enable']['aria-pressed'], reason === 'viewer' ? 'false' : 'true');
+    assert.equal(h.starts.length, 1); assert.equal(h.calls.at(-1).url, '/api/gen3/stop');
+    assert.equal(h.elements['gamepad-enable']['aria-pressed'], 'true');
   });
 }
 
@@ -100,7 +98,7 @@ test('centring persists per controller and setup changes invalidate enable', asy
   assert.equal(h.starts[0].input.stick_x, 0);
   h.docEvents['panel-change']({target: {matches: () => true}});
   assert.equal(h.elements['gamepad-enable']['aria-pressed'], 'true');
-  assert.equal(h.calls.at(-1).url, '/api/stop');
+  assert.equal(h.calls.at(-1).url, '/api/gen3/stop');
 });
 
 test('route options are passed explicitly; out-of-range setup rejected', async () => {
@@ -118,7 +116,7 @@ test('slow input requests never overlap and bumper release still sends Stop', as
   h.context.fetch = (url) => { h.calls.push({url}); return new Promise(r => { resolvers.push(() => r({ok: true, json: async () => ({})})); }); };
   const pending = h.press(4); await h.press(4);
   assert.equal(h.calls.length, 1);
-  const release = h.press(); assert.equal(h.calls.at(-1).url, '/api/stop');
+  const release = h.press(); assert.equal(h.calls.at(-1).url, '/api/gen3/stop');
   resolvers.forEach(resolve => resolve()); await pending; await release;
 });
 
@@ -136,13 +134,12 @@ test('two roots retain independent status and enforce one enabled controller', a
   const second = {};
   for (const [key, value] of Object.entries(h.elements)) if (key.startsWith('gamepad-')) second[key] = {...value};
   const root = {querySelector: selector => second[`gamepad-${selector.match(/"(.*?)"/)[1]}`], addEventListener() {}};
-  h.context.window.SurgeGamepad.mount(root, {generation: '3', accepts: state => state.execution === 'hardware', visible: () => true, start: async () => ({run_id: 'second'})});
+  h.context.window.SurgeGamepad.mount(root, {accepts: state => state.execution === 'hardware', visible: () => true, start: async () => ({run_id: 'second'})});
   h.context.window.SurgeGamepad.observe({busy: true, execution: 'simulation', controller: {preset: 0, yaw_gain: 1, pitch_gain: 1, rate: .1, feedback_reason: 'Tracking normally'}});
   assert.match(h.elements['gamepad-preset'].textContent, /Tracking normally/);
   assert.equal(second['gamepad-preset'].textContent, 'Controller stopped');
   h.context.window.SurgeGamepad.observe({busy: false});
   assert.equal(h.elements['gamepad-preset'].textContent, 'Controller stopped');
-  h.events['surge-session']({detail: {is_current_operator: true}});
   await h.enable();
   second['gamepad-enable'].onclick();
   assert.match(second['gamepad-status'].textContent, /other workspace/);

@@ -60,7 +60,7 @@ This protocol drives the **planar Gen 2 / Gen 2.1** ST3215 chain. Gen 3.0 3D mot
 
 ## Older Gen 2.0 onboard path
 
-`robot_esp32_v2` uses a different RUN/STOP + ESP-NOW binary telemetry model for onboard CPG. See `generations/gen2-st3215/firmware/robot_esp32_v2/` and `docs/versions/VERSIONS.md`.
+`robot_esp32_v2` uses a different RUN/STOP + ESP-NOW binary telemetry model for onboard CPG. See `legacy/gen2-st3215/firmware/robot_esp32_v2/` and `docs/versions/VERSIONS.md`.
 
 Pre-integration API wording is preserved under `removed/pre-gen2.1/docs/architecture/API_DOCUMENTATION.md`.
 

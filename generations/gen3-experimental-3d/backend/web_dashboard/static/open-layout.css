@@ -1,0 +1,154 @@
+/* Open layout of the Gen 3 dashboard: no cards. Sections sit directly on the page and are told apart by space,
+   their heading and one thin line. Colours, type, buttons, ticker, headline and stickers come from the other files.
+   Loaded last, by gen3.html only. Floating things (the run dock, pop-ups, toasts, search results) keep a surface,
+   because they lie over other content. */
+:root body.gen3 {
+  --line: 1px solid rgb(15 23 42 / 18%);
+  --section-gap: 40px;
+}
+
+/* The dots belong to the top of the page; text further down stays on a plain background. */
+:root body.gen3 .liquid-grid-bg {
+  position: absolute;
+  height: 100vh;
+  -webkit-mask-image: linear-gradient(#000 0, #000 160px, transparent 420px);
+  mask-image: linear-gradient(#000 0, #000 160px, transparent 420px);
+}
+
+/* Header, title, tabs and search */
+:root body.gen3 .top-nav,
+:root body.gen3 .hero-section.hero-compact {
+  background: none; border: 0; box-shadow: none; border-radius: 0; padding-inline: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root body.gen3 .top-nav::before, :root body.gen3 .top-nav::after { display: none; }
+:root body.gen3 .nav-pills.tab-nav {
+  background: none; border: 0; border-bottom: 2px solid var(--color-carbon); border-radius: 0; box-shadow: none;
+  padding: 0 0 10px; gap: 4px;
+}
+:root body.gen3 .tab-nav .nav-pill:not(.active):not([aria-selected="true"]) { background: none; border-color: transparent; box-shadow: none; }
+:root body.gen3 .tab-nav .animated-bg-pill { background: none; }
+:root body.gen3 #console-search-form { box-shadow: none; max-width: 720px; }
+
+/* Sections */
+:root body.gen3 .tab-panel .card,
+:root body.gen3 #sim-canvas-hub,
+:root body.gen3 #sim-telemetry-hub {
+  background: none; border: 0; border-radius: 0; box-shadow: none; transform: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root body.gen3 .tab-panel .card { margin: 0; padding: var(--section-gap) 0; }
+:root body.gen3 .tab-panel .card + .card { border-top: var(--line); }
+:root body.gen3 .tab-panel > .card:first-child { padding-top: 24px; }
+
+:root body.gen3 :is(#panel-operate, #panel-runs) .card { padding: var(--section-gap) 0; }
+:root body.gen3 :is(#panel-operate, #panel-runs) > .card:first-child { padding-top: 24px; }
+:root body.gen3 .tab-panel .card :is(h2, .card-header-row) + p { margin-top: 10px; }
+:root body.gen3 #sim-hub #sim-gait-card { background: none; }
+
+/* Boxes that used to sit inside the cards */
+:root body.gen3 :is(.gait-preset-details, .gait-fieldset, .gait-dock-bar, .grid-beam-container, .texture-card, .ml-metric-tile,
+  .runs-sim-gait-card, .save-preset-card, .preset-options, .map-settings, .simulation-tracking-settings, .ml-curriculum-card, .telem-box) {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+:root body.gen3 :is(.gait-fieldset, .runs-sim-gait-card, .save-preset-card, .preset-options, .map-settings, .simulation-tracking-settings, .texture-card, .ml-metric-tile) { padding: 0; }
+:root body.gen3 .gait-fieldset > legend, :root body.gen3 .preset-options > legend { padding: 0; }
+:root body.gen3 .gait-dock-bar { padding: 12px 0; }
+:root body.gen3 .gait-preset-details { padding: 4px 0; }
+:root body.gen3 #sim-preset-desc-box { background: none !important; border: 0 !important; padding: 0 !important; }
+:root body.gen3 .table-scroll { border: 0; border-radius: 0; background: none; }
+:root body.gen3 .warning-callout { border: 0; border-left: 4px solid var(--color-sunburst); border-radius: 0; background: none; }
+
+/* Simulation: a large viewport with its controls beside it, then three even columns, then joint feedback */
+:root body.gen3 #sim-hub > .control-panel { display: contents; }
+:root body.gen3 #sim-hub {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "view view place" "view view preset" "settings reach pad" "joints joints joints";
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--section-gap) 48px;
+  padding-top: 24px;
+}
+:root body.gen3 #sim-hub #sim-canvas-hub { grid-area: view; padding: 0; }
+:root body.gen3 #sim-hub #sim-environment-card { grid-area: place; }
+:root body.gen3 #sim-hub #sim-gait-card { grid-area: preset; }
+:root body.gen3 #sim-hub #sim-3d-physics-card { grid-area: settings; }
+:root body.gen3 #sim-hub #sim-ik-card { grid-area: reach; }
+:root body.gen3 #sim-hub .simulation-controller { grid-area: pad; }
+:root body.gen3 #sim-hub #sim-telemetry-hub { grid-area: joints; }
+:root body.gen3 #sim-hub .card { padding: 0; border: 0; }
+:root body.gen3 #sim-hub :is(#sim-gait-card, #sim-3d-physics-card, #sim-ik-card, .simulation-controller, #sim-telemetry-hub) { border-top: var(--line); padding: 24px 0 0; }
+:root body.gen3 #sim-hub .telemetry-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; padding: 0; }
+:root body.gen3 #sim-hub .telem-box { padding: 0; min-width: 0; }
+:root body.gen3 .telem-box:hover { transform: none; box-shadow: none; }
+
+/* The difficulty slider matches the gait sliders */
+:root body.gen3 #sim-hub #sim-difficulty {
+  min-height: 32px; height: 32px; padding: 12px 0; border: 0;
+  background: var(--color-carbon); background-clip: content-box; border-radius: var(--radius-pills);
+}
+
+/* Runs & Presets, and Training: columns told apart by space */
+:root body.gen3 .presets-container { gap: 48px; }
+:root body.gen3 .ml-metrics-strip { gap: 24px; }
+:root body.gen3 .ml-training-grid { column-gap: 48px; border-top: var(--line); }
+:root body.gen3 .ml-training-grid > .card + .card { border-top: 0; }
+:root body.gen3 .ml-training-grid + .card { margin-top: 0 !important; border-top: var(--line); }
+:root body.gen3 #policy-chart:empty { display: none; }
+:root body.gen3 .method-doc > * { max-width: 78ch; }
+:root body.gen3 .method-doc > :is(.table-scroll, table, math, figure) { max-width: 100%; }
+
+/* Calibration */
+:root body.gen3 #panel-calibration.active { gap: 0 48px; }
+:root body.gen3 #panel-calibration .card { padding: 28px 0; border-top: 0; }
+:root body.gen3 #panel-calibration :is(.calibration-map-card, .maintenance-card, .maintenance-card ~ .card) { border-top: var(--line); }
+
+/* Team */
+:root body.gen3 .surge-team { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; border-top: var(--line); }
+:root body.gen3 .surge-team-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+:root body.gen3 .surge-team-board { gap: 48px; }
+
+@media (max-width: 1100px) {
+  :root body.gen3 #sim-hub {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "view view" "place preset" "settings reach" "settings pad" "joints joints";
+    grid-template-rows: auto;
+    column-gap: 32px;
+  }
+  :root body.gen3 #sim-hub #sim-environment-card { border-top: var(--line); padding-top: 24px; }
+  :root body.gen3 #sim-hub .telemetry-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (max-width: 768px) {
+  :root body.gen3 { --section-gap: 28px; }
+  :root body.gen3 #sim-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "place" "preset" "settings" "reach" "pad" "joints"; }
+  :root body.gen3 :is(.presets-container, .surge-team-board) { gap: 32px; }
+}
+
+/* The old PyBullet simulation */
+.old-pybullet-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; margin-top: 16px; }
+#old-pybullet-view { height: 460px; overflow: hidden; border: 1px solid var(--color-carbon); border-radius: 10px; cursor: grab; touch-action: none; display: grid; place-items: center; }
+#old-pybullet-form label, .old-pybullet-zoom { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.old-pybullet-zoom { margin-top: 12px; max-width: 320px; }
+:root body.gen3 #old-pybullet input[type="range"] {
+  width: 100%; min-height: 32px; height: 32px; padding: 12px 0; margin: 0; border: 0; box-shadow: none;
+  background: var(--color-carbon); background-clip: content-box; border-radius: var(--radius-pills);
+}
+.old-pybullet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+#old-pybullet dl { display: flex; gap: 40px; margin: 12px 0 0; }
+#old-pybullet dt { font-size: 12px; color: var(--color-text-muted); }
+#old-pybullet dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .old-pybullet-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; } #old-pybullet-view { height: 320px; } }
+
+/* Sensors page */
+.sensor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.sensor-bar label { font-weight: 600; font-size: 14px; }
+.sensor-bar select { min-height: 40px; min-width: 220px; }
+#sensor-status { font-weight: 600; }
+#sensor-status.is-error { color: var(--color-stop-danger); font-weight: 700; }
+.sensor-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 16px; }
+.sensor-values { display: flex; flex-wrap: wrap; gap: 40px; margin: 8px 0 12px; }
+.sensor-values dt { font-size: 12px; color: var(--color-text-muted); }
+.sensor-values dd { margin: 0; min-width: 72px; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#sensor-forward { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 280px; }
+#sensor-forward span { display: grid; place-items: center; aspect-ratio: 1.3; border-radius: 4px; border: 1px solid rgb(15 23 42 / 18%); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#sensor-camera { width: 100%; margin-top: 8px; border-radius: 8px; }
+@media (max-width: 900px) { .sensor-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; } }

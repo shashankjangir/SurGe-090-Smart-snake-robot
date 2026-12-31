@@ -1,0 +1,107 @@
+{# The Old Training Methods page: retired trainer, the broken model file and the network demo.
+   The numbers mirror training/train_ppo_gpu.py. #}
+<section class="card method-doc" aria-labelledby="old-status-heading">
+  <h2 id="old-status-heading">Old and broken items</h2>
+  <p>Kept for reference. Use the ML Training page for new training.</p>
+  <div class="table-scroll">
+    <table class="ml-summary-table">
+      <thead><tr><th>Item</th><th>State</th><th>What is wrong</th></tr></thead>
+      <tbody>
+        <tr><td><code>training/old/residual_policy.onnx</code></td><td>Broken, not loaded</td><td>Trained on a model whose joint limits were in degrees where radians were needed, so the joints moved less than 2°.</td></tr>
+        <tr><td><code>training/train_ppo_gpu.py</code>, residual mode</td><td>Old</td><td>Replaced by the brain. The joint limit fault is fixed in the code, but no model has been retrained with it.</td></tr>
+        <tr><td><code>training/train_ppo_gpu.py</code>, selector mode</td><td>Old</td><td>Replaced by the brain. No selector model is saved.</td></tr>
+        <tr><td><code>training/old/from_scratch/</code></td><td>Old</td><td>Goal training that ignored the calibrated gaits. Replaced by step 2 on the ML Training page.</td></tr>
+        <tr><td>Network animation</td><td>Demo, still working</td><td>It copies the saved gait numbers and trains no gait.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The closed-loop switch in Simulation now uses the eight feedback gains in <code>training/residual_policy.json</code>. Running the old trainer in residual mode writes a new <code>training/residual_policy.onnx</code>, and the switch would load that file first.</p>
+</section>
+
+<section class="card ml-nn-card ml-demo-card" aria-labelledby="ml-demo-heading">
+  <h2 id="ml-demo-heading">Network animation</h2>
+  <p class="physics-help">A small demo network learns the saved gait numbers in your browser. It does not control the robot or the simulation.</p>
+  <div class="ml-metrics-strip ml-metrics-three">
+    <div class="ml-metric-tile">
+      <span class="ml-metric-label">Epoch</span>
+      <span class="ml-metric-val" id="ml-demo-epoch">0</span>
+    </div>
+    <div class="ml-metric-tile">
+      <span class="ml-metric-label">MSE Loss</span>
+      <span class="ml-metric-val" id="ml-metric-loss">0.00000</span>
+    </div>
+    <div class="ml-metric-tile">
+      <span class="ml-metric-label">Signal Phase</span>
+      <span class="ml-metric-val" id="ml-demo-phase">Forward Pass →</span>
+    </div>
+  </div>
+          <div class="ml-controls-row ml-animator-bar">
+            <span class="ml-metric-label">Learns while this tab is open</span>
+            <label for="ml-lr-slider" class="ml-lr-control">
+              <span>Learning Rate η: <strong id="ml-lr-value" style="font-family: monospace; font-variant-numeric: tabular-nums;">0.040</strong></span>
+              <input id="ml-lr-slider" class="ml-range-input" type="range" min="0.005" max="0.12" step="0.005" value="0.04">
+            </label>
+          </div>
+
+          <div class="ml-canvas-frame">
+            <canvas id="ml-nn-canvas" width="760" height="320" aria-label="Animated neural network training visualization"></canvas>
+          </div>
+          <div class="ml-loss-wrap">
+            <canvas id="ml-loss-canvas" width="740" height="84" aria-label="Training MSE loss curve"></canvas>
+          </div>
+</section>
+
+<section class="card method-doc" aria-labelledby="old-scratch-heading">
+  <h2 id="old-scratch-heading">Old method: PPO from scratch</h2>
+  <p>Replaced on 30 December 2026 by calibrated gaits with a brain on top. It invented one wave from fixed middle values and did not use the gaits. The code is kept in <code>training/old/from_scratch/</code> for reading only; its brains cannot be run any more.</p>
+  <p>A neural network learned to drive the simulated snake to a target point. The algorithm is PPO (proximal policy optimisation), the simulator is MuJoCo, and the script was <code>train_policy.py</code>.</p>
+
+  <h3>What it sees and does</h3>
+  <p>The robot sees 94 numbers. 71 are each joint's angle, distance from its target, speed, load and current correction; the wave phase and settings; and the direction and distance to the goal with the body's head to tail length, from the overhead camera. The other 23 come from the head: which way is up, how fast it turns, and the distances down and ahead. The network has layers of 256 and 128 units and runs 20 times a second.</p>
+  <p>A second network judges each action, only during training. It also sees what the robot cannot measure: the load on every segment's belly, how each segment lies, and the floor friction, weight and motor strength. A better judge teaches a better policy, and the robot itself stays simple.</p>
+  <p>It outputs 17 numbers between −1 and 1: five wave settings <var>g</var> (yaw, pitch, frequency, bias, lag) and twelve joint corrections <var>a<sub>j</sub></var>. Both are smoothed with a 0.4 s time constant, using Δt = 0.05 s.</p>
+  <math display="block"><mrow><mi>g</mi><mo>←</mo><mi>g</mi><mo>+</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mn>0.4</mn></mfrac><mo>(</mo><mi>c</mi><mo>+</mo><mi>R</mi><mo>⊙</mo><msub><mi>a</mi><mi>g</mi></msub><mo>−</mo><mi>g</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi>r</mi><mi>j</mi></msub><mo>←</mo><msub><mi>r</mi><mi>j</mi></msub><mo>+</mo><mfrac><mrow><mn>2</mn><mi>Δ</mi><mi>t</mi></mrow><mn>0.4</mn></mfrac><mo>(</mo><mn>8</mn><mi>°</mi><mo>·</mo><msub><mi>a</mi><mi>j</mi></msub><mo>−</mo><msub><mi>r</mi><mi>j</mi></msub><mo>)</mo></mrow></math>
+  <p>The centre <var>c</var> is (40°, 0°, 0 Hz, 0°, 75°) and the half range <var>R</var> is (25°, 35°, 0.55 Hz, 30°, 35°). A negative frequency reverses the wave. With <var>n</var> the joint pair number (0 to 5):</p>
+  <math display="block"><mrow><mi>φ</mi><mo>←</mo><mi>φ</mi><mo>+</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>Δ</mi><mi>t</mi><mo>,</mo><mspace width="1em"/><msub><mi>w</mi><mi>n</mi></msub><mo>=</mo><mi>φ</mi><mo>−</mo><mi>n</mi><mi>λ</mi></mrow></math>
+  <math display="block"><mrow><msub><mi>θ</mi><mi>j</mi></msub><mo>=</mo><mi>clip</mi><mrow><mo>(</mo><mi>min</mi><mo>(</mo><mfrac><mi>t</mi><mn>1.5</mn></mfrac><mo>,</mo><mn>1</mn><mo>)</mo><msub><mi>W</mi><mi>j</mi></msub><mo>+</mo><msub><mi>r</mi><mi>j</mi></msub><mo>,</mo><mo>−</mo><mn>90</mn><mi>°</mi><mo>,</mo><mn>90</mn><mi>°</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>W</mi><mi>j</mi></msub><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd><msub><mi>A</mi><mtext>pitch</mtext></msub><mi>cos</mi><msub><mi>w</mi><mi>n</mi></msub></mtd><mtd><mtext>pitch joints</mtext></mtd></mtr><mtr><mtd><mi>b</mi><mo>+</mo><msub><mi>A</mi><mtext>yaw</mtext></msub><mi>sin</mi><msub><mi>w</mi><mi>n</mi></msub></mtd><mtd><mtext>yaw joints</mtext></mtd></mtr></mtable></mrow></mrow></math>
+
+  <h3>Reward</h3>
+  <p>Each step, with <var>d</var> the distance to the goal, <var>W</var> the work done by the joints (J), <var>X</var> the torque above the servo rating and <var>a</var> the action:</p>
+  <math display="block"><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mn>10</mn><mo>(</mo><msub><mi>d</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>)</mo><mo>−</mo><mn>0.003</mn><mi>W</mi><mo>−</mo><mn>0.002</mn><mi>X</mi><mo>−</mo><mn>0.002</mn><mover><msup><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>¯</mo></mover><mo>−</mo><mn>0.005</mn><mo>+</mo><mn>5</mn><mo>[</mo><mtext>reached</mtext><mo>]</mo><mo>−</mo><mn>5</mn><mo>[</mo><mtext>broken</mtext><mo>]</mo></mrow></math>
+  <p>An attempt ends when the body is within 0.15 m of the goal, when the simulation breaks, or after 20 s.</p>
+
+  <h3>PPO update</h3>
+  <p>The advantage <var>Â</var> says how much better an action turned out than the value network <var>V</var> expected (GAE):</p>
+  <math display="block"><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mi>V</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>−</mo><mi>V</mi><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow></munder><msup><mrow><mo>(</mo><mi>γ</mi><mi>λ</mi><mo>)</mo></mrow><mi>k</mi></msup><msub><mi>δ</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi></mrow></msub></mrow></math>
+  <math display="block"><mrow><msup><mi>L</mi><mtext>clip</mtext></msup><mo>=</mo><mi>𝔼</mi><mo>[</mo><mi>min</mi><mo>(</mo><msub><mi>ρ</mi><mi>t</mi></msub><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>,</mo><mi>clip</mi><mo>(</mo><msub><mi>ρ</mi><mi>t</mi></msub><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>)</mo><mo>]</mo><mo>,</mo><mspace width="1em"/><msub><mi>ρ</mi><mi>t</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>|</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mtext>old</mtext></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>|</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfrac></mrow></math>
+  <p>The optimiser maximises <var>L</var><sup>clip</sup> minus the value network's squared error, plus a small entropy bonus. Settings: γ = 0.99, λ = 0.95, ε = 0.2, learning rate 3×10<sup>−4</sup>, entropy weight 0.002, 5 passes per batch, KL limit 0.03.</p>
+
+  <h3>Levels and variation</h3>
+  <p>There are 6 levels, from flat floors up to rubble, rooms and stairs. Half the robots practise the newest level and the rest repeat earlier ones. The next level opens when at least 80% of the last 200 attempts at the current one reach the goal. During training, mass varies from 0.8 to 1.25 times, motor speed and torque from 0.75 to 1 times, and servo delay by −0.04 to +0.06 s. Each robot also gets its own imperfect sensors: the IMU is tilted by about 1.5° and drifts, distances have 3% noise and some missed readings, the camera is off by about 1 cm, and the head's readings arrive one step (0.05 s) late.</p>
+  <p>A finished policy is tested on 168 scenes that training never uses, against the best of eight fixed gaits chosen separately for each scene.</p>
+</section>
+
+<section class="card method-doc" aria-labelledby="old-residual-heading">
+  <h2 id="old-residual-heading">Old method: PPO residual on a fixed gait</h2>
+  <p>A fixed 3D gait runs, and PPO learns a small correction for each of the 12 joints.</p>
+  <math display="block"><mrow><msub><mi>θ</mi><mtext>cmd</mtext></msub><mo>=</mo><mi>clip</mi><mo>(</mo><msub><mi>θ</mi><mtext>gait</mtext></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>+</mo><mn>15</mn><mi>°</mi><mo>·</mo><mi>a</mi><mo>,</mo><mo>−</mo><mn>110</mn><mi>°</mi><mo>,</mo><mn>110</mn><mi>°</mi><mo>)</mo></mrow></math>
+  <p>The base gait uses yaw 38°, pitch 18°, 0.35 Hz, lag 65°, offset −90° and a pitch frequency ratio of 2. The 39 inputs are 12 joint errors, 12 joint speeds, roll, pitch, turn rate and the last 12 actions.</p>
+  <math display="block"><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>x</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo>−</mo><mn>1.25</mn><mrow><mo>|</mo><mfrac><mrow><mi>Δ</mi><mi>y</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo>|</mo></mrow><mo>−</mo><mn>0.5</mn><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mo>|</mo><mi>y</mi><mo>|</mo><mo>−</mo><mn>0.1</mn><mo>)</mo><mo>−</mo><mn>0.8</mn><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mo>|</mo><mi>roll</mi><mo>|</mo><mo>−</mo><mn>0.35</mn><mo>)</mo><mo>−</mo><mn>0.01</mn><mi>P</mi><mo>−</mo><mn>0.05</mn><mo>‖</mo><mi>Δ</mi><mi>a</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math>
+  <p><var>P</var> is joint power. An attempt lasts 10 s and stops early if roll passes 1.35 rad. Only floor friction is varied, from 0.30 to 1.25. It uses Stable-Baselines3 PPO with 512 steps per update, batches of 256 and a learning rate of 3×10<sup>−4</sup>.</p>
+</section>
+
+<section class="card method-doc" aria-labelledby="old-selector-heading">
+  <h2 id="old-selector-heading">Old method: PPO gait selector</h2>
+  <p>PPO mixes up to 6 saved gaits and adds the same ±15° joint corrections to reach a waypoint.</p>
+  <math display="block"><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>a</mi><mi>i</mi></msub></msup><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><msub><mi>a</mi><mi>k</mi></msub></msup></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>g</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub></mrow></math>
+  <math display="block"><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>d</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo>−</mo><mn>0.6</mn><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mo>|</mo><mi>roll</mi><mo>|</mo><mo>−</mo><mn>0.35</mn><mo>)</mo><mo>−</mo><mn>0.04</mn><mo>‖</mo><mi>Δ</mi><mi>a</mi><msup><mo>‖</mo><mn>2</mn></msup><mo>+</mo><mn>3</mn><mo>[</mo><msub><mi>d</mi><mi>t</mi></msub><mo>&lt;</mo><mn>0.15</mn><mo>]</mo></mrow></math>
+  <p>Its 45 inputs are the 39 above plus heading error, waypoint distance, speed, turn rate, stall time and a slippery-floor flag. An attempt lasts up to 12 s.</p>
+</section>
+
+<section class="card method-doc" aria-labelledby="method-animator-heading">
+  <h2 id="method-animator-heading">About the network animation</h2>
+  <p>The animated network above learns in your browser to reproduce the saved gait numbers. It never controls the robot or the simulation.</p>
+  <p>It has layers of 4, 6, 6 and 4 units with tanh on the two hidden layers. Only the first input changes, and it is the motion's position in the list. The outputs are yaw/90, pitch/90, frequency/0.6 and lag/180.</p>
+  <math display="block"><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1em"/><mi>W</mi><mo>←</mo><mi>clip</mi><mrow><mo>(</mo><mi>W</mi><mo>−</mo><mfrac><mi>η</mi><mi>M</mi></mfrac><mi>δ</mi><msup><mi>a</mi><mi>T</mi></msup><mo>,</mo><mo>−</mo><mn>2.5</mn><mo>,</mo><mn>2.5</mn><mo>)</mo></mrow></mrow></math>
+  <p><var>M</var> is the number of motions, <var>η</var> the learning rate slider, <var>a</var> the previous layer's output and <var>δ</var> the backpropagated error. It pauses when the average loss falls below 0.0005.</p>
+</section>

@@ -9,6 +9,11 @@ venv/
 .venv/
 snake_env/
 
+# Portable Python, packages and caches (large; rebuilt by portable/setup.ps1)
+/portable/python/
+/portable/cache/
+/portable/pi/py*/
+
 # Visual Studio
 .vs/
 
@@ -25,7 +30,9 @@ instance/
 *.log
 
 # Claude / AI tools
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 .gemini/
 skills-lock.json
 
@@ -33,7 +40,7 @@ skills-lock.json
 removed/baselines/control-checkout-git/
 
 # Local full-resolution videos and other unselected media
-/generations/gen2-st3215/media/local-only/
+/legacy/gen2-st3215/media/local-only/
 
 # Separate environment for historical-source inspection
 /.venv-archive/
@@ -43,12 +50,15 @@ previous backups/
 **/.build-v3/
 node_modules/
 generations/gen3-experimental-3d/operators.json
-generations/gen2-st3215/firmware/common/surge_credentials.h
-generations/gen2-st3215/firmware/common/ota_config.h
+**/firmware/common/surge_credentials.h
+**/firmware/common/ota_config.h
+**/firmware/common/head_config.h
 
 # Local scratch and graphify transient caches
 .scratch/
-artifacts/graphify-out/cache/
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/20*/
 
 # Machine-specific transmitter USB socket hint
 generations/gen3-experimental-3d/transmitter_port.json
@@ -57,3 +67,7 @@ generations/gen3-experimental-3d/transmitter_port.json
 generations/**/runs/
 **/operators.json
 **/transmitter_port.json
+
+# Learned policy checkpoints (large); exported policies are kept
+/generations/gen3-experimental-3d/training/policy_runs/
+/generations/gen3-experimental-3d/old one/training/policy_runs/

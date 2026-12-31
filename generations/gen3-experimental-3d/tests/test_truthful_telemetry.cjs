@@ -4,21 +4,6 @@ const vm = require('node:vm');
 const read = name => readAsset('generations/gen3-experimental-3d/backend/web_dashboard/static/' + name, 'utf8');
 const elements = {};
 const $ = id => elements[id] ||= {textContent: '',style:{}};
-let now = 0;
-const rate = {document:{getElementById:$}, performance:{now:()=>now}};
-vm.createContext(rate);
-const script = read('pages/gen21.js');
-vm.runInContext(script.slice(script.indexOf('    const statusSampleTimes'),script.indexOf('    let statusInFlight')),rate);
-rate.updateDashboardRate(true);
-assert.match($('dashboard-update-rate').textContent,/awaiting/);
-now=100;rate.updateDashboardRate(true);
-assert.match($('dashboard-update-rate').textContent,/10.0 Hz/);
-now=300;rate.updateDashboardRate(true);
-assert.match($('dashboard-update-rate').textContent,/6.7 Hz/);
-now=1500;rate.updateDashboardRate();
-assert.match($('dashboard-update-rate').textContent,/no recent/);
-now=6000;rate.updateDashboardRate();
-assert.doesNotMatch($('dashboard-update-rate').textContent,/Hz/);
 const sim = read('pages/gen3-sim.js');
 const initialCards = [];
 const initialGrid = { set innerHTML(value) { initialCards.length = 0; }, appendChild(card) { initialCards.push(card); } };
@@ -65,9 +50,5 @@ vm.runInContext(status.slice(status.indexOf('async function pollSystemStats()'),
  }
  stats.data={cpu:0,ram:25,temp:0};await stats.pollSystemStats();
  assert.equal($('sys-temp').textContent,'0°C');assert.equal($('sys-cpu').textContent,'0.0%');
- const expression=script.match(/const torque = (.*);/)[1];
- for(const [simulatedTorque,m,expected] of [[true,{torque_nm:1.25,load:5},'1.250 Nm (sim)'],[false,{load:5},'5 raw'],[true,{load:5},'-- (unsampled)']]) {
-  assert.equal(vm.runInNewContext(expression,{simulatedTorque,m,Number}),expected);
- }
  console.log('Truthful telemetry: source units, neutral/valid/stale snapshots, measured rate and finite unit formatting passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

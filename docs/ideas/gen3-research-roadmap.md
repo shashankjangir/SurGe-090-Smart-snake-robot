@@ -39,7 +39,7 @@ cannot see.
 
 - Have now: the receiver's read-only `D` query (reg8, torque, voltage, temp)
   and per-joint position/current fields in `RobotTelemetry`
-  (`generations/gen2-st3215/firmware/common/surge_protocol.h`). Snapshots are torque-off /
+  (`generations/gen3-experimental-3d/firmware/common/surge_protocol.h`). Snapshots are torque-off /
   on-demand, not streamed during motion.
 - Goal: during a run, stream per ID at ~10–20 Hz: present position,
   goal position, error (counts and °), load/current, voltage, temperature,

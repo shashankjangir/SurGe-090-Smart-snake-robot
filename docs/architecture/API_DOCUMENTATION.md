@@ -20,7 +20,7 @@ The implementation is [hardware.py](../../generations/gen3-experimental-3d/backe
 | I,new_id | One-servo ID programming, allowed only after maintenance unlock; relocks afterward |
 | OTA | Local USB maintenance entry on the receiving board itself |
 
-Omitting speed in P uses the receiver default 2400. The protocol permits speeds 1–3400; Gen 3 validates its own 1–3000 command envelope and the current map saves 2144. Those are three different settings.
+Omitting speed in P uses the receiver default 2400. The protocol permits speeds 1–3400; Gen 3 validates its own 1–3000 command envelope and the current map saves 3000. Those are three different settings.
 
 The table describes the current receiver source. The [handoff](../GEN3_HANDOFF.md) records the last flashed pair and the outstanding reflash for the widened joint limits. Verify the installed build before relying on its position range.
 
@@ -36,19 +36,19 @@ Optional sensor lines start with T: rather than T,. They are separate from motor
 
 ## Web interfaces
 
-The Flask routes are defined in [web_app.py](../../generations/gen3-experimental-3d/backend/web_dashboard/web_app.py). The two pages share operator ownership and Stop behaviour.
+The Flask routes are defined in [web_app.py](../../generations/gen3-experimental-3d/backend/web_dashboard/web_app.py). The separate Gen 2.1 website defines its own `/api/connect`, `/api/start`, `/api/stop`, `/api/controller`, `/api/params`, `/api/set_path`, `/api/status` and `/api/report` in [its web_app.py](../../legacy/gen2-st3215/backend/web_dashboard/web_app.py).
 
 | Route family | Purpose |
 | --- | --- |
 | /api/gen3/status | Current Gen 3 job, state and feedback |
-| /api/gen3/session | Session state; login, heartbeat and ownership use its subroutes |
-| /api/ports and /api/gen3/ports | Serial-port discovery |
+| /api/gen3/stop | Public Stop |
+| /api/gen3/ports | Serial-port discovery |
 | /api/gen3/ | Calibration, commissioning, finite trials, runs and firmware operations |
-| /api/controller and /api/gen3/controller | Controller input for each runtime |
+| /api/gen3/controller | Controller input |
 | /api/localization | Explicitly verified external pose input |
 | /api/system_stats | Host stats and sampled diagnostic battery estimate |
 
-The route families above describe source organisation, not interchangeable request payloads. Read the matching route function and tests before writing an API client. Mutations need the appropriate operator/session checks; public Stop remains available. Do not replace the browser's ownership and confirmation sequence with an unauthenticated script.
+The route families above describe source organisation, not interchangeable request payloads. Read the matching route function and tests before writing an API client. The maintained API uses no login. Keep the request IDs, active run IDs, and confirmation steps used by the browser. Public Stop remains available.
 
 See [software](../SOFTWARE.md) for runtime ownership and [OTA](../operations/FIRMWARE_OTA.md) for update commands.
 

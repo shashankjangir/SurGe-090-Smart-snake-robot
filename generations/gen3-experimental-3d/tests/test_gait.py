@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -131,7 +132,7 @@ class GaitTests(unittest.TestCase):
     def test_invalid_maps(self):
         mutations = [lambda c: c['joints'][1].update(id=1),
                      lambda c: c['joints'][0].update(sign=0),
-                     lambda c: c['joints'][0].update(min=700),
+                     lambda c: c['joints'][0].update(min=600),
                      lambda c: c['joints'][0].update(zero=2200),
                      lambda c: c['joints'][0].update(axis='pitch'),
                      lambda c: c.update(speed=float('nan')),
@@ -218,6 +219,41 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.fake.sent[-1], {i: 2048 for i in range(1, 13)})
         self.assertIn('settle', self.output.getvalue())
 
+    def test_unbounded_run_keeps_moving_until_stopped(self):
+        stop = threading.Event()
+        values = (math.radians(5), math.radians(5), 0, .1, math.pi/2, math.pi/2, None, 2)
+        gait.validate_gait(self.config, *values)
+        self.assertEqual(gait.envelope(500, None, 2), 1.0)
+        seen = []
+
+        def target_at(t):
+            seen.append(t)
+            if t >= 350:
+                stop.set()
+            return gait.targets_at(t, self.config, *values)
+
+        with self.assertRaisesRegex(InterruptedError, 'Stop requested'):
+            runner.run_motion(self.fake, self.config, target_at, None, self.writer,
+                              stop_event=stop, clock=self.clock.now, sleep=self.clock.sleep)
+        self.assertGreaterEqual(seen[-1], 350)
+        self.assertNotIn('settle', self.output.getvalue())
+
+    def test_paused_gait_freezes_commands_and_motion_clock(self):
+        targets = []
+        neutral = {joint['id']: joint['zero'] for joint in self.config['joints']}
+
+        def target_at(t):
+            targets.append((self.clock.now(), t))
+            return neutral
+
+        runner.run_motion(self.fake, self.config, target_at, 2, self.writer,
+                          clock=self.clock.now, sleep=self.clock.sleep,
+                          is_paused=lambda: .5 <= self.clock.now() < 1.5)
+        self.assertFalse(any(.5 <= wall < 1.5 for wall, _ in targets))
+        first_resumed = next(i for i, (wall, _) in enumerate(targets) if wall >= 1.5)
+        self.assertAlmostEqual(targets[first_resumed][1] - targets[first_resumed - 1][1], runner.PERIOD)
+        self.assertAlmostEqual(targets[-1][1], 2)
+
     def test_missing_joint_blocks_arming(self):
         self.fake.missing = 4
         with self.assertRaisesRegex(RuntimeError, 'Joint 4'): self.run_gait()
@@ -241,7 +277,7 @@ class RunnerTests(unittest.TestCase):
         self.assertLess(min(row[3] for row in self.fake.sent), 2020)
 
     def test_jog_limit_blocks_arming(self):
-        self.fake.positions[1] = 800
+        self.fake.positions[1] = 700
         with self.assertRaises(ValueError):
             runner.run_motion(self.fake, self.config, None, 2, self.writer, jog_id=1, jog_ticks=-50)
         self.assertFalse(self.fake.armed)

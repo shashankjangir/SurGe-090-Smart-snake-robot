@@ -1,0 +1,51 @@
+# Locked by the owner: Gen 1 and Gen 2
+/legacy/
+
+# Copies of Gen 3 that would show everything twice
+/generations/gen3-dashboard-refined/
+/generations/rasp_pi/
+/portable/python/
+/generations/gen3-experimental-3d/old one/
+/portable/cache/
+/portable/pi/py*/
+/generations/gen3-experimental-3d/preserved-3d-gen3/
+
+# Other people's code, built files and recorded data
+**/vendor/
+**/effects-lab/
+**/effects-lab-src/
+**/models/
+**/node_modules/
+**/runs/
+**/policy_runs/
+**/policies/
+**/__pycache__/
+**/firmware_stubs/
+**/out/
+**/build/
+
+# Tool folders, history and media
+.agents/
+.claude/
+.impeccable/
+.scratch/
+.venv/
+.vs/
+.vscode/
+.pio/
+/docs/archive/
+/docs/presentations/
+/docs/reorganization/
+/graphify-out/
+skills-lock.json
+*.svg
+*.png
+*.jpg
+*.gif
+*.pdf
+*.step
+*.csv
+
+# Unused scripts that the site never loads
+**/shared-mascot.js
+**/halo-ring*.js

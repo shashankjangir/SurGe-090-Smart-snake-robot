@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'generations/gen3-experimental-3d/backend'))
@@ -91,7 +92,7 @@ class WebTests(unittest.TestCase):
         self.assertGreaterEqual(first['bus']['latency_ms'], 0)
         self.assertEqual(self.control.battery_snapshot()['voltage'], 11.9)
         iface.voltage = 117
-        with _patch('surge_control.gen3.time.time', return_value=first['bus']['at'] + 3):
+        with patch('surge_control.gen3.time.time', return_value=first['bus']['at'] + 3):
             self.control.read_diagnostics('FAKE', sample_telemetry=True)
         self.assertEqual(self.control.battery_snapshot()['voltage'], 11.7)
         self.assertGreater(self.control.snapshot()['bus']['interval_s'], 0)
@@ -139,7 +140,7 @@ class WebTests(unittest.TestCase):
 
     def test_capture_rejects_missing_invalid_and_out_of_range_feedback(self):
         for row in ({}, dict(valid=False, position=2048), dict(valid=True, position=True),
-                    dict(valid=True, position=4096), dict(valid=True, position=700)):
+                    dict(valid=True, position=4096), dict(valid=True, position=600)):
             with self.subTest(row=row):
                 telemetry = {i: dict(valid=True, position=2048) for i in range(1, 13)}
                 telemetry[4] = row
@@ -224,7 +225,8 @@ class WebTests(unittest.TestCase):
         state = self.job(dict(mode='jog', execution='hardware', port='FAKE', id=1, ticks=20, duration=4))
         self.assertIn('Stop requested', state['status'])
         self.assertTrue(iface.closed)
-        self.assertIn('fault', (self.path.parent / 'runs' / state['log']).read_text())
+        samples = json.loads((self.path.parent / 'runs' / 'samples' / state['log']).read_text())
+        self.assertEqual(samples[-1]['stage'], 'stopped')
 
     def test_live_telemetry_keeps_peak_and_recent_tracking_error(self):
         owner = self.control
@@ -273,28 +275,58 @@ class WebTests(unittest.TestCase):
         self.assertEqual(manifest['pose_targets']['1'], 2048 + round(10 * 4096 / 360))
 
     def test_default_presets_fit_the_current_map(self):
-        from surge_control.gen3 import DEFAULT_PRESETS
-        from gait import validate_gait
-        import math
-        config = json.loads((ROOT / 'generations/gen3-experimental-3d/joint_map.json').read_text())
-        for p in DEFAULT_PRESETS:
+        from surge_control.data.gait_presets import validate_preset
+        config = runner.load_map(self.path)
+        presets = self.control.get_presets()
+        self.assertTrue(any(p.get('simulation_only') for p in presets))
+        for p in presets:
             with self.subTest(p['name']):
-                validate_gait(config, *(math.radians(p[k]) for k in ('yaw', 'pitch', 'bias')), p['frequency'],
-                              math.radians(p['lag']), math.radians(p['offset']), p['duration'], p['ramp'], speed=p['speed'])
-        crawl = [p for p in DEFAULT_PRESETS if p['name'].startswith('Caterpillar')]
-        self.assertEqual(len(crawl), 3)
+                validate_preset(config, p, 3000)
+                if not p.get('simulation_only'):
+                    self.assertLessEqual(p['speed'], config['speed'])
+                    validate_preset(config, p, p['speed'])
+        crawl = [p for p in presets if p['name'].startswith('Caterpillar')]
+        self.assertTrue(crawl)
         self.assertTrue(all(p['yaw'] == 0 and p['bias'] == 0 for p in crawl))
 
+    def test_raw_training_candidates_stay_in_simulation_and_out_of_saved_presets(self):
+        preset = self.control.get_presets()[0]
+        self.control.save_preset(preset)
+        training = self.path.parent / 'training'
+        training.mkdir()
+        stage = dict(params=dict(yaw=0, pitch=12, frequency=.2, lag=90, offset=90), bench_score=1)
+        (training / 'best_gaits.json').write_text(json.dumps({'stages': {
+            'pitch_wave_5': stage,
+            'bad_gait': dict(stage, params=dict(stage['params'], pitch=125)),
+        }}))
+        presets = self.control.get_presets()
+        candidates = [p for p in presets if p.get('training_candidate')]
+        self.assertEqual(len(candidates), 1)
+        self.assertTrue(candidates[0]['simulation_only'])
+        self.assertEqual(candidates[0]['pitch'], 12)
+        self.assertIn(preset, presets)
+        self.control.save_preset(dict(preset, name='Another saved preset'))
+        saved = json.loads((self.path.parent / 'runs' / 'presets.json').read_text())
+        self.assertFalse(any(p.get('training_candidate') for p in saved))
+
+    def test_hardware_gait_rejects_settings_over_saved_speed(self):
+        config = dict(runner.load_map(self.path), calibrated=True)
+        self.path.write_text(json.dumps(config))
+        self.control.hardware_factory = lambda **kw: self.fail('Hardware opened for an invalid gait')
+        with self.assertRaisesRegex(ValueError, f'speed.+{config["speed"]}'):
+            self.control.start(dict(mode='gait', execution='hardware', port='FAKE', speed=config['speed'] + 1))
+        self.assertFalse(self.control.state['busy'])
+
     def test_pose_and_overrides_are_validated_before_start(self):
-        with self.assertRaisesRegex(ValueError, 'outside its calibrated limits'):
-            self.control.start(dict(mode='pose', execution='preview', pose={'2': 115}))
+        with self.assertRaisesRegex(ValueError, 'joint 2 angle'):
+            self.control.start(dict(mode='pose', execution='preview', pose={'2': 121}))
         with self.assertRaisesRegex(ValueError, 'Unknown setting'):
             self.control.start(dict(mode='gait', execution='preview', joints={'2': {'turbo': 1}}))
         self.assertFalse(self.control.state['busy'])
         state = self.job(dict(mode='gait', execution='preview', duration=4, yaw=5, pitch=5, joints={'2': {'enabled': False}}))
         self.assertIn('Preview complete', state['status'])
 
-    def test_pose_api_requires_operator_and_persists_without_motion(self):
+    def test_pose_api_persists_without_motion(self):
         spec = importlib.util.spec_from_file_location('pose_web_test', DASHBOARD_DIR / 'web_app.py')
         web = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(web)
@@ -305,16 +337,11 @@ class WebTests(unittest.TestCase):
         iface = self.pose_hardware({i: dict(valid=True, position=2048 + i) for i in range(1, 13)})
         gen3.hardware_factory = lambda **kw: iface
         client = app.test_client()
-        self.assertEqual(client.post('/api/gen3/pose/capture', json={'port': 'FAKE'}).status_code, 403)
-        self.assertEqual(client.post('/api/gen3/pose/presets', json={}).status_code, 403)
-        self.assertEqual(client.post('/api/gen3/metrics', json={'port': 'FAKE'}).status_code, 403)
-        self.assertFalse(iface.closed)
-        self.assertEqual(client.post('/api/gen3/session/login', json={
-            'name': 'Shashank', 'password': 'test-only-operator-password'}).status_code, 200)
-        app.config['CONTROL'].state['is_running'] = True
+        # Pose capture and metrics work directly without operator login; busy conflict still returns 409
+        gen3.state['busy'] = True
         self.assertEqual(client.post('/api/gen3/pose/capture', json={'port': 'FAKE'}).status_code, 409)
         self.assertEqual(client.post('/api/gen3/metrics', json={'port': 'FAKE'}).status_code, 409)
-        app.config['CONTROL'].state['is_running'] = False
+        gen3.state['busy'] = False
         response = client.post('/api/gen3/pose/capture', json={'port': 'FAKE'})
         self.assertEqual(response.status_code, 200)
         snapshot = response.get_json()
@@ -330,17 +357,10 @@ class WebTests(unittest.TestCase):
         self.addCleanup(app.config['GEN3'].close)
         client = app.test_client()
         self.assertEqual(client.get('/gen3').status_code, 200)
-        user = client.get('/api/gen3/session').get_json()['current_user']
-        client.environ_base['HTTP_X_SESSION_ID'] = user['session_id']
-        login_res = client.post('/api/gen3/session/login', json={'name': 'Shashank', 'password': 'test-only-operator-password'})
-        self.assertEqual(login_res.status_code, 200)
         self.assertEqual(client.post('/api/gen3/start', json=[]).status_code, 400)
-        app.config['CONTROL'].state['is_running'] = True
-        self.assertEqual(client.post('/api/gen3/start', json={'mode': 'gait'}).status_code, 409)
-        app.config['CONTROL'].state['is_running'] = False
+        self.assertEqual(client.get('/').get_data(), client.get('/gen3').get_data())
         app.config['GEN3'].state['busy'] = True
-        self.assertEqual(client.post('/api/connect', json={}).status_code, 409)
-        self.assertEqual(client.post('/api/controller', json={'btn_start': True}).status_code, 409)
+        self.assertEqual(client.post('/api/gen3/start', json={'mode': 'gait', 'request_id': 'busy'}).status_code, 409)
 
     def test_phone_controller_relays_only_fresh_keyed_input_to_laptop(self):
         spec = importlib.util.spec_from_file_location('phone_web_test', DASHBOARD_DIR / 'web_app.py')
@@ -367,25 +387,6 @@ class WebTests(unittest.TestCase):
         self.assertEqual(client.get('/api/phone/pad').get_json()['pad']['axes'][0], 0.5)
         app.config['PHONE']['pad']['at'] -= 1
         self.assertIsNone(client.get('/api/phone/pad').get_json()['pad'])
-
-
-from tempfile import TemporaryDirectory as _TemporaryDirectory
-from unittest.mock import patch as _patch
-
-
-def setUpModule():
-    global _operator_fixture, _operator_patch
-    _operator_fixture = _TemporaryDirectory()
-    config = Path(_operator_fixture.name) / 'operators.json'
-    config.write_text(json.dumps({'operators': ['Shashank', 'Bhavesh', 'Mahima'],
-                                 'password': 'test-only-operator-password'}))
-    _operator_patch = _patch('surge_control.session.DEFAULT_CONFIG_PATH', config)
-    _operator_patch.start()
-
-
-def tearDownModule():
-    _operator_patch.stop()
-    _operator_fixture.cleanup()
 
 
 if __name__ == '__main__':

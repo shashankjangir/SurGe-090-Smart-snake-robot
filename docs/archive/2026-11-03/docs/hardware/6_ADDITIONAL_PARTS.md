@@ -5,7 +5,7 @@
 Everything still needed to finish the Gen 2 robot, **excluding the servos, driver, LiPo, Pi 5, camera and IMU**
 (already on hand — see [`5_PARTS_AND_SAFETY.md`](5_PARTS_AND_SAFETY.md)).
 Prices are the estimates from [`hardware/Updated_Hardware_Inventory.md`](Updated_Hardware_Inventory.md);
-"—" means not yet priced. The Gen 1 (Dynamixel) list is in `generations/gen1-dynamixel/docs/reports/hardware_bom.md`.
+"—" means not yet priced. The Gen 1 (Dynamixel) list is in `legacy/gen1-dynamixel/docs/reports/hardware_bom.md`.
 
 ## 🔴 Critical — power protection (buy before first power-up)
 
@@ -140,4 +140,4 @@ commanded by the assistant during that work unless stated.
   *PROTOTYPE fit and load validation required*.
 - Holders and plates are in `cad/plate chains/`.
 - Design brief: `docs/research/GEN3_WAVESHARE_HARDWARE_RESEARCH.md`.
-- `generations/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
+- `legacy/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.

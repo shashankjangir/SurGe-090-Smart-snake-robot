@@ -1,351 +1,3 @@
-/* asset: generation-switch.css */
-/* Native same-origin page transitions preserve each console's own lifecycle. */
-/* Cross-document view transitions stay off: the snake overlay owns the switch, and the
- * native transition aborted ("Transition was skipped") when the overlay opened. */
-
-/* Modular Snake Control Eyebrow + Generation Switch */
-.modular-control-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: 0 auto 14px;
-  text-align: center;
-  position: relative;
-  z-index: 5;
-}
-
-.modular-control-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-aeonik-pro, 'Inter', system-ui, sans-serif);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-carbon, #0f172a);
-  background: rgba(255, 255, 255, 0.95);
-  border: 1.5px solid var(--color-carbon, #0f172a);
-  border-radius: var(--radius-pills);
-  padding: 4px 14px;
-  box-shadow: 2px 2px 0 var(--color-carbon, #0f172a);
-  user-select: none;
-}
-
-.generation-switch {
-  display: inline-flex;
-  align-items: stretch;
-  gap: 4px;
-  padding: 4px;
-  max-width: 100%;
-  border: 2px solid #0f172a;
-  border-radius: var(--radius-pills);
-  background: #e9eef5;
-  font: 650 14px/1.25 system-ui, sans-serif;
-  isolation: isolate;
-}
-.generation-switch a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  min-width: 90px;
-  padding: 6px 18px;
-  border-radius: var(--radius-pills);
-  color: #475569;
-  text-decoration: none;
-  transition: color 150ms ease-out, background-color 150ms ease-out;
-}
-.generation-switch a > span { position: relative; z-index: 1; font-weight: 700; }
-.generation-switch a[aria-current="page"] { color: #0f172a; }
-.generation-switch a[aria-current="page"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #fff;
-  box-shadow: 0 2px 5px rgb(15 23 42 / 14%);
-  view-transition-name: generation-selection;
-}
-.generation-switch a:not([aria-current]):hover { color: #0f172a; background: #dbe4ef; }
-.generation-switch a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
-.generation-switch-hero { margin: 0 auto; }
-.generation-switch-hero a:last-child { flex-shrink: 0; }
-
-/* ==========================================================================
-   Generation Hover Info Card (Planar Snake for Gen 2.1 & 3D Spatial for Gen 3)
-   ========================================================================== */
-.hero-section:has(.generation-switch a:hover),
-.hero-section:has(.generation-switch a:focus-visible) {
-  overflow: visible;
-  z-index: 10;
-}
-.gen-info-card {
-  position: absolute;
-  top: calc(100% + 11px);
-  left: 50%;
-  transform: translateX(-50%) translateY(6px);
-  width: 290px;
-  background: #ffffff;
-  border: 1.5px solid #0f172a;
-  border-radius: 12px;
-  box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.22), 3px 3px 0 #0f172a;
-  padding: 12px 14px;
-  text-align: left;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 100;
-  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0.18s;
-  cursor: default;
-}
-
-/* Upward pointing arrow */
-.gen-info-card::before {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 10px;
-  height: 10px;
-  background: #ffffff;
-  border-top: 1.5px solid #0f172a;
-  border-left: 1.5px solid #0f172a;
-  z-index: 101;
-}
-
-.generation-switch a:hover .gen-info-card,
-.generation-switch a:focus-visible .gen-info-card {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-
-.gen-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.gen-card-badge {
-  font-size: 9.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 8px;
-  border-radius: var(--radius-pills);
-  border: 1px solid #0f172a;
-  display: inline-block;
-  line-height: 1.3;
-}
-
-.gen-card-badge.badge-mint {
-  background: #bbf7d0;
-  color: #14532d;
-}
-
-.gen-card-badge.badge-cyan {
-  background: #bae6fd;
-  color: #0369a1;
-}
-
-.gen-card-version {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--color-text-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.gen-card-title {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #0f172a;
-  margin-bottom: 3px;
-  line-height: 1.2;
-}
-
-.gen-card-desc {
-  font-size: 11px;
-  color: #475569;
-  line-height: 1.35;
-  margin-bottom: 8px;
-  font-weight: 500;
-}
-
-.gen-card-specs {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 8px 0;
-  border-top: 1px dashed #cbd5e1;
-  border-bottom: 1px dashed #cbd5e1;
-  padding: 6px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4.5px;
-}
-
-.gen-card-specs li {
-  font-size: 11.5px;
-  color: #334155;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  line-height: 1.25;
-}
-
-.gen-card-specs strong {
-  color: #0f172a;
-  font-weight: 700;
-}
-
-.gen-card-specs li::before {
-  content: "";
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-.gen-card-footer {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #475569;
-}
-
-.footer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.dot-active {
-  background: #22c55e;
-  box-shadow: 0 0 4px #22c55e;
-}
-
-.dot-cyan {
-  background: #0284c7;
-  box-shadow: 0 0 4px #0284c7;
-}
-::view-transition-group(generation-selection) {
-  animation-duration: 260ms;
-  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
-}
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
-@media (max-width: 600px) {
-  .generation-switch a { padding: 10px 12px; }
-  .generation-switch-hero { width: 100%; }
-  .generation-switch-hero a:first-child { flex: 1; }
-  .gen-info-card { width: min(290px, calc(50vw + 50px)); left: 0; transform: translateY(6px); }
-  .generation-switch a:last-child .gen-info-card { left: auto; right: 0; }
-  .generation-switch a:hover .gen-info-card,
-  .generation-switch a:focus-visible .gen-info-card { transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .generation-switch a { transition: none; }
-  .gen-info-card { transition: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
-}
-/* endasset: generation-switch.css */
-
-/* asset: generation-transition.css */
-/* Snake-strike generation switch; uses the dashboard's Slush palette. Switch tooltips stay intact. */
-.generation-entering::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 2147483647;
-  background: var(--color-concrete-gray, #cccccc);
-}
-.generation-entering-covered::after { background: var(--color-carbon, #000); }
-.generation-stage {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  color: var(--color-carbon, #000);
-  background: var(--color-concrete-gray, #cccccc);
-  font-family: var(--font-aeonik-pro, 'Inter', sans-serif);
-  transform-origin: 50% 54%;
-  will-change: opacity, transform;
-}
-.generation-stage::backdrop { background: transparent; }
-.generation-canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.generation-caption {
-  position: absolute;
-  top: max(32px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 12px 22px;
-  border: 1.5px solid var(--color-carbon, #000);
-  border-radius: var(--radius-pills);
-  background: var(--color-paper-white, #fff);
-  white-space: nowrap;
-}
-.generation-caption p {
-  margin: 0;
-  font-family: var(--font-lateral, 'Bowlby One', sans-serif);
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1.3;
-}
-.generation-ellipsis i {
-  font-style: normal;
-  animation: generation-ellipsis 900ms ease-in-out infinite;
-}
-.generation-ellipsis i:nth-child(2) { animation-delay: 150ms; }
-.generation-ellipsis i:nth-child(3) { animation-delay: 300ms; }
-@keyframes generation-ellipsis {
-  0%, 100% { opacity: 0.25; }
-  40% { opacity: 1; }
-}
-.generation-recovery { position: absolute; top: 40%; left: 24px; right: 24px; text-align: center; font-size: 16px; }
-.generation-recovery p { margin-bottom: 20px; }
-.generation-recovery > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.generation-recovery a, .generation-recovery button {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 10px 20px; border: 1.5px solid #000; border-radius: var(--radius-pills);
-  background: #fff; color: #000; font: 700 14px/1.3 var(--font-aeonik-pro, sans-serif); text-decoration: none; cursor: pointer;
-}
-.generation-recovery button { background: var(--color-mint-pop, #55db9c); }
-.generation-recovery :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 4px; }
-@media (max-width: 600px) {
-  .generation-caption { top: max(24px, env(safe-area-inset-top)); padding: 10px 18px; }
-  .generation-caption p { font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .generation-stage { transform: none !important; }
-  .generation-ellipsis i { animation: none; opacity: 1; }
-}
-/* endasset: generation-transition.css */
-
 /* asset: team-footer.css */
 .surge-team {
   box-sizing: border-box;
@@ -389,48 +41,48 @@ img.surge-team-avatar { object-fit: cover; object-position: center 35%; }
 
 /* asset: halo-select.css */
 /* Native semantics preserve form values, keyboard navigation and touch pickers. */
-:is(.gen3, .gen21) select {
+.gen3 select {
   min-height: 44px;
   padding: 10px 36px 10px 12px;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--color-slate-400);
   border-radius: 10px;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--color-bg-light);
+  color: var(--color-brand-dark);
   font: inherit;
   cursor: pointer;
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
-:is(.gen3, .gen21) select:hover:not(:disabled) { border-color: #1d4ed8; background-color: #eff6ff; }
-:is(.gen3, .gen21) select:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
-:is(.gen3, .gen21) select:disabled { cursor: not-allowed; background-color: #e2e8f0; color: #475569; opacity: 1; }
-:is(.gen3, .gen21) select[aria-busy="true"] { border-color: #2563eb; cursor: progress; }
-:is(.gen3, .gen21) select option { background: #fff; color: #0f172a; }
-:is(.gen3, .gen21) select option:disabled { color: var(--color-text-muted); }
+.gen3 select:hover:not(:disabled) { border-color: var(--color-brand-blue); background-color: #eff6ff; }
+.gen3 select:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.gen3 select:disabled { cursor: not-allowed; background-color: var(--color-slate-200); color: var(--color-slate-600); opacity: 1; }
+.gen3 select[aria-busy="true"] { border-color: #2563eb; cursor: progress; }
+.gen3 select option { background: var(--color-paper-white); color: var(--color-brand-dark); }
+.gen3 select option:disabled { color: var(--color-text-muted); }
 
 /* Unsupported browsers keep a fully functional native popup. */
 @supports (appearance: base-select) {
-  :is(.gen3, .gen21) select, :is(.gen3, .gen21) select::picker(select) { appearance: base-select; }
-  :is(.gen3, .gen21) select { padding-right: 12px; gap: 12px; align-items: center; }
-  :is(.gen3, .gen21) select::picker-icon { color: #475569; transition: rotate 150ms ease-out; }
-  :is(.gen3, .gen21) select:open::picker-icon { rotate: 180deg; }
-  :is(.gen3, .gen21) select:open { border-color: #2563eb; background: #eff6ff; }
-  :is(.gen3, .gen21) select::picker(select) {
+  .gen3 select, .gen3 select::picker(select) { appearance: base-select; }
+  .gen3 select { padding-right: 12px; gap: 12px; align-items: center; }
+  .gen3 select::picker-icon { color: var(--color-slate-600); transition: rotate 150ms ease-out; }
+  .gen3 select:open::picker-icon { rotate: 180deg; }
+  .gen3 select:open { border-color: #2563eb; background: #eff6ff; }
+  .gen3 select::picker(select) {
     padding: 6px; margin-top: 8px;
-    border: 1px solid #cbd5e1; border-radius: 12px;
+    border: 1px solid var(--color-border); border-radius: 12px;
     background: rgb(248 250 252 / 96%); backdrop-filter: blur(12px);
     box-shadow: 0 12px 28px rgb(15 23 42 / 14%);
     max-height: min(360px, 60vh); max-width: calc(100vw - 24px); overflow-y: auto;
   }
-  :is(.gen3, .gen21) select option {
+  .gen3 select option {
     min-height: 44px; padding: 10px 12px; border-radius: 6px;
     background: transparent; white-space: normal; overflow-wrap: anywhere;
   }
-  :is(.gen3, .gen21) select option:hover:not(:disabled), :is(.gen3, .gen21) select option:focus { background: #dbeafe; }
-  :is(.gen3, .gen21) select option:checked { background: #e0eaff; color: #1e40af; font-weight: 600; }
-  :is(.gen3, .gen21) select option::checkmark { color: #1d4ed8; }
+  .gen3 select option:hover:not(:disabled), .gen3 select option:focus { background: #dbeafe; }
+  .gen3 select option:checked { background: #e0eaff; color: #1e40af; font-weight: 600; }
+  .gen3 select option::checkmark { color: var(--color-brand-blue); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.gen3, .gen21) select, :is(.gen3, .gen21) select::picker-icon { transition: none; }
+  .gen3 select, .gen3 select::picker-icon { transition: none; }
 }
 /* endasset: halo-select.css */
 
@@ -527,7 +179,7 @@ img.surge-team-avatar { object-fit: cover; object-position: center 35%; }
 
 .texture-card {
   position: relative;
-  background: #ffffff;
+  background: var(--color-paper-white);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 12px 14px;
@@ -589,14 +241,14 @@ img.surge-team-avatar { object-fit: cover; object-position: center 35%; }
 }
 
 .badge-success {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--color-success-bg);
+  color: var(--color-success);
   border: 1px solid #86efac;
 }
 
 .badge-danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--color-danger-bg);
+  color: var(--color-stop-danger);
   border: 1px solid #fca5a5;
 }
 /* endasset: rolling-number.css */
@@ -779,247 +431,6 @@ img.surge-team-avatar { object-fit: cover; object-position: center 35%; }
 }
 /* endasset: distorted-glass.css */
 
-/* asset: morphing-button.css */
-/* Morphing Button - Smooth Spring Morphing Pill for Operator Password
- * Adapted from MorphingButton pattern (React / Motion) to Vanilla CSS & ES6.
- */
-
-.morphing-button-wrapper {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-}
-
-.morphing-button-container {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 32px;
-  border: 1.1px solid #e7e6e6;
-  background-color: #F4F4F4;
-  overflow: hidden;
-  padding: 2px;
-  height: 34px;
-  box-sizing: border-box;
-  width: auto;
-  min-width: 96px;
-  max-width: 112px;
-  transition: max-width 0.38s cubic-bezier(0.34, 1.35, 0.64, 1),
-              background-color 0.3s ease,
-              border-color 0.3s ease,
-              box-shadow 0.3s ease;
-}
-
-.morphing-button-container.is-expanded {
-  max-width: 295px;
-  background-color: #F4F4F4;
-  border-color: rgba(0, 0, 0, 0.22);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.morphing-input-area {
-  display: flex;
-  align-items: center;
-  flex: 1 1 0%;
-  width: 0;
-  max-width: 0;
-  opacity: 0;
-  transform: translateX(-10px);
-  overflow: hidden;
-  pointer-events: none;
-  transition: max-width 0.38s cubic-bezier(0.34, 1.35, 0.64, 1),
-              width 0.38s cubic-bezier(0.34, 1.35, 0.64, 1),
-              opacity 0.22s ease,
-              transform 0.38s cubic-bezier(0.34, 1.35, 0.64, 1);
-}
-
-.morphing-button-container.is-expanded .morphing-input-area {
-  width: 180px;
-  max-width: 180px;
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: auto;
-  padding: 0 6px 0 10px;
-}
-
-.morphing-password-input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: #18181B;
-  outline: none;
-  padding: 0;
-  letter-spacing: 0.06em;
-}
-
-.morphing-password-input::placeholder {
-  color: #A1A1AA;
-  font-weight: 500;
-  letter-spacing: normal;
-}
-
-.morphing-action-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: var(--radius-pills);
-  border: none;
-  background-color: #F4F4F4;
-  color: #18181B;
-  padding: 4px 12px;
-  height: 28px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.3s ease,
-              color 0.3s ease,
-              box-shadow 0.3s ease,
-              transform 0.2s ease,
-              padding 0.3s cubic-bezier(0.34, 1.35, 0.64, 1);
-  outline: none;
-  box-sizing: border-box;
-}
-
-.morphing-action-btn:hover {
-  background-color: #ebeaea;
-}
-
-.morphing-action-btn:focus-visible {
-  outline: 2px solid var(--color-sunburst, #ffd731);
-  outline-offset: 1px;
-}
-
-.morphing-button-container.is-expanded .morphing-action-btn {
-  background-color: #FEFEFE;
-  color: #000000;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  padding: 4px 10px;
-}
-
-.morphing-button-container.is-expanded .morphing-action-btn:hover {
-  background-color: #fafafa;
-}
-
-.morphing-icon-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transform-origin: right center;
-  transition: transform 0.3s cubic-bezier(0.34, 1.35, 0.64, 1),
-              opacity 0.2s ease;
-}
-
-.morphing-icon {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-}
-
-.morphing-button-container.is-expanded .morphing-icon-slot {
-  display: none;
-}
-
-.morphing-label {
-  letter-spacing: -0.01em;
-}
-
-/* Shake animation on login error */
-@keyframes morphing-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-5px); }
-  40% { transform: translateX(5px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(3px); }
-}
-
-.morphing-button-container.has-error {
-  animation: morphing-shake 0.4s ease-in-out;
-  border-color: #ef4444;
-}
-
-/* Explicit dark theme compatibility (only when dark theme is explicitly activated) */
-[data-theme="dark"] .morphing-button-container {
-  background-color: #1C1C1E;
-  border-color: rgba(255, 255, 255, 0.1);
-}
-[data-theme="dark"] .morphing-button-container.is-expanded {
-  background-color: #1C1C1E;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-[data-theme="dark"] .morphing-password-input {
-  color: #fefefe;
-}
-[data-theme="dark"] .morphing-password-input::placeholder {
-  color: #B2B2B2;
-}
-[data-theme="dark"] .morphing-action-btn {
-  background-color: #1C1C1E;
-  color: #fefefe;
-}
-[data-theme="dark"] .morphing-action-btn:hover {
-  background-color: #252529;
-}
-[data-theme="dark"] .morphing-button-container.is-expanded .morphing-action-btn {
-  background-color: #2C2C2E;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-[data-theme="dark"] .morphing-button-container.is-expanded .morphing-action-btn:hover {
-  background-color: #3A3A3C;
-}
-
-/* Reduced Motion */
-@media (prefers-reduced-motion: reduce) {
-  .morphing-button-container,
-  .morphing-input-area,
-  .morphing-action-btn,
-  .morphing-icon-slot {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-
-/* Password Visibility Toggle Button inside Morphing Pill */
-.morphing-eye-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  padding: 3px;
-  margin: 0;
-  cursor: pointer;
-  color: #71717A;
-  border-radius: 4px;
-  line-height: 1;
-  flex-shrink: 0;
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.morphing-eye-btn:hover {
-  color: #18181B;
-  transform: scale(1.08);
-}
-
-.morphing-eye-btn:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 1px;
-}
-
-.morphing-eye-btn svg {
-  width: 15px;
-  height: 15px;
-  display: block;
-}
-/* endasset: morphing-button.css */
 
 /* asset: shader-lens-blur.css */
 /* Shader Lens Blur - WebGL SDF Lens Blur Background Effect
@@ -1048,7 +459,6 @@ img.surge-team-avatar { object-fit: cover; object-position: center 35%; }
 
 /* Foreground elements sit crisply above shader canvas */
 .gen3 .hero-section .hero-ribbon-bg,
-.gen2 .hero-section .hero-ribbon-bg,
 .hero-section .hero-ribbon-bg {
   position: absolute;
   top: 50%;
@@ -1060,20 +470,17 @@ img.surge-team-avatar { object-fit: cover; object-position: center 35%; }
 }
 
 .gen3 .hero-section .distorted-glass-ribbon,
-.gen2 .hero-section .distorted-glass-ribbon,
 .hero-section .distorted-glass-ribbon {
   z-index: 2;
 }
 
 .gen3 .hero-section .hero-content,
-.gen2 .hero-section .hero-content,
 .hero-section .hero-content {
   position: relative;
   z-index: 3;
 }
 
 .gen3 .hero-section .sticker,
-.gen2 .hero-section .sticker,
 .hero-section .sticker {
   z-index: 4;
 }
@@ -1147,7 +554,6 @@ footer,
 .btn,
 .nav-pill,
 .tab-btn,
-.generation-switch,
 .stat-pill,
 .morphing-button-wrapper,
 .halo-field,
@@ -1438,10 +844,7 @@ footer,
 /* endasset: hero-snake-motion.css */
 
 /* asset: unified-cockpit.css */
-/* Shared playful controls; robot actions and state remain generation-specific. */
-.generation-switch-hero .gen-name { display: none; }
-.generation-switch-hero { background: var(--color-sky-wash); }
-.generation-switch-hero a[aria-current="page"]::before { background: var(--color-mint-pop); }
+/* Shared playful controls; robot actions and state live in the page scripts. */
 .card, .gen3 .card, .canvas-container {
   border: 2px solid var(--color-carbon);
   box-shadow: 3px 3px 0 var(--color-carbon);
@@ -1452,7 +855,7 @@ footer,
 body .btn-primary, body.gen3 .btn-primary {
   background: #075eaa;
   border-color: var(--color-carbon);
-  color: #fff;
+  color: var(--color-paper-white);
 }
 body .btn-primary:hover:not(:disabled), body.gen3 .btn-primary:hover:not(:disabled) { background: #064b88; }
 body .btn-secondary, body.gen3 .btn-secondary {
@@ -1462,9 +865,9 @@ body .btn-secondary, body.gen3 .btn-secondary {
 }
 body .btn-secondary:hover:not(:disabled), body.gen3 .btn-secondary:hover:not(:disabled) { background: var(--color-soft-mist); }
 body .btn-danger, body.gen3 .btn-danger {
-  background: #b91c1c;
+  background: var(--color-stop-danger);
   border-color: var(--color-carbon);
-  color: #fff;
+  color: var(--color-paper-white);
 }
 body .btn-danger:hover:not(:disabled), body.gen3 .btn-danger:hover:not(:disabled) { background: #991b1b; }
 body button:focus-visible, body a:focus-visible, body input:focus-visible, body select:focus-visible {
@@ -1511,8 +914,8 @@ body .btn:not(:disabled):active, body.gen3 button:not(:disabled):active { transf
   min-height: 48px;
   border-radius: var(--radius-pills);
   padding: 10px 18px;
-  background: #b91c1c !important;
-  color: #fff !important;
+  background: var(--color-stop-danger) !important;
+  color: var(--color-paper-white) !important;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -1524,15 +927,25 @@ body .btn:not(:disabled):active, body.gen3 button:not(:disabled):active { transf
 }
 #btn-stop::before { content: '\25A0 '; font-size: 18px; line-height: 1; }
 #floating-stop-btn svg { width: 18px; height: 18px; fill: currentColor; }
-#floating-stop-state { font-size: .72em; opacity: 0.85; }
+#floating-stop-btn { width: 246px; }
+#floating-stop-state {
+  flex: 0 0 78px;
+  font-size: var(--text-caption, 12px);
+  line-height: 1.15;
+  text-transform: none;
+}
 html { scroll-padding-bottom: 90px; }
 @media (max-width: 480px) {
   .system-stats { flex-wrap: wrap; }
-  .nav-right, .operator-controls, .system-stats { min-width: 0; max-width: 100%; }
+  .nav-right, .system-stats { min-width: 0; max-width: 100%; }
   .telem-box .data-row { flex-wrap: wrap; gap: 4px; }
   .telem-box .data-row span { min-width: 0; overflow-wrap: anywhere; }
 }
 #btn-stop:hover, #floating-stop-btn:hover { background: #991b1b !important; }
+.gen3 #floating-stop-btn.motion-dock-start { background: var(--color-btn-start) !important; }
+.gen3 #floating-stop-btn.motion-dock-start:hover { background: var(--color-btn-start-hover) !important; }
+.gen3 #floating-stop-btn:not(.motion-dock-start) .floating-stop-icon path,
+.gen3 #floating-stop-btn.motion-dock-start .floating-stop-icon rect { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .cockpit-tabs [role="tab"], .gen3 .tab-nav .tab-btn { transition: none; }
   .cockpit-tabs [role="tab"]:hover, .gen3 .tab-nav .tab-btn:hover { transform: none; }
@@ -1556,6 +969,7 @@ html { scroll-padding-bottom: 90px; }
 .status-stale::before { content: 'Stale — last received values'; display: block; }
 .motion-permission-hint { display: block; color: var(--color-carbon); font-size: .8rem; }
 .motion-permission-hint[hidden] { display: none; }
+#hardware-calibration-warning { color: var(--color-stop-danger); font-size: var(--text-caption); }
 .state-announcer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 [data-motion-state="unknown"]::after { opacity: .65; }
@@ -1575,7 +989,7 @@ html { scroll-padding-bottom: 90px; }
 .system-stats .stat-pill.pill-temp {
   background: transparent;
   border-color: rgb(0 0 0 / 20%);
-  color: #475569;
+  color: var(--color-slate-600);
   padding: 4px 10px;
 }
 .system-stats .pill-cpu .stat-value,
@@ -1597,10 +1011,10 @@ html { scroll-padding-bottom: 90px; }
 .hero-compact .hero-ribbon-bg { display: none; }
 .hero-compact .hero-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
   grid-template-areas:
-    ".      title  switch engine ."
-    "status status status status status";
+    ".      title  engine ."
+    "status status status status";
   align-items: center;
   gap: 10px 20px;
   width: 100%;
@@ -1612,12 +1026,11 @@ html { scroll-padding-bottom: 90px; }
   line-height: 0.9;
   margin: 0;
 }
-.hero-compact .modular-control-wrapper { grid-area: switch; margin: 0; justify-self: start; }
 .hero-compact .display-headline { justify-self: end; }
-/* Gen 2.1 keeps its engine actions beside the switch; without a status strip the hero is one row. */
+/* Without a status strip the hero is one row. */
 .hero-compact .hero-actions { grid-area: engine; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin: 0; }
 .hero-compact .hero-actions .status-indicator { margin-top: 0; }
-.hero-compact .hero-content:not(:has(.console-status)) { grid-template-areas: ". title switch engine ."; }
+.hero-compact .hero-content:not(:has(.console-status)) { grid-template-areas: ". title engine ."; }
 .hero-compact .hero-engine {
   grid-area: engine;
   display: flex;
@@ -1674,7 +1087,6 @@ html { scroll-padding-bottom: 90px; }
   .hero-section.hero-compact { padding: 12px; }
   .hero-compact .hero-content { gap: 10px; }
   .hero-compact .display-headline { font-size: 28px; }
-  .hero-compact .generation-switch-hero { width: auto; }
   .console-status .status-primary { font-size: 14px; flex: 1 1 100%; }
 
   .gen3 .tab-nav {
@@ -1705,17 +1117,14 @@ html { scroll-padding-bottom: 90px; }
   .hero-compact .display-headline { font-size: 28px; justify-self: center; }
   .hero-compact .hero-content {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "switch" "engine" "status";
+    grid-template-areas: "title" "engine" "status";
   }
-  .hero-compact .modular-control-wrapper { justify-self: center; }
   .hero-compact .hero-engine { justify-self: center; align-items: center; text-align: center; max-width: none; }
   .hero-compact .hero-actions { justify-self: center; justify-content: center; }
-  .hero-compact .hero-content:not(:has(.console-status)) { grid-template-areas: "title" "switch" "engine"; }
+  .hero-compact .hero-content:not(:has(.console-status)) { grid-template-areas: "title" "engine"; }
   .gen3 .tab-nav { margin: 4px 0 8px; }
 }
 
-/* Password control waits for an operator choice. */
-#morphing-password-wrapper[hidden] { display: none !important; }
 
 /* Gen 3 run timing rides in the fixed Stop dock, so it stays put while the page scrolls. */
 .dock-run-card {
@@ -1818,8 +1227,8 @@ button[data-ack="fail"] { animation: ack-fail 320ms ease-in-out; outline: 2px so
 
 /* Headings split into even lines instead of leaving one word alone; paragraphs avoid
    a single-word last line. The pixel-snake title keeps its own letter layout. */
-h2, h3, .gen-card-title { text-wrap: balance; }
-p, .gen-card-desc { text-wrap: pretty; }
+h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 /* Icon scale: line icons share a 1.75 stroke; 16 px inside compact controls, 18 px elsewhere.
    They take the colour of the text beside them. */
@@ -1834,45 +1243,6 @@ p, .gen-card-desc { text-wrap: pretty; }
 #sim-telemetry-grid .telem-box { border-radius: 24px; } /* in a 40 px hub, 16 px in */
 .safety-limits-card .map-settings { border-radius: 4px; } /* in a 20 px card, 16 px in */
 #gamepad-card .qr-card, .qr-card .qr-panel { border-radius: 4px; } /* 20 px card, 16 px in */
-
-/* Operator-only buttons explain themselves. For a viewer, hovering a disabled operator-only
-   button flips it to a back face that says why; moving away flips it back. The back face is a
-   pseudo-element, so button labels the code rewrites keep working. data-operator-required is
-   set by setViewerMode (gen3.js) and the gamepad controller (components/controller-input.js). */
-button[data-operator-required="true"]:disabled {
-  position: relative;
-  perspective: 600px;
-  transition: color 120ms ease-out, opacity 120ms ease-out;
-}
-button[data-operator-required="true"]:disabled::before {
-  content: 'Operator mode required';
-  position: absolute; inset: -1px; z-index: 1;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0 8px; border-radius: inherit;
-  background: #0f172a; color: #f8fafc;
-  font-size: 11px; font-weight: 600; line-height: 1.15; letter-spacing: 0.02em;
-  text-align: center; text-wrap: balance; white-space: normal;
-  transform: rotateX(-90deg); transform-origin: 50% 50%;
-  backface-visibility: hidden; opacity: 0; pointer-events: none;
-  transition: transform 140ms cubic-bezier(0.4, 0, 1, 1), opacity 0s linear 140ms;
-}
-button[data-operator-required="true"]:disabled:hover { opacity: 1; color: transparent; }
-button[data-operator-required="true"]:disabled:hover::before {
-  transform: rotateX(0deg); opacity: 1;
-  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0s;
-}
-/* Small buttons are too narrow for the full sentence. */
-button.btn-sm[data-operator-required="true"]:disabled::before { content: 'Operator only'; }
-@media (prefers-reduced-motion: reduce) {
-  button[data-operator-required="true"]:disabled::before,
-  button[data-operator-required="true"]:disabled:hover::before {
-    transform: none; transition: opacity 120ms ease-out;
-  }
-}
-
-/* Gen 2.1 had no disabled look; match Gen 3 so locked buttons read as unavailable before hover. */
-.gen21 button[data-operator-required="true"]:disabled:not(:hover) { opacity: 0.55; cursor: not-allowed; }
-.gen21 button[data-operator-required="true"]:disabled { cursor: not-allowed; }
 
 /* Group spacing (4 px grid): items in one group sit closer together than the groups do.
    Page: tabs and search are one navigation group; the search hint belongs to its field;
@@ -1905,23 +1275,12 @@ button.btn-sm[data-operator-required="true"]:disabled::before { content: 'Operat
 #sim-hub #sim-3d-physics-card > .physics-help + .sim-physics-group { margin-top: 0; }
 #sim-hub .simulation-controller > #copy-to-hardware { margin-top: 16px; }
 
-/* Gen 2.1 group spacing: the status line belongs to the panel below it; cards sit further
-   apart than their own padding; card internals use the 4 px grid. */
-.gen21 #gen21-workspace-status { margin: 16px 0 0; }
-/* .app-container is a flex column with a 16 px gap; pull the panel up to 8 px under its status line. */
-.gen21 #gen21-workspace-status + .main-content { margin-top: -8px; }
-.gen21 .main-content, .gen21 .main-content > .control-panel { gap: 24px; }
-.gen21 #math-path-card > .input-group, .gen21 #math-path-card > .input-row { margin: 0 0 8px; }
-.gen21 #gamepad-card > .gamepad-layout { margin-top: 16px; }
-.gen21 #gamepad-card > .qr-card { margin-top: 16px !important; }
-
 /* Group spacing, Gen 3 Hardware / Calibration / Runs tabs. Cards sit 24 px apart with 16 px
    padding. Inside a card, children only use margin-bottom (so block and flex cards behave the
    same): 8 px between related lines, 12 px under the heading, 16 px around tables and between
    groups. */
 .gen3 :is(#panel-operate, #panel-calibration, #panel-runs) .card { padding: 16px; }
 .gen3 #panel-operate > .workspace-status { margin: 0 0 8px; }
-.gen3 #panel-operate > #copy-from-simulation { margin: 0 0 16px; }
 .gen3 #panel-operate > section + section, .gen3 #panel-runs > * + * { margin-top: 24px; }
 .gen3 #panel-calibration, .gen3 #panel-calibration .diagnostics-layout { gap: 24px; }
 .gen3 :is(#panel-operate, #panel-calibration, #panel-runs) .card > * { margin-top: 0; margin-bottom: 8px; }
@@ -1940,15 +1299,11 @@ button.btn-sm[data-operator-required="true"]:disabled::before { content: 'Operat
   overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; padding-right: 4px;
 }
-.gen3 #presets-list.has-more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
-.gen3 #presets-list.has-more-above { -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent); }
-.gen3 #presets-list.has-more-above.has-more-below { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
 
 /* Runs Journal: three rows visible, older runs scroll inside the table box (sizeRunsTable in
    gen3.js sets the height); the header stays pinned and the bottom edge fades while more runs
    sit below. */
 .gen3 .runs-journal .table-scroll.is-scroll-list { scrollbar-width: thin; }
-.gen3 .runs-journal .table-scroll.has-more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
 
 /* Helper and status lines removed from view at the user's request (10 Nov 2026). They are
    hidden rather than deleted because the scripts still write to most of them; delete a
@@ -1958,19 +1313,239 @@ button.btn-sm[data-operator-required="true"]:disabled::before { content: 'Operat
 .gen3 #hardware-workspace-status,                     /* "No port selected · viewer · stopped" */
 .gen3 #sim-route-help,                                /* "10 × 10 m grid · blue: planned …" */
 .gen3 #sim-model-status,                              /* "SolidWorks prototype · 1 head …" */
-.gen3 .motion-permission-hint,                        /* "Log in as Operator to start" */
-.gen3 #bus-refresh-status,                            /* "Stopped Hardware refreshes every 3 s …" */
-.gen3 .joint-control-card > h2 + p,                   /* "Pose moves each joint to its angle …" */
+.gen3 #bus-refresh-status:not(.is-error),             /* "Stopped Hardware refreshes every 3 s …"; failures stay visible */
 .gen3 #pose-preset-desc,                              /* "Loads angles into the sliders only …" */
-.gen3 #pose-preset-desc + p,                          /* "Select a saved pose, press STOP …" */
-.gen3 #pose-preset-desc + p + p,                      /* "To teach a shape …" */
 .gen3 #joint-control-summary,                         /* "Gait: all joints follow the shared waveform." */
-.gen3 #calibration-state,                             /* "Saved map: NOT CALIBRATED …" */
 .gen3 .concurrency-note,                              /* "Revision … Conflicting saves …" */
-.gen3 .runs-journal-footer,                           /* "50 runs · scroll the table for older runs" */
-.controller-block > [data-gamepad="status"],          /* "Log in as operator to enable the controller." */
 .controller-block > [data-gamepad="preset"] {        /* "Controller stopped" */
   display: none !important;
 }
 /* With its description hidden, the shape-preset row needs the group gap itself. */
 .gen3 #panel-operate .joint-control-card > .pose-preset-row { margin-bottom: 16px; }
+
+.controller-block > [data-gamepad="status"][hidden] { display: none; }
+#factor-confirm-stop {
+  margin-inline-end: auto;
+  padding: 6px 10px;
+  border: 2px solid var(--color-carbon);
+  border-radius: var(--radius-pills);
+  background: var(--color-stop-danger);
+  color: var(--color-paper-white);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+#factor-confirm-stop:focus-visible { outline: 3px solid var(--color-electric-blue); outline-offset: 3px; }
+
+/* Keep scroll fades in reserved strips outside the rows and their focus rings. */
+.gen3 .list-scroll-edges { position: relative; padding-block: 6px; }
+.gen3 .list-scroll-edges::before, .gen3 .list-scroll-edges::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 6px;
+  pointer-events: none;
+}
+.gen3 .list-scroll-edges:has(> .has-more-above)::before {
+  top: 0;
+  background: linear-gradient(transparent, var(--color-soft-mist));
+}
+.gen3 .list-scroll-edges:has(> .has-more-below)::after {
+  bottom: 0;
+  background: linear-gradient(var(--color-soft-mist), transparent);
+}
+
+/* ==========================================================================
+   Design System Craft Floor & Portable Transitions (Hallmark + Transitions.dev)
+   ========================================================================== */
+html, body {
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-lavender);
+  color: var(--color-brand-dark);
+}
+
+:is(button, .btn, .nav-pill, .preset-btn):focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+:is(button, .btn):not(:disabled):active {
+  transform: scale(var(--press-scale, 0.96));
+}
+
+.tabular-nums,
+:is(.stat-value, .telem-value, .joint-angle-readout, .run-metric) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Portable transitions-dev utilities */
+.t-card-lift {
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.t-card-lift:hover {
+  transform: translateY(-2px);
+}
+
+.t-panel-reveal {
+  animation: t-panel-reveal-in var(--dur-base) var(--ease-out) both;
+}
+@keyframes t-panel-reveal-in {
+  from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.t-badge-pop {
+  animation: t-badge-pop-in var(--dur-base) var(--ease-spring) both;
+}
+@keyframes t-badge-pop-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.t-error-shake {
+  animation: t-error-shake-kf 320ms var(--ease-in-out);
+}
+@keyframes t-error-shake-kf {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-card-lift,
+  .t-panel-reveal,
+  .t-badge-pop,
+  .t-error-shake {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  :is(button, .btn):not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* Keep Tweakpane numeric inputs unclipped against global input padding. */
+.ds-tweakpane .tp-txtv_i,
+.tp-dfwv .tp-txtv_i {
+  padding: 0 4px;
+  height: 20px;
+  min-height: 20px;
+  box-sizing: border-box;
+}
+
+/* Static bottom-left Design System card button & integrated token drawer (does not float on scroll). */
+.ds-dock-anchor {
+  position: relative;
+  display: inline-block;
+  margin-top: 16px;
+}
+.floating-ds-btn {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--color-paper-white);
+  color: var(--color-brand-dark);
+  border: 2px solid var(--color-carbon);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--color-carbon);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--dur-instant, 90ms) var(--ease-out, ease-out),
+              background-color var(--dur-fast, 150ms) ease;
+}
+.floating-ds-btn:hover { background: var(--color-bg-light); }
+.floating-ds-btn:active { transform: scale(var(--press-scale, 0.96)); }
+.floating-ds-btn:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.ds-integrated-panel {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  z-index: var(--z-modal, 1000);
+  width: min(360px, calc(100vw - 64px));
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--color-card-bg);
+  border: 2px solid var(--color-carbon);
+  border-radius: var(--radius-cards, 20px);
+  box-shadow: var(--shadow-elevated);
+  padding: 16px;
+}
+.ds-integrated-panel[hidden] { display: none; }
+@media (max-width: 600px) {
+  .gen3 .tab-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gen3 .tab-nav .tab-btn { min-width: 0; min-height: 44px; padding-inline: 4px; white-space: normal; }
+}
+@media (max-width: 420px) {
+  .gen3 .tab-nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .gen3 .tab-nav .tab-btn {
+    flex: 0 0 auto;
+    min-width: 70px;
+    min-height: 44px;
+    padding-inline: 6px;
+    white-space: normal;
+    font-size: 11px;
+  }
+}
+.ds-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ds-panel-title { display: block; font-size: 14px; font-weight: 800; color: var(--color-brand-dark); }
+.ds-panel-sub { display: block; font-size: 11px; color: var(--color-text-muted); }
+.ds-panel-header-actions { display: flex; align-items: center; gap: 6px; }
+.ds-panel-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-brand-blue);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+}
+.ds-panel-link:hover { background: var(--color-bg-light); }
+.ds-panel-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-main);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ds-panel-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+.ds-mini-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+}

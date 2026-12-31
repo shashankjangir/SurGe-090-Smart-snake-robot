@@ -28,8 +28,8 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
 ### CR-01: Robot ESP32 v2 Accepts Unauthenticated Radio RUN
 - **CodeRabbit Severity:** High (Priority P0)
 - **Current-Code Status:** Confirmed.
-- **Root Cause:** In `generations/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp:378`, the ESP-NOW receive callback accepted any 1-byte packet matching `sizeof(RobotCommand)` from any sender (including broadcast) and invoked `queueRun(cmd.run)`.
-- **Affected Locations:** `generations/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp`, `generations/gen2-st3215/firmware/common/surge_auth.h`, `generations/gen2-st3215/firmware/common/surge_protocol.h`.
+- **Root Cause:** In `legacy/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp:378`, the ESP-NOW receive callback accepted any 1-byte packet matching `sizeof(RobotCommand)` from any sender (including broadcast) and invoked `queueRun(cmd.run)`.
+- **Affected Locations:** `legacy/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp`, `legacy/gen2-st3215/firmware/common/surge_auth.h`, `legacy/gen2-st3215/firmware/common/surge_protocol.h`.
 - **Changes Applied:**
   1. Defined `AuthRobotCommand` (20-byte packed struct) with protocol magic `0x5352`, version `2`, monotonic sequence counter `seq`, session `epoch`, and a 64-bit keyed authentication tag computed with constant-time keyed FNV-1a.
   2. Implemented `surge_verify_command` checking magic, version, authentication tag, and monotonic sequence freshness (preventing replay attacks).
@@ -44,15 +44,15 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
 ### CR-02: Receiver Gen 2.1 Accepts Untrusted RUN, Position, and Persistent ID Writes
 - **CodeRabbit Severity:** High (Priority P0)
 - **Current-Code Status:** Confirmed.
-- **Root Cause:** In `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:60`, `OnDataRecv` accepted `RUN`, `P,`, and `I,` from any sender. The `I,<newId>` command broadcasted an EEPROM unlock to ID 254 and reprogrammed connected servo IDs without authorization or maintenance gating.
-- **Affected Locations:** `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`, `generations/gen2-st3215/tests/test_receiver.cpp`.
+- **Root Cause:** In `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:60`, `OnDataRecv` accepted `RUN`, `P,`, and `I,` from any sender. The `I,<newId>` command broadcasted an EEPROM unlock to ID 254 and reprogrammed connected servo IDs without authorization or maintenance gating.
+- **Affected Locations:** `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`, `legacy/gen2-st3215/tests/test_receiver.cpp`.
 - **Changes Applied:**
   1. Gated all privileged commands (`RUN`, `P,`, `I,`, `D`, `HELLO`) to the authorized paired transmitter MAC (`authorizedTransmitter`).
   2. Maintained unauthenticated remote `STOP` processing for emergency safety fail-safe.
   3. Added a strict maintenance lock gate: `maintenanceUnlocked` defaults to `false`. Command `I,` is rejected with `ERR,MAINTENANCE_LOCKED` unless explicitly preceded by `MAINT,UNLOCK,CONFIRM` while stopped.
   4. Maintenance mode automatically re-locks immediately after single-servo ID assignment.
 - **Security Invariant:** Actuator configuration (EEPROM writes) cannot be triggered during normal operation or by untrusted radio packets.
-- **Automated Verification:** `generations/gen2-st3215/tests/test_receiver.cpp`, `tests/test_coderabbit_remediation.py::test_cr02_maintenance_gate_protects_eeprom`. Built with PlatformIO (`pio run -e receiver_gen2_1`).
+- **Automated Verification:** `legacy/gen2-st3215/tests/test_receiver.cpp`, `tests/test_coderabbit_remediation.py::test_cr02_maintenance_gate_protects_eeprom`. Built with PlatformIO (`pio run -e receiver_gen2_1`).
 - **Remaining Limitations:** Factory flashing of new servo hardware still requires physical serial cable or dedicated bench tool (`assign_ids`).
 
 ---
@@ -76,14 +76,14 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
 ### CR-04: Transmitter Gen 2.1 Sensor Packet Injects CR/LF Impersonating Motor Replies
 - **CodeRabbit Severity:** High (Priority P0)
 - **Current-Code Status:** Confirmed.
-- **Root Cause:** In `generations/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp:30`, any packet beginning with `T:` was queued without source checking and printed with `Serial.println(message.text)`. Embedded CR/LF could inject fake lines (`\nOK,STOP\n` or `\nOK,RUN\n`) that the host serial bridge parsed as authentic receiver status.
-- **Affected Locations:** `generations/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp`, `generations/gen2-st3215/tests/test_transmitter.cpp`.
+- **Root Cause:** In `legacy/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp:30`, any packet beginning with `T:` was queued without source checking and printed with `Serial.println(message.text)`. Embedded CR/LF could inject fake lines (`\nOK,STOP\n` or `\nOK,RUN\n`) that the host serial bridge parsed as authentic receiver status.
+- **Affected Locations:** `legacy/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp`, `legacy/gen2-st3215/tests/test_transmitter.cpp`.
 - **Changes Applied:**
   1. Added byte-level sanitization rejecting any packet containing `\r`, `\n`, `\0`, or non-printable ASCII (< 32 or > 126).
   2. Enforced strict numeric schema on `T:` sensor broadcasts: all characters following `T:` must be digits, sign (`+`/`-`), or decimal points (`.`).
   3. Rejected any sensor packet containing commas, letters, or keywords that could impersonate control responses (`OK`, `ERR`, `SURGE`, `D`, `P`, `I`).
 - **Security Invariant:** External radio sensor broadcasts cannot inject newlines or forge actuator status lines into the host serial stream.
-- **Automated Verification:** `generations/gen2-st3215/tests/test_transmitter.cpp`, `tests/test_coderabbit_remediation.py::test_cr04_*`. Built with PlatformIO (`pio run -e transmitter_gen2_1`).
+- **Automated Verification:** `legacy/gen2-st3215/tests/test_transmitter.cpp`, `tests/test_coderabbit_remediation.py::test_cr04_*`. Built with PlatformIO (`pio run -e transmitter_gen2_1`).
 - **Remaining Limitations:** Hardware UART physical noise filtering relies on standard FTDI / CP2102 hardware parity/framing.
 
 ---
@@ -91,8 +91,8 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
 ### CR-05: Base ESP32 Accepts Forged Wireless Robot Telemetry
 - **CodeRabbit Severity:** Medium (Priority P0/P1)
 - **Current-Code Status:** Confirmed.
-- **Root Cause:** In `generations/gen2-st3215/firmware/base_esp32/base_esp32.cpp:38`, `onRecv` ignored source MAC and queued any packet matching `sizeof(RobotTelemetry)` to print to host serial.
-- **Affected Locations:** `generations/gen2-st3215/firmware/base_esp32/base_esp32.cpp`.
+- **Root Cause:** In `legacy/gen2-st3215/firmware/base_esp32/base_esp32.cpp:38`, `onRecv` ignored source MAC and queued any packet matching `sizeof(RobotTelemetry)` to print to host serial.
+- **Affected Locations:** `legacy/gen2-st3215/firmware/base_esp32/base_esp32.cpp`.
 - **Changes Applied:**
   1. Enforced sender MAC verification against `kAuthorizedRobotMac`. Untrusted senders are rejected.
   2. Added telemetry timestamp freshness verification (`t.t_ms >= last_telemetry_t_ms`), discarding replayed or backward-jumping telemetry frames.
@@ -107,8 +107,8 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
 ### CR-06: Repeated RUN Refreshes Watchdog Without New Position Target
 - **CodeRabbit Severity:** Medium (Priority P0)
 - **Current-Code Status:** Confirmed.
-- **Root Cause:** In `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:272`, receiving `RUN` while already armed updated `lastTargetTime = millis()`. Repeated `RUN` commands without any position frames (`P,`) indefinitely refreshed the watchdog and prevented automatic stop.
-- **Affected Locations:** `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`, `generations/gen2-st3215/tests/test_receiver.cpp`.
+- **Root Cause:** In `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp:272`, receiving `RUN` while already armed updated `lastTargetTime = millis()`. Repeated `RUN` commands without any position frames (`P,`) indefinitely refreshed the watchdog and prevented automatic stop.
+- **Affected Locations:** `legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`, `legacy/gen2-st3215/tests/test_receiver.cpp`.
 - **Changes Applied:**
   1. Separated timestamps into `lastArmTime` and `lastAcceptedPositionTime`.
   2. Transitioning disarmed → armed on `RUN` records `lastArmTime = millis()` and sets `lastAcceptedPositionTime = 0` (starting an initial 750 ms grace period for the first position frame).
@@ -116,7 +116,7 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
   4. Only validated, applied complete position frames (`P,`) update `lastAcceptedPositionTime = millis()`.
   5. Watchdog trips if `lastAcceptedPositionTime == 0` and `now - lastArmTime > 750 ms`, or if `lastAcceptedPositionTime > 0` and `now - lastAcceptedPositionTime > 750 ms`.
 - **Security Invariant:** The robot automatically stops within 750 ms if valid position targets cease, regardless of continuous `RUN` messages.
-- **Automated Verification:** `generations/gen2-st3215/tests/test_receiver.cpp`, `tests/test_coderabbit_remediation.py::test_cr06_*`.
+- **Automated Verification:** `legacy/gen2-st3215/tests/test_receiver.cpp`, `tests/test_coderabbit_remediation.py::test_cr06_*`.
 - **Remaining Limitations:** Timer granularity depends on FreeRTOS tick resolution (1 ms).
 
 ---
@@ -172,8 +172,8 @@ All ten (10) CodeRabbit findings (CR-01 through CR-10) were audited against the 
 ### CR-10: Original Robot ESP32 Accepts Unauthenticated Radio RUN
 - **CodeRabbit Severity:** High (Priority P0)
 - **Current-Code Status:** Confirmed.
-- **Root Cause:** In `generations/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp:252`, legacy firmware accepted any 1-byte packet matching `sizeof(RobotCommand)` and executed `queueRun(cmd.run)`.
-- **Affected Locations:** `generations/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp`.
+- **Root Cause:** In `legacy/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp:252`, legacy firmware accepted any 1-byte packet matching `sizeof(RobotCommand)` and executed `queueRun(cmd.run)`.
+- **Affected Locations:** `legacy/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp`.
 - **Changes Applied:**
   1. Applied identical authenticated command verification as CR-01: verified `AuthRobotCommand`, checked `kAuthorizedControllerMac`, validated cryptographic tag, and enforced monotonic sequence counters.
   2. Maintained unauthenticated remote emergency STOP fail-safe.
@@ -193,7 +193,7 @@ All test suites were executed on the repository:
 | `tests/test_coderabbit_remediation.py` | Dedicated CR-01 through CR-10 adversarial verification | **15 passed, 0 failed** | 0.065s |
 | `generations/gen3-experimental-3d/tests` (Python discovery) | Gen 3 kinematics, state machine, console hardening, simulation pose | **97 passed, 0 failed** | 1.789s |
 | `tests` (Python discovery) | Gen 2/2.1 shared control, bench alignment, remediation regression | **59 passed, 0 failed** (2 skipped bench hardware) | 0.932s |
-| `generations/gen2-st3215/tests` (Python discovery) | ST3215 packet framing, bus timing, stall evasion | **21 passed, 0 failed** | 0.011s |
+| `legacy/gen2-st3215/tests` (Python discovery) | ST3215 packet framing, bus timing, stall evasion | **21 passed, 0 failed** | 0.011s |
 | Node.js test suites (15 `.cjs` suites) | UI accessibility, operator session, math paths, canvas shaders | **15 passed, 0 failed** | 3.120s |
 | PlatformIO (`pio run`) | Firmware compilation for `robot_esp32_v2`, `robot_esp32`, `base_esp32`, `receiver_gen2_1`, `transmitter_gen2_1` | **5 builds SUCCESS, 0 errors** | ~1 min |
 
@@ -202,18 +202,18 @@ All test suites were executed on the repository:
 ## 4. Git Diff Summary
 
 ```text
-M  generations/gen2-st3215/firmware/base_esp32/base_esp32.cpp
-M  generations/gen2-st3215/firmware/common/surge_protocol.h
-M  generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp
-M  generations/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp
-M  generations/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp
-M  generations/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp
-M  generations/gen2-st3215/tests/test_receiver.cpp
-M  generations/gen2-st3215/tests/test_transmitter.cpp
+M  legacy/gen2-st3215/firmware/base_esp32/base_esp32.cpp
+M  legacy/gen2-st3215/firmware/common/surge_protocol.h
+M  legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp
+M  legacy/gen2-st3215/firmware/robot_esp32/robot_esp32.cpp
+M  legacy/gen2-st3215/firmware/robot_esp32_v2/robot_esp32_v2.cpp
+M  legacy/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp
+M  legacy/gen2-st3215/tests/test_receiver.cpp
+M  legacy/gen2-st3215/tests/test_transmitter.cpp
 M  generations/gen3-experimental-3d/backend/surge_control/session.py
 M  generations/gen3-experimental-3d/backend/web_dashboard/web_app.py
 M  generations/gen3-experimental-3d/main.py
-A  generations/gen2-st3215/firmware/common/surge_auth.h
+A  legacy/gen2-st3215/firmware/common/surge_auth.h
 A  tests/test_coderabbit_remediation.py
 ```
 
@@ -243,7 +243,7 @@ A  tests/test_coderabbit_remediation.py
      proxy_set_header X-Forwarded-Proto https;
      ```
 3. **Firmware Pairing & Provisioning:**
-   - In production, set matching paired MAC addresses and cryptographic keys in `generations/gen2-st3215/firmware/common/surge_auth.h`.
+   - In production, set matching paired MAC addresses and cryptographic keys in `legacy/gen2-st3215/firmware/common/surge_auth.h`.
    - Compile firmware cleanly using `pio run -e <env>`.
 
 ---
@@ -266,8 +266,8 @@ A  tests/test_coderabbit_remediation.py
 An independent revalidation audit was performed on the remediations in Sections 1–3 to eliminate non-cryptographic algorithms and address residual exposure in realistic deployment scenarios:
 
 1. **Standard RFC 2104 HMAC-SHA256 Upgrade (CR-01, CR-10):**
-   - The initial keyed FNV-1a hash was replaced with standard **FIPS 180-4 SHA-256** and **RFC 2104 HMAC-SHA256** implemented in [`gen2-st3215/firmware/common/surge_auth.h`](../../../generations/gen2-st3215/firmware/common/surge_auth.h).
-   - Binary command packet [`AuthRobotCommand`](../../../generations/gen2-st3215/firmware/common/surge_auth.h) expanded to 28 bytes with a 128-bit truncated HMAC tag over `(magic, version, opcode, seq, epoch)`.
+   - The initial keyed FNV-1a hash was replaced with standard **FIPS 180-4 SHA-256** and **RFC 2104 HMAC-SHA256** implemented in [`gen2-st3215/firmware/common/surge_auth.h`](../../../legacy/gen2-st3215/firmware/common/surge_auth.h).
+   - Binary command packet [`AuthRobotCommand`](../../../legacy/gen2-st3215/firmware/common/surge_auth.h) expanded to 28 bytes with a 128-bit truncated HMAC tag over `(magic, version, opcode, seq, epoch)`.
    - Text command protocol upgraded to `AUTH,<seq>,<tag_hex_16>,<raw_command>`, where `<tag_hex_16>` is an 8-byte HMAC-SHA256 calculated over `<seq>:<raw_command>`.
    - Monotonic sequence freshness verification ensures stale or replayed frames are rejected. Epoch nonce handling permits clean sequence resets after transmitter reboot.
 
@@ -277,7 +277,7 @@ An independent revalidation audit was performed on the remediations in Sections 
    - Emergency stop (`STOP`) is accepted immediately from any source (authenticated or unauthenticated) without cryptographic dependencies, prioritizing life safety (Category 0 / torque cutoff) over denial-of-service per IEC 61508 / ISO 13849.
 
 3. **Telemetry Provenance & Freshness (CR-05):**
-   - Implemented [`AuthRobotTelemetry`](../../../generations/gen2-st3215/firmware/common/surge_protocol.h) (82 bytes) with 128-bit HMAC-SHA256 tag protecting timestamp, sequence number, and all 10 servo feedback records.
+   - Implemented [`AuthRobotTelemetry`](../../../legacy/gen2-st3215/firmware/common/surge_protocol.h) (82 bytes) with 128-bit HMAC-SHA256 tag protecting timestamp, sequence number, and all 10 servo feedback records.
    - Base station validates telemetry MAC, HMAC-SHA256 signature, and monotonic sequence counter to prevent replay and false joint-angle feedback.
 
 4. **Remote Access & Reverse Proxy Security (CR-08):**
@@ -292,7 +292,7 @@ An independent revalidation audit was performed on the remediations in Sections 
 
 6. **Credential Isolation (No Production Secrets in Git):**
    - Production radio authentication key isolated in gitignored header `gen2-st3215/firmware/common/surge_credentials.h` (local configuration, `surge_credentials.h`).
-   - Clean template committed as [`gen2-st3215/firmware/common/surge_credentials.h.example`](../../../generations/gen2-st3215/firmware/common/surge_credentials.h.example).
+   - Clean template committed as [`gen2-st3215/firmware/common/surge_credentials.h.example`](../../../legacy/gen2-st3215/firmware/common/surge_credentials.h.example).
 
 ### 7.2 Updated Automated Verification Results
 

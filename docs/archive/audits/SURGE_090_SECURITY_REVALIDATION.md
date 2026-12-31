@@ -29,10 +29,10 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Previous Fix:** Keyed 64-bit FNV-1a hash over `(magic, version, opcode, seq, epoch)`.
 - **Sufficiency Analysis:** **Insufficient.** FNV-1a is an internal lookup hash function, not a Message Authentication Code. It exhibits linearity and trivial preimage generation under chosen-plaintext conditions.
 - **Remediation & Code Changes:**
-  - Implemented portable, self-contained FIPS 180-4 SHA-256 and RFC 2104 HMAC-SHA256 in [`gen2-st3215/firmware/common/surge_auth.h`](../../../generations/gen2-st3215/firmware/common/surge_auth.h).
-  - Defined binary [`AuthRobotCommand`](../../../generations/gen2-st3215/firmware/common/surge_auth.h) (28 bytes) with 128-bit truncated HMAC-SHA256 tag.
+  - Implemented portable, self-contained FIPS 180-4 SHA-256 and RFC 2104 HMAC-SHA256 in [`gen2-st3215/firmware/common/surge_auth.h`](../../../legacy/gen2-st3215/firmware/common/surge_auth.h).
+  - Defined binary [`AuthRobotCommand`](../../../legacy/gen2-st3215/firmware/common/surge_auth.h) (28 bytes) with 128-bit truncated HMAC-SHA256 tag.
   - Implemented ASCII text command signing and constant-time verification: `AUTH,<seq>,<tag_hex_16>,<cmd>` for Gen 2.1 receiver and transmitter.
-  - Excluded sensitive key provisioning file `gen2-st3215/firmware/common/surge_credentials.h` (local configuration, `surge_credentials.h`) from Git via [`.gitignore`](../../../.gitignore), providing [`surge_credentials.h.example`](../../../generations/gen2-st3215/firmware/common/surge_credentials.h.example).
+  - Excluded sensitive key provisioning file `gen2-st3215/firmware/common/surge_credentials.h` (local configuration, `surge_credentials.h`) from Git via [`.gitignore`](../../../.gitignore), providing [`surge_credentials.h.example`](../../../legacy/gen2-st3215/firmware/common/surge_credentials.h.example).
 - **Tests Performed:** Bit-flip tamper testing across opcode, sequence, and HMAC bytes; key mismatch negative tests; gitignore inspection.
 - **Final Status:** **Verified Fixed**
 
@@ -43,7 +43,7 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Previous Fix:** MAC allowlist checks in `OnDataRecv` and disarmed checks for `I,`.
 - **Sufficiency Analysis:** **Insufficient.** 802.11 MAC addresses are transmitted in plaintext and easily spoofed by software-defined radios or standard ESP32 boards (`esp_wifi_set_mac`).
 - **Remediation & Code Changes:**
-  - In [`gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`](../../../generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp), radio commands require valid HMAC-SHA256 signature and advancing sequence number.
+  - In [`gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`](../../../legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp), radio commands require valid HMAC-SHA256 signature and advancing sequence number.
   - Gated EEPROM servo ID assignment behind `MAINT,UNLOCK,CONFIRM` with a 15-second expiration (`MAINTENANCE_TIMEOUT_MS = 15000`) and automatic single-use relocking.
   - Preserved immediate unauthenticated execution for emergency `STOP` commands.
 - **Tests Performed:** Offline command gate simulation, 15-second expiration timeout test, single-use auto-relock test, spoofed MAC rejection.
@@ -68,7 +68,7 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Previous Fix:** Character scanning rejecting `\r`, `\n`, `\0`, and non-printable ASCII.
 - **Sufficiency Analysis:** **Sufficient & Verified.**
 - **Remediation & Code Changes:**
-  - Verified ASCII validation loops in [`gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp`](../../../generations/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp).
+  - Verified ASCII validation loops in [`gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp`](../../../legacy/gen2-st3215/firmware/transmitter_gen2_1/transmitter_gen2_1.cpp).
   - Maintained strict schema for non-receiver broadcasts: must strictly match `T:<numeric>`.
   - Added signing to transmitter USB-to-radio forwarding (`surge_sign_text_command`).
 - **Tests Performed:** Tested payload injection with embedded newlines, null bytes, and fake control codes.
@@ -81,7 +81,7 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Previous Fix:** Timestamp monotonically increasing check.
 - **Sufficiency Analysis:** **Insufficient.** Timestamps without cryptographic MACs can be fabricated by any transmitter on the same WiFi channel.
 - **Remediation & Code Changes:**
-  - Added [`AuthRobotTelemetry`](../../../generations/gen2-st3215/firmware/common/surge_protocol.h) (82 bytes) in [`surge_protocol.h`](../../../generations/gen2-st3215/firmware/common/surge_protocol.h) containing 128-bit HMAC-SHA256 over timestamp, sequence, and joint telemetry.
+  - Added [`AuthRobotTelemetry`](../../../legacy/gen2-st3215/firmware/common/surge_protocol.h) (82 bytes) in [`surge_protocol.h`](../../../legacy/gen2-st3215/firmware/common/surge_protocol.h) containing 128-bit HMAC-SHA256 over timestamp, sequence, and joint telemetry.
   - Implemented `surge_sign_auth_telemetry` and `surge_verify_auth_telemetry`.
   - Base station verifies sender MAC, HMAC-SHA256 tag, and sequence monotonicity.
 - **Tests Performed:** Telemetry replay test, tampered feedback payload test, sender MAC verification.
@@ -94,7 +94,7 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Previous Fix:** Separated `lastArmTime` and `lastAcceptedPositionTime`.
 - **Sufficiency Analysis:** **Sufficient & Re-verified.**
 - **Remediation & Code Changes:**
-  - Verified in [`receiver_gen2_1.cpp`](../../../generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp) lines 285-295 and 468-479: repeated `RUN` command returns `OK,RUN,ALREADY_ARMED` without updating `lastArmTime` or `lastAcceptedPositionTime`.
+  - Verified in [`receiver_gen2_1.cpp`](../../../legacy/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp) lines 285-295 and 468-479: repeated `RUN` command returns `OK,RUN,ALREADY_ARMED` without updating `lastArmTime` or `lastAcceptedPositionTime`.
   - Watchdog checks `(now - lastAcceptedPositionTime) > 750` when positions have started, or `(now - lastArmTime) > 750` if no position was received after arming.
 - **Tests Performed:** Simulated 500 ms delay + repeated RUN + 300 ms delay -> watchdog correctly fires at 800 ms total elapsed time.
 - **Final Status:** **Verified Fixed**
@@ -106,7 +106,7 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Previous Fix:** Removed fallback password from `session.py`.
 - **Sufficiency Analysis:** **Sufficient & Re-verified.**
 - **Remediation & Code Changes:**
-  - Confirmed [`gen3-experimental-3d/backend/surge_control/session.py`](../../../generations/gen3-experimental-3d/backend/surge_control/session.py) returns `configured=False` and empty password if config is missing.
+  - Confirmed the former `gen3-experimental-3d/backend/surge_control/session.py` returns `configured=False` and empty password if config is missing.
   - Verified that calling `authenticate()` without config returns `(False, None, "Operator configuration not configured or password unset")`.
 - **Tests Performed:** Offline test with temporary non-existent configuration file attempting legacy password `test-only-operator-password`.
 - **Final Status:** **Verified Fixed**
@@ -148,7 +148,7 @@ An independent cryptographic and system-level security audit was conducted on th
 - **Remediation & Code Changes:**
   - Replay evaluation rule: `(new_epoch > last_epoch) || (new_epoch == last_epoch && new_seq > last_seq)`.
   - Controller generates new random or monotonic epoch upon reboot/reconnect, allowing sequence number reset to 1 without triggering replay rejection.
-- **Tests Performed:** Epoch incrementation with sequence reset unit tests in [`tests/test_coderabbit_remediation.py`](../../../tests/test_coderabbit_remediation.py).
+- **Tests Performed:** Epoch incrementation with sequence reset unit tests in [`tests/test_coderabbit_remediation.py`](../../../legacy/gen2-st3215/backend/tests/test_coderabbit_remediation.py).
 - **Final Status:** **Verified Fixed**
 
 ---
@@ -198,7 +198,7 @@ AUTH,<seq>,<tag_hex_16>,<raw_command>
 | `tests/test_coderabbit_remediation.py` | Cryptographic HMAC-SHA256, Replay, Watchdog, Maintenance, Proxy, Caching | 16 | **16 / 16 PASSED** |
 | `tests/` discovery | Gen 2.1 kinematics, protocol, accessibility, session | 60 | **60 / 60 PASSED** |
 | `generations/gen3-experimental-3d/tests/` | Console hardening, gait simulation, web routes, controller auth | 97 | **97 / 97 PASSED** |
-| `generations/gen2-st3215/tests/` | Feetech bus, packet framing, servo limits, stall evasion | 21 | **21 / 21 PASSED** |
+| `legacy/gen2-st3215/tests/` | Feetech bus, packet framing, servo limits, stall evasion | 21 | **21 / 21 PASSED** |
 | Node.js CJS Suites | Frontend accessibility, UI gates, components, contrast ratios | 18 scripts | **ALL PASSED** |
 | PlatformIO Cross-Build | `robot_esp32`, `robot_esp32_v2`, `base_esp32`, `receiver_gen2_1`, `transmitter_gen2_1` | 5 firmware targets | **5 / 5 BUILT SUCCESSFULLY** |
 
@@ -207,7 +207,7 @@ AUTH,<seq>,<tag_hex_16>,<raw_command>
 ## Hardware Validation Checklist (For Supervised Bench Session)
 
 Before deploying firmware to physical hardware on the test bench:
-1. [ ] **Key Provisioning:** Copy `generations/gen2-st3215/firmware/common/surge_credentials.h.example` to `surge_credentials.h` and populate with site-specific 32-byte production secret.
+1. [ ] **Key Provisioning:** Copy `legacy/gen2-st3215/firmware/common/surge_credentials.h.example` to `surge_credentials.h` and populate with site-specific 32-byte production secret.
 2. [ ] **MAC Configuration:** Verify MAC addresses of transmitter ESP32 and receiver ESP32 match the configured allowlist.
 3. [ ] **Serial Tethered Flash:** Flash receiver and transmitter via direct USB cable (never flash over the air).
 4. [ ] **Torque Verification:** Power robot bus at 7.4V. Verify servos start with torque disabled (freely movable by hand).

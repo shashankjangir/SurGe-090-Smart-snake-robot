@@ -1,6 +1,6 @@
 # 12-motor upgrade (IDs 11 and 12)
 
-The 7 November record below includes the owner's 10 November calibration confirmation. The saved map has twelve joints, calibrated true, speed 2144, tracking error 492, and timeout 0.5 s. The latest 12-motor receiver source was built with the subsequent Stop fixes. Its installation on the boards remains unverified. The last recorded installed pair is the 3 November OTA-capable firmware.
+The 7 November record below includes the owner's 10 November calibration confirmation. The saved map has twelve joints, calibrated true, speed 3000, tracking error 492, and timeout 0.5 s. The latest 12-motor receiver source was built with the subsequent Stop fixes. Its installation on the boards remains unverified. The last recorded installed pair is the 3 November OTA-capable firmware.
 
 Recorded 7 November 2026. Software only: no firmware was uploaded and no motion was commanded.
 
@@ -10,9 +10,9 @@ Two ST3215 servos are being added to Gen 3, so the chain goes from 10 to 12 moto
 
 | ID | Axis | Sign | Zero | Limits | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1–10 | unchanged | unchanged | 2048 | 796–3300 | measured mapping kept |
-| 11 | pitch | -1 | 2048 | 796–3300 | marked calibrated 10 Nov 2026 |
-| 12 | yaw | +1 | 2048 | 796–3300 | marked calibrated 10 Nov 2026 |
+| 1–10 | unchanged | unchanged | 2048 | 683–3413 | measured mapping kept |
+| 11 | pitch | -1 | 2048 | 683–3413 | marked calibrated 10 Nov 2026 |
+| 12 | yaw | +1 | 2048 | 683–3413 | marked calibrated 10 Nov 2026 |
 
 The new motors continue the alternating pattern (odd pitch, even yaw) at the tail end. ID 12 is now the driver end, so the tail body carrying the Waveshare driver board moves behind ID 12. If the two motors are physically placed elsewhere, the order in `joint_map.json` and the CAD extension must change too.
 
@@ -36,7 +36,7 @@ Power: the split-bus v3 proposal pairs IDs 1/2 … 9/10. IDs 11/12 need a sixth 
 - `simulation.py`, `backend/surge_control/steering.py`: PyBullet builds 13 links; the heading estimate uses front/rear halves of any length.
 - `backend/web_dashboard/static/models/gen3-cad.json` and `gen3-body-10…12.obj`: extended by `tools/extend_assembly_12.py`, which clones mid modules 8 and 9 for IDs 10–11 and moves the tail to body 12. Replace this with a real export once the SolidWorks assembly has 12 motors.
 - Dashboard (`static/pages/gen3-*.js` and `templates/pages/gen3.html`): telemetry grids, diagnostics, pose capture, jog/center inputs and labels cover 12 joints. The Ring and S-curve pose presets include ID 12.
-- Firmware `generations/gen2-st3215/firmware/receiver_gen2_1/receiver_gen2_1.cpp`: `NUM_MOTORS 12`. STOP and connect need all 12 servos to confirm torque-off, so this firmware only suits the 12-motor bus.
+- Firmware `generations/gen3-experimental-3d/firmware/receiver_gen2_1/receiver_gen2_1.cpp`: `NUM_MOTORS 12`. STOP and connect need all 12 servos to confirm torque-off, so this firmware only suits the 12-motor bus.
 
 Radio size check: a 12-servo `T` reply is at most about 242 bytes with typical values, still under the 250-byte ESP-NOW limit. Watch for truncated replies if load or velocity readings are unusually long.
 

@@ -22,7 +22,7 @@ async def verify(base, control):
         errors, requests = [], []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('request', lambda request: requests.append(request))
-        for route in ('/gen3', '/'):
+        for route in ('/',):
             control.last_diagnostic = None
             await page.goto(base + route)
             await page.wait_for_function("document.querySelector('#sys-cpu').textContent !== '--%'")
@@ -34,7 +34,7 @@ async def verify(base, control):
                 await page.wait_for_function(
                     'text => document.querySelector("#battery-value").textContent === text', arg=percent)
                 assert await page.locator('#battery-indicator').get_attribute('data-level') == level
-            name = 'gen3' if route == '/gen3' else 'gen21'
+            name = 'gen3'
             await page.locator('.top-nav').screenshot(path=str(OUT / f'{name}-recharge-desktop.png'))
             for width in (1440, 1024, 768, 390, 320):
                 await page.set_viewport_size({'width': width, 'height': 1000})
@@ -76,7 +76,6 @@ def main():
     finally:
         server.shutdown()
         control.close()
-        app.config['CONTROL'].close()
 
 
 if __name__ == '__main__':

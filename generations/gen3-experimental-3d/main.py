@@ -18,6 +18,7 @@ def main():
         sys.argv.pop(1)
         return controller_node.main()
     if len(sys.argv) > 1 and sys.argv[1] == "dashboard":
+        import atexit
         from web_dashboard.web_app import create_app
         sys.argv.pop(1)
         # CR-08: Default to secure loopback interface; explicitly require configuration for remote exposure
@@ -29,7 +30,12 @@ def main():
             sys.argv.pop(1)
             host = sys.argv.pop(1)
         app = create_app()
-        app.run(host=host, port=port, debug=False)
+        app.config["LAN_BOUND"] = host not in ("127.0.0.1", "localhost", "::1")
+        atexit.register(app.config["GEN3"].close)
+        try:
+            app.run(host=host, port=port, debug=False, threaded=True)
+        finally:
+            app.config["GEN3"].close()
         return 0
     return runner.main()
 

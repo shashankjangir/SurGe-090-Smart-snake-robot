@@ -16,15 +16,23 @@ Documentation reviewed on **17 November 2026**.
 | Verification and remaining work | [Current status](docs/CURRENT_STATUS.md) |
 | Source folders and checks | [Repository layout](docs/REPOSITORY_LAYOUT.md) |
 
-After installing the dependencies, run this command from the repository root.
+With the project on the SSD, double-click `Start Dashboard.cmd` on any Windows PC. See [the portable guide](portable/GUIDE.md).
+
+For development with Conda, install the dependencies and run this command from the repository root.
 
 ~~~powershell
 conda run --no-capture-output -n surge python generations/gen3-experimental-3d/backend/web_dashboard/web_app.py
 ~~~
 
-Open [Gen 2.1](http://127.0.0.1:5000/) or [Gen 3](http://127.0.0.1:5000/gen3). The setup guide explains operator access and the first simulation.
+Open [Gen 3](http://127.0.0.1:5000/). The planar Gen 2.1 simulator is a separate website:
 
-The [refined dashboard](generations/gen3-dashboard-refined/README.md) is an independent copy on port 5001. The [Raspberry Pi package](generations/rasp_pi/README.md) contains the older 10-joint code and map. Use the maintained Gen 3 code and matching map for the current robot.
+~~~powershell
+conda run --no-capture-output -n surge python legacy/gen2-st3215/backend/web_dashboard/web_app.py
+~~~
+
+Open [Gen 2.1](http://127.0.0.1:5003/). The setup guide explains the first simulation.
+
+The [Raspberry Pi package](generations/rasp_pi/README.md) is an independent distribution. Use the maintained Gen 3 code and matching map for the current robot.
 
 Read the [handoff](docs/GEN3_HANDOFF.md) and [joint map](generations/gen3-experimental-3d/joint_map.json) before physical work. The last confirmed USB setup, recorded on 3 November, used COM6 for the receiver and COM8 for the transmitter. The OTA-capable pair was installed that day. The later 12-motor, wider-limit and Stop fixes still need a firmware installation and physical check. Support the pitch links when releasing torque.
 

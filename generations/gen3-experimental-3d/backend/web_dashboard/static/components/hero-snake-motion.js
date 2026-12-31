@@ -7,7 +7,7 @@
  * Kinematics specification:
  * - 11 discrete links (1 head, 9 body segments, 1 tail)
  * - 10 articulated revolute joints connecting the links
- * - Joint limits: Hardware constrained to ±110° (±1.9199 rad), matching ST3215 servo limits
+ * - Joint limits: Hardware constrained to ±120° (±2.0944 rad), matching ST3215 servo limits
  * - Hirose Serpenoid locomotion wave propagation:
  *     theta_i(t) = A * sin(omega * t - i * alpha) + gamma_turn
  * - Organic autonomous wandering with smooth boundary repulsion field
@@ -26,7 +26,7 @@
   // Kinematic constants matching SurGe 090 physical robot
   const NUM_SEGMENTS = 11;
   const NUM_JOINTS = 10;
-  const MAX_JOINT_LIMIT = 110 * (Math.PI / 180); // ±110° in radians (1.9199 rad)
+  const MAX_JOINT_LIMIT = 120 * (Math.PI / 180); // ±120° in radians (2.0944 rad)
 
   // Color palette (SurGe 090 Electric Blue + Ember + Carbon)
   const PALETTE = {
@@ -304,10 +304,13 @@
     update(dt) {
       this.waveTime += dt;
 
-      // Check if user prefers reduced motion
-      const prefersReduced = typeof window !== 'undefined' &&
-        window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Check if user prefers reduced motion (cached once per instance)
+      if (this._reducedMotionQuery === undefined) {
+        this._reducedMotionQuery = (typeof window !== 'undefined' && window.matchMedia)
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+      }
+      const prefersReduced = Boolean(this._reducedMotionQuery?.matches);
       const speedScale = prefersReduced ? 0.3 : 1.0;
 
       // 1. Strict Boundary Repulsion Field
@@ -415,7 +418,7 @@
         this.targetHeading = -Math.PI / 2; // Turn up
       }
 
-      // 5. Follow-the-Leader Kinematics with Hardware Joint Angle Clamp (±110°)
+      // 5. Follow-the-Leader Kinematics with Hardware Joint Angle Clamp (±120°)
       for (let i = 1; i < NUM_SEGMENTS; i++) {
         const prev = this.segments[i - 1];
         const curr = this.segments[i];

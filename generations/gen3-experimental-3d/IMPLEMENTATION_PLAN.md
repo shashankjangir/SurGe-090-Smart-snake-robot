@@ -2,7 +2,7 @@
 
 This is the original October 2026 proposal and its dated implementation notes. The ten-joint assumptions, source paths and test counts below describe those sessions. Use the [current README](README.md), [joint map](joint_map.json) and [handoff](../../docs/GEN3_HANDOFF.md) for operation.
 
-This generation now has 12 calibrated joints, a saved speed of 2144 counts/s, tracking error of 492 counts and timeout of 0.5 seconds. Joint travel is ±110° and shared gait amplitudes are capped at 90°. The [dashboard file guide](backend/web_dashboard/static/README.md) records the current asset layout.
+This generation now has 12 calibrated joints, a saved speed of 3000 counts/s, tracking error of 492 counts and timeout of 0.5 seconds. Joint travel is ±110° and shared gait amplitudes are capped at 90°. The [dashboard file guide](backend/web_dashboard/static/README.md) records the current asset layout.
 
 Research date: 22 October 2026. Status: proposed implementation, not a hardware validation.
 

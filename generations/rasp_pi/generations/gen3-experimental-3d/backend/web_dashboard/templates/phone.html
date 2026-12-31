@@ -27,7 +27,7 @@
       <button type="button" class="pad-btn btn-a" data-button="0" aria-label="A, start">
         <span class="glyph">A</span><span class="cap">Start</span>
       </button>
-      <div class="stick" id="steer" role="application" aria-label="Steering stick">
+      <div class="stick" id="steer" role="application" tabindex="0" aria-label="Steering stick" aria-describedby="stick-keyboard-help">
         <span class="stick-label">Steer</span>
         <span class="knob"></span>
       </div>
@@ -36,7 +36,7 @@
     <section class="zone zone-top" aria-label="Robot status">
       <div class="card status">
         <p class="eyebrow">Robot</p>
-        <p id="run-state" class="run-state">Stopped</p>
+        <p id="run-state" class="run-state" role="status">Checking robot status</p>
         <p id="run-detail" class="run-detail">Waiting for the dashboard…</p>
         <form id="key-form" class="key-form" hidden>
           <label for="key-input">Pairing key from the laptop</label>
@@ -59,7 +59,7 @@
         <button type="button" class="dir right" data-button="15" aria-label="Yaw up">▶</button>
         <button type="button" class="dir down" data-button="13" aria-label="Pitch down">▼</button>
       </div>
-      <div class="stick stick-sm" id="head" role="application" aria-label="Head inspection stick">
+      <div class="stick stick-sm" id="head" role="application" tabindex="0" aria-label="Head inspection stick" aria-describedby="stick-keyboard-help">
         <span class="stick-label">Head</span>
         <span class="knob"></span>
       </div>
@@ -74,13 +74,16 @@
           <span class="glyph">Y</span><span class="cap">Shape</span>
         </button>
       </div>
-      <div class="hold" id="hold" role="slider" aria-label="Hold to run; slide up for speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="hold" id="hold" role="button" tabindex="0" aria-label="Hold to run" aria-pressed="false" aria-describedby="hold-keyboard-help">
         <span class="hold-fill" id="hold-fill"></span>
         <span class="hold-text"><strong>Hold</strong><span id="hold-value">to run</span></span>
       </div>
     </section>
   </main>
 
+  <p id="fullscreen-message" class="phone-message" role="status"></p>
+  <span id="stick-keyboard-help" class="phone-sr-only">Use the arrow keys to move the stick. Release the keys to centre it.</span>
+  <span id="hold-keyboard-help" class="phone-sr-only">Hold Space and press A to start. While holding Space, use Up or Down for speed, Left or Right to steer, and Shift plus Up or Down to move the steering stick forward or back. Release Space to stop.</span>
   <p class="hint">Keep the dashboard focused on the laptop with <b>Enable Controller</b> on. Touch and hold <b>HOLD</b>, tap <b>A</b> to start, slide up for speed. Let go or press <b>Stop</b> to stop.</p>
 </body>
 </html>

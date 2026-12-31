@@ -29,7 +29,7 @@ function renderJointControls(config) {
         <td><input type="checkbox" class="ov-enabled" checked aria-label="Joint ${joint.id} follows gait"></td>
         <td><input type="number" class="ov-gain" min="0" max="2" step="0.1" value="1" aria-label="Joint ${joint.id} gait gain"></td>
         <td><input type="number" class="ov-phase" min="-180" max="180" step="5" value="0" aria-label="Joint ${joint.id} phase shift in degrees"></td>
-        <td><input type="number" class="ov-bias" min="-110" max="110" step="1" value="0" aria-label="Joint ${joint.id} gait bias in degrees"></td>`;
+        <td><input type="number" class="ov-bias" min="-120" max="120" step="1" value="0" aria-label="Joint ${joint.id} gait bias in degrees"></td>`;
       const slider = tr.querySelector('.pose-slider');
       slider.addEventListener('input', () => { tr.querySelector('.pose-value').textContent = `${slider.value}°`; });
       tr.querySelectorAll('.ov-enabled, .ov-gain, .ov-phase, .ov-bias').forEach(el =>
@@ -176,6 +176,8 @@ function updateJointSummary() {
   let overrides;
   try { overrides = readJointOverrides(); } catch (err) { summary.textContent = err.message; return; }
   const ids = Object.keys(overrides);
+  // The table can be out of view, so its button shows that custom settings apply.
+  if ($('joint-view-gait')) $('joint-view-gait').textContent = ids.length ? `Gait adjustments (${ids.length})` : 'Gait adjustments';
   summary.textContent = ids.length
     ? `Gait: custom settings on joint${ids.length > 1 ? 's' : ''} ${ids.join(', ')}; checked against limits at Start.`
     : 'Gait: all joints follow the shared waveform.';
@@ -201,10 +203,6 @@ $('btn-overrides-reset').onclick = () => {
 $('pose-form').onsubmit = e => {
   e.preventDefault();
   const execution = hardwareExecution();
-  if (execution === 'hardware' && !currentIsOperator) {
-    showError(new Error('Operator mode required to start hardware motion trials.'));
-    return;
-  }
   action(async () => {
     const pose = readPose();
     if (execution === 'hardware') {
@@ -215,7 +213,7 @@ $('pose-form').onsubmit = e => {
       if (!(await confirmParameterChanges(moved, 'Confirm Pose'))) return;
     }
         await api('start', {
-      request_id: crypto.randomUUID(),
+      request_id: gen3RequestId(),
       mode: 'pose',
       execution,
       port: $('port').value,

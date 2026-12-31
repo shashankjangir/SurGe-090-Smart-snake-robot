@@ -1,6 +1,6 @@
 # Gen 3 segment redesign: hardware research and Opus 5.5 prompt
 
-The usable generator is [segments_v1](../../gen3-experimental-3d/cad/segments_v1/README.md) at the repository root. It remains a ten-joint prototype. Its servo and controller STEP inputs are now in generations/gen3-experimental-3d/cad/. The earlier scratch download paths and proposed checks/ tree below are historical. The check scripts are absent. The current robot has twelve joints, travel bounds 796–3300, and saved speed 2144 / tracking error 492 / timeout 0.5 s.
+The usable generator is [segments_v1](../../generations/gen3-experimental-3d/old%20one/cad/segments_v1/README.md) at the repository root. It remains a ten-joint prototype. Its servo and controller STEP inputs are now in generations/gen3-experimental-3d/cad/. The earlier scratch download paths and proposed checks/ tree below are historical. The check scripts are absent. The current robot has twelve joints, travel bounds 796–3300, and saved speed 2144 / tracking error 492 / timeout 0.5 s.
 
 This page preserves a dated research, planning, or verification record. Its trial values and results describe that session. Use the [current handoff](../GEN3_HANDOFF.md) and [setup guide](../START_HERE.md) for the maintained application.
 
@@ -126,7 +126,7 @@ Installed 2 November 2026 on Python 3.14 (Windows) in a virtual environment at `
 | python-fcl | 0.7.0.11 |
 | numpy / scipy | 2.5.4 / 1.18.1 |
 
-The installation path above records the original workstation. For current export instructions and portable input paths, use the [generator README](../../gen3-experimental-3d/cad/segments_v1/README.md). The earlier checks/solids.py entry point is unavailable in this checkout.
+The installation path above records the original workstation. For current export instructions and portable input paths, use the [generator README](../../generations/gen3-experimental-3d/old%20one/cad/segments_v1/README.md). The earlier checks/solids.py entry point is unavailable in this checkout.
 
 The original environment was created with the following command. A new owner should choose their own environment path and record the installed versions:
 
@@ -288,7 +288,7 @@ The [official controller overview](https://docs.waveshare.com/Servo_Driver_with_
 
 ### Robot context
 
-From [the Gen 3 handoff](../GEN3_HANDOFF.md): ten servos and eleven links; the head is beyond ID 1 and the tail electronics beyond ID 10; odd IDs pitch and even IDs yaw in the resting orientation. The battery is external. Older power schematics do not prove the installed wiring, and the latest owner record says no fuses are fitted. [The current joint map](../../generations/gen3-experimental-3d/joint_map.json) takes precedence over older values in the handoff. [The simulation notes](../gen3/GEN3_SIMULATION.md) describe unmeasured spacing and contact, and an illustrative board proxy. [The older planar v6 notes](../../generations/gen2-st3215/cad/segments/v6/README.md) record unresolved mounting-face pitches, rear-disc behaviour and misplaced STEP subassemblies; their 58 mm spacing, planar load calculations, inferred threads and safety factors must not become Gen 3 requirements.
+From [the Gen 3 handoff](../GEN3_HANDOFF.md): ten servos and eleven links; the head is beyond ID 1 and the tail electronics beyond ID 10; odd IDs pitch and even IDs yaw in the resting orientation. The battery is external. Older power schematics do not prove the installed wiring, and the latest owner record says no fuses are fitted. [The current joint map](../../generations/gen3-experimental-3d/joint_map.json) takes precedence over older values in the handoff. [The simulation notes](../gen3/GEN3_SIMULATION.md) describe unmeasured spacing and contact, and an illustrative board proxy. [The older planar v6 notes](../../legacy/gen2-st3215/cad/segments/v6/README.md) record unresolved mounting-face pitches, rear-disc behaviour and misplaced STEP subassemblies; their 58 mm spacing, planar load calculations, inferred threads and safety factors must not become Gen 3 requirements.
 
 ### Design approaches considered
 
@@ -324,7 +324,7 @@ commanded by the assistant during that work unless stated.
   *PROTOTYPE fit and load validation required*.
 - Holders and plates are in `cad/plate chains/`.
 - Design brief: `docs/research/GEN3_WAVESHARE_HARDWARE_RESEARCH.md`.
-- `generations/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
+- `legacy/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
 
 **Simulation now uses the owner's CAD assembly (2 Nov).**
 - Browser viewer and default PyBullet model load the V2 prototype

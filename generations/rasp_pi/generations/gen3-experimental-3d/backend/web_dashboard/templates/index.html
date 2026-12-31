@@ -19,7 +19,7 @@
     </div>
 
     <!-- Full-bleed Marquee Scrolling Banner (Slush signature announcement strip) -->
-    <aside class="marquee-banner" aria-label="Announcement strip">
+    <aside class="marquee-banner is-paused" aria-label="Announcement strip">
         <div class="marquee-track">
             <div class="marquee-content">
                 <span class="star">✦</span>
@@ -50,9 +50,9 @@
                 <span>±110° JOINT LIMIT</span>
             </div>
         </div>
-        <button type="button" class="marquee-toggle-btn" id="marquee-toggle" aria-pressed="false" aria-label="Pause announcement ticker">
-            <span class="marquee-toggle-icon" data-icon="pause" aria-hidden="true"></span>
-            <span class="marquee-toggle-label">Pause</span>
+        <button type="button" class="marquee-toggle-btn" id="marquee-toggle" aria-pressed="true" aria-label="Play announcement ticker">
+            <span class="marquee-toggle-icon" data-icon="play" aria-hidden="true"></span>
+            <span class="marquee-toggle-label">Play</span>
         </button>
     </aside>
 
@@ -127,6 +127,7 @@
                 </div>
             </div>
         </header>
+        <p id="gen21-operator-hint" class="motion-permission-hint">Select an operator to connect the engine or start motion.</p>
 
         <!-- Slush Hero Poster: Inflatable Blue Ribbon + Crushed Display Headline -->
         <section class="hero-section hero-compact" aria-label="Console title and engine connection">
@@ -283,7 +284,7 @@
                                 </div>
                             </div>
                             <div class="face-buttons">
-                                <div class="gamepad-btn btn-y" id="btn-vis-preset">PRESET <span>(Y)</span></div>
+                                <div class="gamepad-btn btn-y" id="btn-vis-preset">Preset <span>(Y)</span></div>
                                 <div class="gamepad-btn btn-x" id="btn-vis-reverse">REV <span>(X)</span></div>
                                 <div class="gamepad-btn btn-b" id="btn-vis-stop">STOP <span>(B)</span></div>
                                 <div class="gamepad-btn btn-a" id="btn-vis-start">START <span>(A)</span></div>

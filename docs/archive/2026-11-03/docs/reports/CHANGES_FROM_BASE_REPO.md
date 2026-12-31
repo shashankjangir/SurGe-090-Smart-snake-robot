@@ -29,8 +29,8 @@ Base (Flat Structure):
 └── templates/ & static/ (legacy styles)
 
 Current (Generational Modular Structure):
-├── generations/gen1-dynamixel/          # Dynamixel XL330 prototype (Raspberry Pi, U2D2, CAD, docs)
-├── generations/gen2-st3215/             # Planar ST3215 robot (CAD v1-v6, split bus, host/firmware tools)
+├── legacy/gen1-dynamixel/          # Dynamixel XL330 prototype (Raspberry Pi, U2D2, CAD, docs)
+├── legacy/gen2-st3215/             # Planar ST3215 robot (CAD v1-v6, split bus, host/firmware tools)
 ├── generations/gen3-experimental-3d/    # 3D spatial robot (10 alternating pitch/yaw joints, 3D gaits)
 │   ├── backend/             # Unified Flask/Socket.IO backend + `surge_control` package
 │   ├── cad/                 # Plate-chain and 3D motion connectors
@@ -102,8 +102,8 @@ Current (Generational Modular Structure):
 | **Path Follower** | `src/path_engine.py` | `backend/surge_control/path_engine.py` | Added segment projection & continuous pathing |
 | **Physics Simulation** | `src/simulation_interface.py` | `backend/simulation/` | PyBullet backend with URDF + WebGL frontend |
 | **Motor Interface** | `src/st3215_interface.py` | `backend/surge_control/hardware.py` | Rewritten with safety bounds and lease locking |
-| **Firmware** | `src/esp32_st3215/` | `generations/gen2-st3215/firmware/`, `platformio.ini` | Migrated to PlatformIO & structured protocol |
-| **CAD Files** | `3d_parts/` | `generations/gen1-dynamixel/cad/`, `generations/gen2-st3215/cad/`, `generations/gen3-experimental-3d/cad/` | Versioned across generations (v1 to v6) |
+| **Firmware** | `src/esp32_st3215/` | `legacy/gen2-st3215/firmware/`, `platformio.ini` | Migrated to PlatformIO & structured protocol |
+| **CAD Files** | `3d_parts/` | `legacy/gen1-dynamixel/cad/`, `legacy/gen2-st3215/cad/`, `generations/gen3-experimental-3d/cad/` | Versioned across generations (v1 to v6) |
 | **Documentation** | 10 Markdown docs | `docs/` (35+ technical guides & handoffs) | Added wiring v3, handoffs, and audit logs |
 | **Test Suites** | None (4 test scripts) | `tests/`, `generations/gen3-experimental-3d/tests/` | 110+ comprehensive automated tests |
 

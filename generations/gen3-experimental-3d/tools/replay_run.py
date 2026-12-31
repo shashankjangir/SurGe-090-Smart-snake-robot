@@ -1,6 +1,6 @@
 """Replay a logged hardware run in the simulator and compare servo tracking.
 
-Feeds the exact commands from runs/<name>.csv into PyBullet at the logged intervals,
+Feeds recorded joint commands into PyBullet at the logged intervals,
 then reports per joint how far feedback lags the command and the RMS tracking error,
 for the real robot and the simulator side by side. Run in the conda `surge` env:
 
@@ -10,7 +10,6 @@ for the real robot and the simulator side by side. Run in the conda `surge` env:
 Travel distance is not compared: the logs hold joint data only. Fill TRAVEL_TRIALS.md first.
 """
 import argparse
-import csv
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -22,18 +21,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from gait import COUNTS_PER_RADIAN, load_map
 from simulation import SERVO_DELAY, SimulationInterface
+from training.system_id import read_samples
 
 
-def load(csv_path):
+def load(manifest_path):
     """Ticks in order: (stage, elapsed, interval, {id: (command, feedback)})."""
     ticks = {}
-    with open(csv_path, newline='') as f:
-        for r in csv.DictReader(f):
-            if r['position_counts'] in ('', 'None'):
-                continue
-            key = float(r['elapsed_s'])
-            tick = ticks.setdefault(key, (r['stage'], key, float(r['interval_s']), {}))
-            tick[3][int(r['id'])] = (int(r['target_counts']), int(r['position_counts']))
+    for r in read_samples(manifest_path):
+        if r.get('position_counts') in (None, '', 'None') or r.get('target_counts') in (None, '', 'None'):
+            continue
+        key = float(r['elapsed_s'])
+        tick = ticks.setdefault(key, (r['stage'], key, float(r['interval_s']), {}))
+        tick[3][int(r['id'])] = (int(r['target_counts']), int(r['position_counts']))
     return list(ticks.values())
 
 
@@ -56,7 +55,7 @@ def replay(csv_path, delay=SERVO_DELAY):
     config = meta.get('joint_map') or {}
     if 'joints' not in config:  # early runs logged only speed; use the current map
         config = {**load_map(), **config}
-    ticks = load(csv_path)
+    ticks = load(Path(csv_path).with_suffix('.json'))
     if not ticks or not any(stage == 'motion' for stage, *_ in ticks):
         return None
     sim = SimulationInterface(config, headless=True, delay=delay)
@@ -105,7 +104,7 @@ def main(argv=None):
     p.add_argument('--all', action='store_true', help='Replay every hardware run in runs/')
     p.add_argument('--delay', type=float, default=SERVO_DELAY, help='Simulated command delay in seconds')
     args = p.parse_args(argv)
-    paths = sorted((ROOT / 'runs').glob('2026*.csv')) if args.all else args.runs
+    paths = sorted((ROOT / 'runs').glob('*.json')) if args.all else args.runs
     rows = []
     for path in paths:
         if path.with_suffix('.json').exists():

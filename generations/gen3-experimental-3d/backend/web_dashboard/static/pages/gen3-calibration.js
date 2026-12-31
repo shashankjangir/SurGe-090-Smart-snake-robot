@@ -3,6 +3,12 @@
 let currentConfig = null;
 let mapRevision = null;
 
+function updateCalibrationWarning() {
+  const warning = $('hardware-calibration-warning');
+  warning.hidden = currentConfig?.calibrated !== false || hardwareExecution() !== 'hardware';
+}
+$('hardware-dry-run').addEventListener('change', updateCalibrationWarning);
+
 // Calibration Map
 async function loadMap() {
   const data = await Gen3Records.loadCalibration();
@@ -14,9 +20,7 @@ async function loadMap() {
   $('tracking-timeout').value = data.tracking_timeout;
   $('calibrated-checkbox').checked = data.calibrated;
   renderJointControls(data);
-  $('calibration-state').textContent = data.calibrated
-    ? 'Saved map: CALIBRATED. Hardware gait trials permitted.'
-    : 'Saved map: NOT CALIBRATED. Hardware gait trials are blocked.';
+  updateCalibrationWarning();
 
   const tbody = $('joint-map-body');
   tbody.replaceChildren();
@@ -37,9 +41,9 @@ async function loadMap() {
           <option value="-1" ${joint.sign === -1 ? 'selected' : ''}>-1</option>
         </select>
       </td>
-      <td><input type="number" data-field="zero" aria-label="Joint ${joint.id} zero offset" value="${joint.zero}" min="796" max="3300" required></td>
-      <td><input type="number" data-field="min" aria-label="Joint ${joint.id} minimum encoder count" value="${joint.min}" min="796" max="3300" required></td>
-      <td><input type="number" data-field="max" aria-label="Joint ${joint.id} maximum encoder count" value="${joint.max}" min="796" max="3300" required></td>
+      <td><input type="number" data-field="zero" aria-label="Joint ${joint.id} zero offset" value="${joint.zero}" min="683" max="3413" required></td>
+      <td><input type="number" data-field="min" aria-label="Joint ${joint.id} minimum encoder count" value="${joint.min}" min="683" max="3413" required></td>
+      <td><input type="number" data-field="max" aria-label="Joint ${joint.id} maximum encoder count" value="${joint.max}" min="683" max="3413" required></td>
     `;
     tbody.append(tr);
   });
@@ -54,10 +58,6 @@ $('map-form')?.addEventListener('input', e => {
 
 $('map-form').onsubmit = e => {
   e.preventDefault();
-  if (!currentIsOperator) {
-    showError(new Error('Operator mode required to save calibration map.'));
-    return;
-  }
   action(async () => {
     const joints = [...$('joint-map-body').rows].map(row => {
       const obj = { id: Number(row.cells[1].textContent.trim()) };

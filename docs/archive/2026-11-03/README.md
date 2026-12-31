@@ -33,11 +33,11 @@ On 17 November 2026, local link targets were repaired for the current repository
 | `docs/README.md` | [Read snapshot](docs/README.md) |
 | `docs/reports/CHANGES_FROM_BASE_REPO.md` | [Read snapshot](docs/reports/CHANGES_FROM_BASE_REPO.md) |
 | `docs/REPOSITORY_LAYOUT.md` | [Read snapshot](docs/REPOSITORY_LAYOUT.md) |
-| `generations/gen2-st3215/README.md` | [Read snapshot](generations/gen2-st3215/README.md) |
+| `legacy/gen2-st3215/README.md` | [Read snapshot](generations/gen2-st3215/README.md) |
 | `generations/gen3-experimental-3d/backend/web_dashboard/README.md` | [Read snapshot](generations/gen3-experimental-3d/backend/web_dashboard/README.md) |
 | `generations/gen3-experimental-3d/README.md` | [Read snapshot](generations/gen3-experimental-3d/README.md) |
 | `README.md` | [Read snapshot](root/README.md) |
 
-| `generations/gen2-st3215/tests/README.md` | [Read snapshot](generations/gen2-st3215/tests/README.md) |
+| `legacy/gen2-st3215/tests/README.md` | [Read snapshot](generations/gen2-st3215/tests/README.md) |
 
 The [pre-update move manifest](docs/reorganization/moves.csv) also preserves the older mapping.

@@ -6,7 +6,7 @@ const select = {options: [], add(option) { this.options.push(option); }, addEven
 const loaded = [];
 const context = {window: {}, $: id => id === 'operate-spatial-preset' ? select : null,
   Option: function(label, value) { this.label = label; this.value = value; },
-  loadPresetToDraft: p => loaded.push(p)};
+  selectHardwarePreset: p => loaded.push(p)};
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('  const gait ='), source.indexOf('  const DEFAULT_PARAMS =')), context);
 vm.runInContext(source.slice(source.indexOf('  function initPresets() {'), source.indexOf("    const sel = $('sim-3d-preset');")) + '}', context);

@@ -1,0 +1,32 @@
+{
+  "weights": {
+    "kp_yaw": 0.3532,
+    "kd_yaw": 0.4309,
+    "kp_pitch": -0.0621,
+    "kd_pitch": -0.2535,
+    "k_roll_yaw": 0.0601,
+    "k_roll_pitch": -0.1344,
+    "k_pitch_att": 0.0853,
+    "k_amp_roll": -0.0333
+  },
+  "metrics": {
+    "score": 2.7770997600961334,
+    "passed": true,
+    "tests_passed": 6,
+    "mean_score": 2.8830439429952293,
+    "min_score": 2.580346277569242,
+    "valid": true,
+    "forward_m": 0.9087555372880088,
+    "lateral_m": 0.05455838985335193,
+    "lateral_drift_m": 0.05455838985335193,
+    "delta_yaw_deg": 0.4772730946501578,
+    "max_roll_deg": 1.2989136405814332,
+    "speed_ratio": 0.9463804027732817,
+    "width_m": 0.4860445410712658,
+    "torque_rms": 0.6751848821933021,
+    "mech_energy_j": 73.9874201276525,
+    "seconds": 8.0,
+    "regimes": 6,
+    "engine": "mujoco"
+  }
+}

@@ -2,7 +2,7 @@ const {readAsset} = require('./asset-source.cjs');
 const path = require('path');
 const assert = require('assert');
 
-console.log('Testing Operator Factor Confirmation & Warnings...');
+console.log('Testing Factor Confirmation & Warnings...');
 
 const htmlPath = path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/templates/pages/gen3.html');
 const jsPath = path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/static/pages/gen3-gait-settings.js');
@@ -16,7 +16,6 @@ const motionJs = readAsset(path.join(path.dirname(jsPath), 'gen3-motion.js'));
 const requiredIds = [
   'factor-confirm-modal',
   'factor-confirm-title',
-  'factor-confirm-operator',
   'factor-confirm-list',
   'factor-confirm-proceed',
   'factor-confirm-cancel',
@@ -37,10 +36,10 @@ assert(js.includes('mechanical stress'), 'Mechanical stress warning missing');
 assert(js.includes('current draw'), 'Current draw warning missing');
 console.log('  PASS: PARAMETER_METADATA with explicit speed of counts and stress warnings verified');
 
-// 3. Verify confirmParameterChanges function exists and validates operator
+// 3. Verify confirmParameterChanges function exists
 assert(js.includes('function confirmParameterChanges('), 'confirmParameterChanges function missing');
-assert(js.includes('Operator mode required'), 'Operator mode check missing from confirmParameterChanges');
-console.log('  PASS: confirmParameterChanges with operator guard verified');
+assert(!js.includes('Operator mode required'), 'Confirmation should work without login');
+console.log('  PASS: confirmParameterChanges verified');
 
 // 4. Verify live apply, map-form, and gait-form integrate confirmParameterChanges
 assert(js.includes('confirmParameterChanges(changes, \'Confirm Live Parameter Update\')'), 'Live apply confirmation missing');

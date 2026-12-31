@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SURGE 090 generation switch preview</title>
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="assets/three-r128.min.js"></script>
+  <script defer src="assets/model.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <main class="dashboard" aria-label="Static dashboard preview">
+    <img id="dashboard-image" src="assets/gen21.png" alt="Gen 2.1 dashboard screenshot">
+  </main>
+
+  <section class="controls" aria-labelledby="preview-heading">
+    <div class="preview-label">
+      <span class="badge">Preview only</span>
+      <h1 id="preview-heading">Generation switch</h1>
+      <p id="preview-status" role="status">Showing Gen 2.1</p>
+    </div>
+    <div class="actions">
+      <button type="button" data-destination="gen3">Gen 2.1 → Gen 3</button>
+      <button type="button" data-destination="gen21">Gen 3 → Gen 2.1</button>
+      <label class="slow"><input type="checkbox" id="slow"> ½ speed</label>
+    </div>
+  </section>
+
+  <dialog id="stage" aria-labelledby="stage-status">
+    <div class="scene" id="scene" aria-hidden="true"></div>
+    <div class="blackout" aria-hidden="true"></div>
+    <p id="stage-status" role="status"></p>
+  </dialog>
+</body>
+</html>

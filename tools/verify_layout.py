@@ -8,13 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify(root=ROOT):
-    for name in ('gen1-dynamixel', 'gen2-st3215', 'gen3-experimental-3d'):
-        assert (root / 'generations' / name / 'README.md').is_file(), name
-        legacy = root / name
-        if name == 'gen3-experimental-3d' and legacy.is_dir():
-            assert {path.name for path in legacy.iterdir()} <= {'cad'}, 'Root Gen 3 folder may contain only the CAD prototype'
-        else:
-            assert not legacy.exists(), f'Duplicate old generation path: {name}'
+    assert (root / 'generations/gen3-experimental-3d/README.md').is_file()
+    # Gen 1 and Gen 2 are locked in legacy/; only their presence is checked.
+    for name in ('gen1-dynamixel', 'gen2-st3215'):
+        assert (root / 'legacy' / name).is_dir(), name
+        assert not (root / 'generations' / name).exists(), f'{name} belongs in legacy/'
+    assert not (root / 'gen3-experimental-3d').exists(), 'Gen 3 belongs in generations/'
     for name in ('docs/GEN3_HANDOFF.md', 'docs/REPOSITORY_LAYOUT.md',
                  'docs/reorganization/moves.csv', 'platformio.ini',
                  'generations/gen3-experimental-3d/joint_map.json'):
@@ -22,7 +21,7 @@ def verify(root=ROOT):
     config = configparser.ConfigParser()
     config.read(root / 'platformio.ini')
     firmware = config['platformio']['src_dir']
-    assert firmware == 'generations/gen2-st3215/firmware', firmware
+    assert firmware == 'generations/gen3-experimental-3d/firmware', firmware
     assert (root / firmware / 'receiver_gen2_1/receiver_gen2_1.cpp').is_file()
     assert (root / firmware / 'transmitter_gen2_1/transmitter_gen2_1.cpp').is_file()
     with (root / 'docs/reorganization/moves.csv').open(encoding='utf-8', newline='') as stream:

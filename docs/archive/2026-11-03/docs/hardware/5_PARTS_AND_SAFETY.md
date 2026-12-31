@@ -5,7 +5,7 @@
 Current hardware for the Gen 2 robot. Source of truth for the full BOM and budget:
 [`hardware/Updated_Hardware_Inventory.md`](Updated_Hardware_Inventory.md).
 Wiring: [`4_WIRING_DIAGRAM.md`](4_WIRING_DIAGRAM.md). Gen 1 (Dynamixel XL330) parts and safety notes are kept in
-[`../gen1-dynamixel/docs/parts_and_safety.md`](../../../../../generations/gen1-dynamixel/docs/parts_and_safety.md) — that hardware is no longer in use.
+[`../gen1-dynamixel/docs/parts_and_safety.md`](../../../../../legacy/gen1-dynamixel/docs/parts_and_safety.md) — that hardware is no longer in use.
 
 ## Parts on hand
 

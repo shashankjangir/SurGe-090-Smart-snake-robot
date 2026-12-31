@@ -13,10 +13,10 @@ import zlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from flask import Flask, jsonify, request, render_template, send_from_directory, abort, g
+from flask import Flask, jsonify, request, render_template, send_from_directory, g
 from gait import GAIT_ANGLE_LIMIT_DEG
 from surge_control.runtime import ControlRuntime
-from surge_control.gen3 import Gen3Control, runner
+from surge_control.gen3 import Gen3Control
 
 
 import os
@@ -165,7 +165,7 @@ def create_app(runtime=None):
 
     @app.get('/gen3')
     def gen3_page():
-        return render_template('gen3.html', gait_angle_limit=GAIT_ANGLE_LIMIT_DEG)
+        return render_template('pages/gen3.html', gait_angle_limit=GAIT_ANGLE_LIMIT_DEG)
 
     @app.get('/api/gen3/status')
     def gen3_status():
@@ -431,16 +431,7 @@ def create_app(runtime=None):
 
     @app.post('/api/gen3/firmware/upload')
     def gen3_firmware_upload():
-        data = request.get_json() or {}
-        if not data.get('confirm_board') or not data.get('confirm_power') or not data.get('confirm_risk'):
-            raise ValueError("All safety confirmation checkboxes must be verified before upload")
-        env = data.get('env')
-        port = data.get('port')
-        with control.lock:
-            if gen3.state['busy']:
-                raise RuntimeError("Stop active motion before uploading firmware")
-            raise ValueError('Firmware upload is unavailable; no board will be flashed. Use the documented owner-operated upload procedure.')
-        return jsonify(success=True)
+        raise ValueError('Firmware upload is unavailable; no board will be flashed. Use the documented owner-operated upload procedure.')
 
     @app.get('/api/gen3/firmware/status')
     def gen3_firmware_status():
@@ -477,7 +468,7 @@ def create_app(runtime=None):
 
     @app.get('/phone')
     def phone_page():
-        return render_template('phone.html')
+        return render_template('pages/phone.html')
 
     @app.get('/api/phone/link')
     def phone_link():
@@ -528,12 +519,12 @@ def create_app(runtime=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("pages/index.html")
 
     @app.get("/3d")
     @app.get("/3d_viewer")
     def viewer():
-        return render_template("3d_viewer.html", embedded=request.args.get("embedded") == "1")
+        return render_template("pages/3d_viewer.html", embedded=request.args.get("embedded") == "1")
 
     @app.post("/api/connect")
     def connect():

@@ -10,11 +10,11 @@ window.SurgeBattery = (() => {
     const level = fresh ? (percent <= 20 ? 'low' : percent <= 50 ? 'medium' : 'high') : 'unavailable';
     const text = fresh ? `${percent}%` : valid && sample.state === 'stale' ? 'Stale' : 'N/A';
     const details = valid
-      ? `${sample.voltage.toFixed(2)} V average · ${sample.sample_count} servos · sampled ${Math.round(sample.age_s)}s ago.`
+      ? `${sample.voltage.toFixed(2)} V, lowest of ${sample.sample_count} motors · sampled ${Math.round(sample.age_s)}s ago.`
       : 'No valid voltage feedback.';
     const hint = fresh ? (percent <= 20 ? 'Recharge soon.' : 'Voltage-based reserve estimate; not measured remaining mAh.')
-      : 'Open Gen 3 Hardware as Operator for automatic stopped diagnostics. Voltage sampling pauses during motion.';
-    const description = `${text} battery reserve. 2200 mAh 3S LiPo. ${details} ${hint} 12.6 V = 100%; 11.1 V = recharge.`;
+      : 'Open Hardware for automatic checks while stopped. During motion it needs the newest robot firmware.';
+    const description = `${text} battery reserve. 3S LiPo motor batteries. ${details} ${hint} 12.6 V = 100%; 11.1 V = recharge.`;
     const key = `${level}|${description}`;
     if (key === previous) return;
     previous = key;

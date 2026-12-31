@@ -44,7 +44,7 @@ let metricsRefreshInFlight = false;
 let metricsRefreshDelay = 3000;
 
 async function refreshHardwareMetrics(state) {
-  if (document.hidden || !currentIsOperator || pendingAction || state.busy || state.firmware?.is_busy ||
+  if (document.hidden || pendingAction || state.busy || state.firmware?.is_busy ||
       $('tab-operate').getAttribute('aria-selected') !== 'true' || !$('port').value ||
       metricsRefreshInFlight || Date.now() - metricsRefreshAt < metricsRefreshDelay) return;
   metricsRefreshInFlight = true;
@@ -52,9 +52,11 @@ async function refreshHardwareMetrics(state) {
   try {
     await api('metrics', {port: $('port').value});
     metricsRefreshDelay = 3000;
+    $('bus-refresh-status').classList?.remove('is-error');
     $('bus-refresh-status').textContent = 'Automatic refresh · every 3 s while stopped';
   } catch (err) {
     metricsRefreshDelay = 15000;
+    $('bus-refresh-status').classList?.add('is-error');
     $('bus-refresh-status').textContent = `Automatic refresh failed: ${err.message}`;
   } finally {
     metricsRefreshAt = Date.now();

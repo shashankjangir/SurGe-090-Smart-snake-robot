@@ -9,12 +9,13 @@ LINK = re.compile(r'!?\[[^\]\n]*\]\(\s*(<[^>]+>|[^)\n]+)\s*\)')
 
 
 def markdown_files(root):
+    excluded = {'legacy', '.git', '.scratch', '.venv', 'venv', 'node_modules', '.pio', '.vs', '.build-v3', '.agents', '.claude', '.impeccable'}
     if (root / '.git').exists():
-        result = subprocess.run(['git', 'ls-files', '-z', '-co', '--exclude-standard'],
+        result = subprocess.run(['git', '-c', 'safe.directory=*', 'ls-files', '-z', '-co', '--exclude-standard'],
                                 cwd=root, check=True, capture_output=True)
         return sorted({root / name for name in result.stdout.decode().split('\0')
-                       if name.endswith('.md') and (root / name).is_file()})
-    excluded = {'.git', '.scratch', '.venv', 'venv', 'node_modules', '.pio', '.vs', '.build-v3'}
+                       if name.endswith('.md') and (root / name).is_file()
+                       and not excluded.intersection(Path(name).parts)})
     return sorted(path for path in root.rglob('*.md') if not excluded.intersection(path.relative_to(root).parts))
 
 

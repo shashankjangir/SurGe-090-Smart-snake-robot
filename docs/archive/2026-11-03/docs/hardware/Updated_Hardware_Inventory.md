@@ -4,7 +4,7 @@
 
 **Date Updated:** 24 September 2026 (power design → split bus v3, firmware → `robot_esp32_v2`)\
 **Status:** Phase 3 (Fabrication & Assembly)\
-**Generation:** Gen 2 — Waveshare ST3215 (Gen 1 Dynamixel XL330 hardware is gone — see [`gen1-dynamixel/`](../../../../../generations/gen1-dynamixel) for historical record)
+**Generation:** Gen 2 — Waveshare ST3215 (Gen 1 Dynamixel XL330 hardware is gone — see [`gen1-dynamixel/`](../../../../../legacy/gen1-dynamixel) for historical record)
 
 ---
 
@@ -62,7 +62,7 @@
   - I²C interface, default address **0x68**
   - GPIO 21 SDA, GPIO 22 SCL on robot ESP32
   - 6-axis: 3-axis accelerometer + 3-axis gyroscope
-  - Code reference: `Config.IMU_I2C_ADDR`, `Config.IMU_SDA_GPIO`, `Config.IMU_SCL_GPIO` in [`gen2-st3215/src/robot_config.py`](../../../../../generations/gen2-st3215/src/robot_config.py)
+  - Code reference: `Config.IMU_I2C_ADDR`, `Config.IMU_SDA_GPIO`, `Config.IMU_SCL_GPIO` in [`gen2-st3215/src/robot_config.py`](../../../../../legacy/gen2-st3215/src/robot_config.py)
 
 ### Compute
 - [x] **Raspberry Pi 5, 8GB RAM** (base station, not onboard robot)
@@ -75,7 +75,7 @@
 
 ## Firmware Status
 
-All firmware exists in [`gen2-st3215/firmware/`](../../../../../generations/gen2-st3215/firmware). Built with **PlatformIO** from the repo root (`platformio.ini`, board `esp32dev`).
+All firmware exists in [`gen2-st3215/firmware/`](../../../../../legacy/gen2-st3215/firmware). Built with **PlatformIO** from the repo root (`platformio.ini`, board `esp32dev`).
 
 | Sketch | Target | Function | Status |
 |---|---|---|---|
@@ -312,4 +312,4 @@ commanded by the assistant during that work unless stated.
   *PROTOTYPE fit and load validation required*.
 - Holders and plates are in `cad/plate chains/`.
 - Design brief: `docs/research/GEN3_WAVESHARE_HARDWARE_RESEARCH.md`.
-- `generations/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
+- `legacy/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.

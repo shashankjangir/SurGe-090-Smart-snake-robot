@@ -1,6 +1,6 @@
 # How I run the robot
 
-I run the commands below from the repository root. The [setup guide](../START_HERE.md) covers installation and login. The [hardware page](../hardware/README.md) records the real setup and saved calibration.
+I run the commands below from the repository root. The [setup guide](../START_HERE.md) covers installation and startup. The [hardware page](../hardware/README.md) records the real setup and saved calibration.
 
 ## Start with simulation
 
@@ -8,7 +8,13 @@ I run the commands below from the repository root. The [setup guide](../START_HE
 conda run --no-capture-output -n surge python generations/gen3-experimental-3d/backend/web_dashboard/web_app.py
 ```
 
-Open / for Gen 2.1 or /gen3 for Gen 3 on localhost port 5000. Log in, choose Simulation, review its settings and connect its engine. Gen 2.1 uses SIM. Gen 3 uses PyBullet and its own route controls. Stop and disconnect before switching workspaces.
+Open http://localhost:5000 for Gen 3. Choose Simulation, review its settings and connect its engine. Stop and disconnect before switching workspaces.
+
+Gen 2.1 is a separate website with its own command. Open http://localhost:5003 after starting it:
+
+```powershell
+conda run --no-capture-output -n surge python legacy/gen2-st3215/backend/web_dashboard/web_app.py
+```
 
 For Gen 3, Hardware initially selects Dry run. Leaving it selected gives a mathematical preview. It does not provide real encoder readings. Clearing it makes the physical trial path available with its existing confirmation.
 
@@ -38,7 +44,7 @@ For stopped bus diagnostics, the receiver's D command reports register, torque, 
 
 ## Automatic bus metrics and battery
 
-Gen 3 Hardware refreshes stopped telemetry and diagnostics automatically every three seconds while the tab is visible, an Operator is logged in and a transmitter port is selected. Requests use the existing handshake and Stop/torque-off connection, never RUN or position targets. Failed requests retry after 15 seconds. Viewer, hidden tabs, Simulation, motion jobs and firmware jobs do not initiate these reads.
+Gen 3 Hardware refreshes stopped telemetry and diagnostics automatically every three seconds while the tab is visible and a transmitter port is selected. Requests use the existing handshake and Stop/torque-off connection, never RUN or position targets. Failed requests retry after 15 seconds. Hidden tabs, Simulation, motion jobs and firmware jobs do not initiate these reads.
 
 Latency measures the telemetry round trip; idle telemetry rate measures the interval between samples, so its first value arrives after the second sample. Tracking reads **Idle · torque off** while stopped because no target is commanded. During hardware motion these three values use the active run's feedback. Voltage, temperature and battery stay on the last stopped diagnostic sample during motion. The installed receiver refuses armed diagnostics. The battery indicator becomes stale after 30 seconds. The optional automatic-refresh helper line is hidden by the dashboard CSS.
 
@@ -46,7 +52,7 @@ The owner-reported battery is a **2200 mAh 3S LiPo**. Its reserve percentage use
 
 ## Save a hand-positioned shape
 
-In Gen 3 Hardware, open Per-Joint Control and log in as Operator. Select the transmitter port (COM8 in the 3 November two-board USB setup; verify the current port).
+In Gen 3 Hardware, open the Joints card, choose Pose, then open Teach a pose by hand. Select the transmitter port (COM8 in the 3 November two-board USB setup; verify the current port).
 
 1. Press **STOP / torque off** and confirm release before handling the joints. Support the body so it cannot fall when torque is off.
 2. With servo power connected, gently arrange the snake by hand within its calibrated limits. Do not force a joint.
@@ -70,16 +76,16 @@ The CLI bounds jogs to 57 counts in either direction and uses its commissioning 
 
 Centering requires the selected output to be mechanically free and uses the CLI's --free-shaft confirmation. I check --help before that operation. Aligning the full chain can also move it. None of these commands should be used as a substitute for checking physical clearance.
 
-The saved map has neutral 2048, bounds 796–3300 (±110°), speed 2144, tracking error 492 and timeout 0.5 seconds. Pitch ID 1 is positive. Pitch IDs 3/5/7/9/11 are negative and all yaw signs are positive. Shared gait yaw and pitch amplitudes are limited to 0–90° and shared bias to ±90° before per-joint checks. Joint travel limits remain separate. Changing a map field requires a real calibration decision.
+The saved map has neutral 2048, bounds 683–3413 (±120°), speed 3000, tracking error 492 and timeout 0.5 seconds. Pitch ID 1 is positive. Pitch IDs 3/5/7/9/11 are negative and all yaw signs are positive. Shared gait yaw and pitch amplitudes are limited to 0–120° and shared bias to ±120° before per-joint checks. Joint travel limits remain separate. Changing a map field requires a real calibration decision.
 
 ## Planar Gen 2.1 bench launcher
 
 The three older launchers have been replaced by one:
 
 ```powershell
-python generations/gen2-st3215/tools/bench_gen2_1.py align --port COM8
-python generations/gen2-st3215/tools/bench_gen2_1.py sine --port COM8 --duration 10
-python generations/gen2-st3215/tools/bench_gen2_1.py spiral --port COM8 --duration 10
+python legacy/gen2-st3215/tools/bench_gen2_1.py align --port COM8
+python legacy/gen2-st3215/tools/bench_gen2_1.py sine --port COM8 --duration 10
+python legacy/gen2-st3215/tools/bench_gen2_1.py spiral --port COM8 --duration 10
 ```
 
 These commands physically move the planar robot. They are not the alternating-axis Gen 3 gait runner. All three first require two consecutive encoder samples with every motor within 30 counts of centre. Alignment timeout raises a fault. The sine waveform uses speed 1500 and the spiral uses 300; disconnect cleanup requests torque-off.
@@ -95,9 +101,9 @@ The older standalone desktop commands are archived because their shared/desktop-
 Added 3 November 2026; tested in a browser only, not yet with a real phone or with the robot moving.
 
 1. Put the laptop and phone on the same Wi-Fi. Start the dashboard so it listens on that network: `python generations/gen3-experimental-3d/backend/web_dashboard/web_app.py --host 0.0.0.0 --port 5000` (or the `dashboard-phone` launch entry). Windows may ask to allow Python through the firewall; allow it on private networks.
-2. On the laptop, open `http://localhost:5000/gen3`, log in as operator and find the controller card. It shows a `Phone controller:` link with a pairing key. The key changes on every server restart.
+2. On the laptop, open `http://localhost:5000` and find the controller card. It shows a `Phone controller:` link with a pairing key. The key changes on every server restart. Use `localhost` on the laptop: other devices can view, act as the paired controller and press Stop, but every other command from them is refused.
 3. Open that link on the phone. Turning the phone sideways gives the gamepad layout; the corner button switches to full screen.
 4. Click **Enable Controller** on the laptop and keep that page focused. The phone acts as a standard gamepad, so all the usual rules apply. **HOLD** is LB: keep a thumb on it. Sliding up from where you touched sets RT throttle. **A** starts, **B/Stop** stops, **X** reverses, **Y** changes shape, the D-pad sets yaw/pitch amplitude, and the small stick moves the head in inspection mode.
 5. Letting go of HOLD stops the robot. So do Stop, locking the phone or switching apps, and losing Wi-Fi for more than 0.3 s. Hardware starts still need the confirmation on the laptop while HOLD is held.
 
-The link uses plain HTTP on the local network. Anyone with the key can send controller input, but input only matters while the laptop operator has Enable Controller on. Operator login stays laptop-only.
+The link uses plain HTTP on the local network. Anyone with the key can send controller input, but input only matters while the laptop has Enable Controller on.

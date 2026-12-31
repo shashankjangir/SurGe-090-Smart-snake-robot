@@ -4,12 +4,12 @@
 const RUNS_VISIBLE = 3;
 const annotationDrafts = new Map();
 let runsLoadVersion = 0;
-function updateRunVisibility() {
+function updateRunVisibility(loadedCount) {
   const rows = Array.from($('runs-table-body').children);
   rows.forEach(row => { row.hidden = false; });
   const n = rows.length;
-  $('runs-visible-count').textContent = !n ? 'No runs in this workspace.'
-    : n > RUNS_VISIBLE ? `${n} runs · scroll the table for older runs` : `${n} ${n === 1 ? 'run' : 'runs'}`;
+  const total = loadedCount ?? n;
+  $('runs-visible-count').textContent = `${n} of ${total} loaded runs${n > RUNS_VISIBLE ? ' · scroll for more' : ''}`;
   if (typeof sizeRunsTable === 'function') sizeRunsTable();
 }
 function sizeRunsTable() {
@@ -31,7 +31,9 @@ function sizeRunsTable() {
 // Fade the bottom edge while older runs sit below the visible three.
 function updateRunsTableEnds() {
   const box = $('runs-table-body')?.closest?.('.table-scroll');
-  if (box) box.classList.toggle('has-more-below', box.scrollTop + box.clientHeight < box.scrollHeight - 2);
+  if (!box) return;
+  box.classList.toggle('has-more-above', box.scrollTop > 2);
+  box.classList.toggle('has-more-below', box.scrollTop + box.clientHeight < box.scrollHeight - 2);
 }
 document.addEventListener('DOMContentLoaded', () => {
   const box = $('runs-table-body')?.closest?.('.table-scroll');
@@ -41,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 async function loadRuns() {
   const version = ++runsLoadVersion;
-  const data = await Gen3Records.loadRuns();
+  const data = await Gen3Records.loadRuns($('runs-workspace-filter').value);
   if (version !== runsLoadVersion) return;
   const tbody = $('runs-table-body');
   const openAnnotations = new Set(Array.from(tbody.children)
@@ -61,7 +63,7 @@ async function loadRuns() {
     if ($('runs-dur-val')) updateRollingNumber($('runs-dur-val'), avgDur, { precision: 1 });
   }
 
-  (data.runs || []).filter(r => $('runs-workspace-filter').value === 'all' || r.execution === $('runs-workspace-filter').value).forEach(r => {
+  runsList.forEach(r => {
     const tr = document.createElement('tr');
     tr.dataset.runId = r.run_id;
     const dateStr = new Date(r.timestamp * 1000).toLocaleString();
@@ -71,10 +73,10 @@ async function loadRuns() {
       <td>${dateStr}</td>
       <td>${r.mode}</td>
       <td><span class="status-chip">${escapeHTML(r.execution === 'simulation' ? 'Simulation' : r.execution === 'hardware' ? 'Hardware' : 'Dry run')}</span></td>
-      <td>${r.duration ?? '—'}s</td>
+      <td>${r.duration != null ? `${r.duration}s` : '—'}</td>
       <td>${r.speed ?? '—'}</td>
       <td>
-        ${r.has_csv ? `<a href="/api/gen3/log/${r.run_id}.csv" class="btn-sm">CSV</a>` : ''}
+        ${r.has_samples || r.has_csv ? `<a href="/api/gen3/runs/${r.run_id}/samples" class="btn-sm">Telemetry JSON</a>` : ''}
         <a href="/api/gen3/log/${r.run_id}.json" class="btn-sm">JSON</a>
       </td>
       <td>
@@ -106,7 +108,6 @@ async function loadRuns() {
         notes: tr.querySelector('.ann-notes').value
       });
     };
-    tr.querySelector('.btn-save-ann').disabled = !currentIsOperator;
     tr.querySelector('.btn-save-ann').onclick = () => action(async () => {
       const savedDraft = annotationDrafts.get(r.run_id);
       const disp = tr.querySelector('.ann-disp').value;
@@ -118,6 +119,7 @@ async function loadRuns() {
         notes: notes
       });
       if (annotationDrafts.get(r.run_id) === savedDraft) annotationDrafts.delete(r.run_id);
+      window.SurgeGen3Effects?.toast('Saved run notes.');
       await loadRuns();
     });
 
@@ -127,6 +129,8 @@ async function loadRuns() {
       const degrees = value => value * 180 / Math.PI;
       const draft = {yaw: degrees(full.values[0]), pitch: degrees(full.values[1]), bias: degrees(full.values[2]),
         frequency: full.values[3], lag: degrees(full.values[4]), offset: degrees(full.values[5]),
+        pitch_freq_ratio: full.pitch_freq_ratio ?? 1,
+        ...(full.motion_preset ? {motion_preset: full.motion_preset} : {}),
         ...(full.joint_map?.speed ? {speed: full.joint_map.speed} : {}),
         ...(full.duration ? {duration: full.duration} : {}), ...(full.ramp ? {ramp: full.ramp} : {})};
       if (workspace === 'simulation') {
@@ -138,7 +142,7 @@ async function loadRuns() {
 
     tbody.append(tr);
   });
-  updateRunVisibility();
+  updateRunVisibility(totalTrials);
 }
 
 $('runs-workspace-filter').onchange = () => { loadRuns().catch(showError); };

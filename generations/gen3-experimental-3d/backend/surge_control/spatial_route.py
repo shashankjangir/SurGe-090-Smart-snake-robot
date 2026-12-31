@@ -53,7 +53,8 @@ class SpatialRoute:
         self.last_position = list(position)
         if not self.trace or math.dist(position, self.trace[-1]) >= .01:
             self.trace.append(list(position))
-            self.trace = self.trace[-10000:]
+            if len(self.trace) > 10000:
+                del self.trace[0]
         dt = .05 if self.last_t is None else max(.001, min(.1, t - self.last_t))
         self.last_t = t
         points = self.engine.checkpoints
@@ -91,9 +92,14 @@ class SpatialRoute:
                     result[sid] + joint['sign'] * self.bias * scale * (4096 / (2 * math.pi)))))
         return result
 
-    def snapshot(self):
+    def target(self):
+        points = self.engine.checkpoints
+        return list(points[self.index]) if self.index < len(points) else None
+
+    def snapshot(self, recent_limit=None):
         distances = self.engine.distances
-        return dict(target_path=self.path, actual_path=list(self.trace), state=self.state,
+        trace = list(self.trace) if recent_limit is None else self.trace[-recent_limit:]
+        return dict(target_path=self.path, actual_path=trace, state=self.state,
                     progress=distances[self.index - 1] / distances[-1] if self.index else 0.,
                     target=list(self.engine.checkpoints[self.index]) if self.index < len(distances) else None,
                     error_m=self.error, steering_deg=math.degrees(self.bias),

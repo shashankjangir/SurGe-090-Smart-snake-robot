@@ -4,7 +4,7 @@ const vm = require('vm');
 const path = require('path');
 
 const source = readAsset(path.join(__dirname, '../../gen3-experimental-3d/backend/web_dashboard/static/pages/gen3-status.js'), 'utf8');
-const pollSource = source.slice(source.indexOf('async function poll()'), source.indexOf('async function pollSystemStats()'));
+const pollSource = source.slice(source.indexOf('let statusRequest = null;'), source.indexOf('async function pollSystemStats()'));
 const elements = {};
 function element(id) {
   return elements[id] ||= { value: '', textContent: '', innerHTML: '', hidden: false, disabled: false, className: '', dataset: {}, classList: { add() {}, toggle() {}, remove() {} } };
@@ -22,10 +22,11 @@ const context = {
   },
   document: { getElementById: element, querySelector: () => element('timers'), querySelectorAll: () => jobs },
   showError: error => { element('error').textContent = error ? error.message : ''; },
-  formatRunTime: () => '00:00', checkDraftDifferences() {}, currentIsOperator: true,
+  formatRunTime: () => '00:00', checkDraftDifferences() {}, 
   refreshHardwareMetrics: async () => {}, capturedPose: null,
   pendingAction: false, currentConfig: null, currentRunId: null, appliedSettings: null,
   lastKnownOperator: undefined, statusOnline: true, JOINT_COUNT: 12, Date, Math, Boolean, Error,
+  AbortController, AbortSignal, setTimeout: () => 0,
 };
 vm.createContext(context);
 context.window = {};
@@ -35,7 +36,7 @@ context.MotionState = context.window.MotionState;
 const hardware = readAsset('generations/gen3-experimental-3d/backend/web_dashboard/static/pages/gen3-hardware.js');
 vm.runInContext(hardware.slice(hardware.indexOf('function renderBusMetrics('), hardware.indexOf('function renderDiagnostics(')), context);
 // Telemetry table helpers sit just above poll().
-vm.runInContext(source.slice(source.indexOf('function countsToDegrees('), source.indexOf('async function poll()')), context);
+vm.runInContext(source.slice(source.indexOf('function countsToDegrees('), source.indexOf('let statusRequest = null;')), context);
 vm.runInContext(pollSource, context);
 (async () => {
   await context.poll();
@@ -50,11 +51,6 @@ vm.runInContext(pollSource, context);
   assert.equal(element('status').textContent, 'idle', element('error').textContent);
   assert.equal(element('feedback-age').textContent, 'Feedback: not sampled');
   assert(!jobs[0].disabled && !element('btn-start').disabled);
-  context.currentIsOperator = false;
-  await context.poll();
-  assert(jobs[0].disabled && element('btn-start').disabled, 'polling must not re-enable viewer jobs');
-  assert(!element('floating-stop-btn').disabled);
-  context.currentIsOperator = true;
   assert.equal(element('error').textContent, '');
   state = { ...state, busy: true, status: 'Starting', active_settings: {} };
   await context.poll();

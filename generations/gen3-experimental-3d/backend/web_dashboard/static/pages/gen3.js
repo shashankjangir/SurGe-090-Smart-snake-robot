@@ -11,7 +11,6 @@ document.addEventListener('change', event => {
   }
 });
 
-let session = null;
 let pendingAction = false;
 let appliedSettings = null;
 let currentRunId = null;
@@ -43,6 +42,7 @@ async function action(callback) {
   pendingAction = true;
   showError(null);
   document.querySelectorAll('.job').forEach(btn => btn.disabled = true);
+  if (typeof renderMotionDock === 'function') renderMotionDock();
   try {
     await callback();
   } catch (err) {
@@ -60,6 +60,7 @@ window.addEventListener('resize', () => {
   for (const pill of document.querySelectorAll('.animated-bg-pill')) pill.style.transition = 'none';
   tabNavAnimated?.sync();
   modeTogglesAnimated?.sync();
+  if (typeof jointViewsAnimated !== 'undefined') jointViewsAnimated?.sync();
   requestAnimationFrame(() => {
     for (const pill of document.querySelectorAll('.animated-bg-pill')) pill.style.transition = '';
   });
@@ -141,6 +142,7 @@ function initAnimatedBackground(container, options = {}) {
 
 const consoleTabs = Array.from(document.querySelectorAll('.tab-btn'));
 function selectTab(index, focus = true) {
+  const previous = consoleTabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true');
   consoleTabs.forEach((tab, i) => {
     const isTarget = i === index;
     tab.tabIndex = isTarget ? 0 : -1;
@@ -157,11 +159,14 @@ function selectTab(index, focus = true) {
   });
   if (consoleTabs[index]) {
     const panelId = consoleTabs[index].getAttribute('aria-controls');
+    // Setting the hash below selects the same tab again, so compare before animating.
+    if (previous !== index) window.SurgeGen3Effects?.tabChanged($(panelId), index > previous ? 'next' : 'previous');
     if (panelId === 'panel-runs') loadRuns().catch(showError);
     if (window.location) window.location.hash = panelId;
     if (focus && typeof consoleTabs[index].focus === 'function') consoleTabs[index].focus();
   }
   if (tabNavAnimated) tabNavAnimated.sync();
+  if (typeof renderMotionDock === 'function') renderMotionDock();
 }
 
 consoleTabs.forEach((btn, index) => {

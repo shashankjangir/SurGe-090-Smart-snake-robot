@@ -140,7 +140,8 @@ class ManualController:
 
     def feedback(self, rows, limit, dt):
         valid = list(rows.values())
-        if len(valid) != 10 or any(not row.get('valid') or not all(
+        # Both interfaces return a row for every motor (10 on Gen 2.1, 12 on Gen 3), so empty = stale.
+        if not valid or any(not row.get('valid') or not all(
                 isinstance(row.get(k), (int, float)) and math.isfinite(row[k]) for k in ('position', 'target')) for row in valid):
             desired, reason = .25, 'Incomplete feedback'
         else:

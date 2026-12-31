@@ -39,7 +39,7 @@ class SteeringModelTests(unittest.TestCase):
         offsets = joint_offsets(CONFIG['joints'])
         ordered = [offsets[j['id']] for j in CONFIG['joints']]
         self.assertEqual(ordered, sorted(ordered))
-        self.assertAlmostEqual(ordered[1] - ordered[0], .0584, places=3)
+        self.assertAlmostEqual(ordered[1] - ordered[0], .106, places=3)
 
     def test_left_turn_starts_at_the_head_and_travels_down_the_body(self):
         s = steering()
@@ -185,7 +185,9 @@ class PyBulletSteeringTests(unittest.TestCase):
         m.attach_steering(config['joints'], joint_offsets(config['joints']))
         gen.manual = m
         sim = SimulationInterface(config, None, .25, headless=True)
-        sim.connect(); sim.start()
+        sim.connect()
+        # This steering needs directional grip (wheels or scales); on equal grip the wave cannot turn the body.
+        sim.reset(anisotropic_x=.1); sim.start()
         self.addCleanup(sim.disconnect)
         t, n, out = 0., 0, []
         for seconds, x, y in script:

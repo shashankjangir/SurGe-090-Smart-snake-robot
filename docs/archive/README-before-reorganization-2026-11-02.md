@@ -74,10 +74,10 @@ The CAD and experimental scripts are in [gen3-experimental-3d](../../generations
 It is still in development, with successful small pitch-wave hardware trials and
 Gen 2 as the earlier working reference. Current commissioning status is above.
 
-![The assembled Gen 2 snake robot](../../generations/gen2-st3215/media/20260925_164442.jpg)
+![The assembled Gen 2 snake robot](../../legacy/gen2-st3215/media/20260925_164442.jpg)
 
-[More prototype photos](../../generations/gen2-st3215/media/README.md) ·
-[Gen 2 hardware and control](../../generations/gen2-st3215/README.md) ·
+[More prototype photos](../../legacy/gen2-st3215/media/README.md) ·
+[Gen 2 hardware and control](../../legacy/gen2-st3215/README.md) ·
 [Gen 3 development](../../generations/gen3-experimental-3d/README.md)
 
 
@@ -93,7 +93,7 @@ that hardware and began printing and checking the body segments.
 The original architecture was designed for ten motors with alternating yaw and
 pitch joints. Component availability later drove the change to ST3215 servos.
 The original code, CAD, reports and presentation material remain
-in [gen1-dynamixel](../../generations/gen1-dynamixel/README.md).
+in [gen1-dynamixel](../../legacy/gen1-dynamixel/README.md).
 
 Simulation helped keep the control work moving while the hardware was limited.
 The Wokwi demonstrator (historical Wokwi files are absent) uses an ESP32 and five
@@ -108,7 +108,7 @@ and controller, rather than simply swapping a motor in the existing design.
 The resulting planar robot uses ten yaw joints driven by a travelling wave.
 
 The mechanical work developed through several segment revisions. The
-[v6 segment](../../generations/gen2-st3215/cad/segments/v6/README.md) brings together double-shear
+[v6 segment](../../legacy/gen2-st3215/cad/segments/v6/README.md) brings together double-shear
 yokes, motor retention and longitudinal belly features. The ground-contact
 geometry matters: lateral undulation needs resistance to sideways slip while
 allowing the body to move along its length.
@@ -164,7 +164,7 @@ Choose the firmware that matches the software you intend to run.
 The Gen 2.1 receiver has explicit start/stop and a target watchdog. It does not
 include the Gen 2.0 onboard firmware's battery/temperature cutoffs or evasion
 state machine. Firmware selection and wiring are covered in the
-[firmware guide](../../generations/gen2-st3215/firmware/README.md).
+[firmware guide](../../legacy/gen2-st3215/firmware/README.md).
 
 For the shared apps, use Python 3.11. From the repository root on Windows:
 
@@ -183,8 +183,8 @@ and hardware connection in more detail.
 
 | Folder | Contents |
 |---|---|
-| [gen1-dynamixel](../../generations/gen1-dynamixel/README.md) | Original prototype, CAD and research material |
-| [gen2-st3215](../../generations/gen2-st3215/README.md) | Working planar robot, firmware, mechanical designs and photos |
+| [gen1-dynamixel](../../legacy/gen1-dynamixel/README.md) | Original prototype, CAD and research material |
+| [gen2-st3215](../../legacy/gen2-st3215/README.md) | Working planar robot, firmware, mechanical designs and photos |
 | [gen3-experimental-3d](../../generations/gen3-experimental-3d/README.md) | Current 3D motion experiments |
 | shared (now in the Gen 3 backend) | Common controller, user interfaces and simulations |
 | [docs](..) | Operating notes, wiring, hardware history and protocol reference |
@@ -306,7 +306,7 @@ commanded by the assistant during that work unless stated.
   *PROTOTYPE fit and load validation required*.
 - Holders and plates are in `cad/plate chains/`.
 - Design brief: `docs/research/GEN3_WAVESHARE_HARDWARE_RESEARCH.md`.
-- `generations/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
+- `legacy/gen2-st3215/cad/assembly/Assem3.SLDASM` was deleted from the working tree.
 
 **Research and plans (1–2 Nov).**
 - `docs/ideas/gen3-research-roadmap.md` orders the next topics:

@@ -51,22 +51,23 @@ def joint_offsets(joints, path=CAD):
 
 
 def body_pose(poses):
-    """Heading, head elevation and head height from 11 link poses ordered head to tail.
+    """Heading, head elevation and head height from the link poses (joints + 1) ordered head to tail.
 
     poses: [{'position': [x, y, z], 'quaternion': [x, y, z, w]}, ...] in the world frame.
     Heading is the horizontal direction from the rear-half centroid to the front-half
     centroid, which follows the body's travel rather than the head's side-to-side swing.
     Elevation is the pitch of the head link's forward (+X) axis."""
-    if len(poses) != 11:
-        raise ValueError('Body pose needs 11 link poses')
+    if len(poses) < 3:
+        raise ValueError('Body pose needs a link pose per body (joints + 1)')
     points = [p['position'] for p in poses]
-    front = [sum(p[i] for p in points[:5]) / 5 for i in range(3)]
-    rear = [sum(p[i] for p in points[6:]) / 5 for i in range(3)]
+    half = len(points) // 2
+    front = [sum(p[i] for p in points[:half]) / half for i in range(3)]
+    rear = [sum(p[i] for p in points[-half:]) / half for i in range(3)]
     x, y, z, w = poses[0]['quaternion']
     forward = (1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w))
     return dict(heading=math.atan2(front[1] - rear[1], front[0] - rear[0]),
                 elevation=math.atan2(forward[2], math.hypot(forward[0], forward[1])),
-                head_height=points[0][2] - min(p[2] for p in points[6:]))
+                head_height=points[0][2] - min(p[2] for p in points[-half:]))
 
 
 def wrap(angle):

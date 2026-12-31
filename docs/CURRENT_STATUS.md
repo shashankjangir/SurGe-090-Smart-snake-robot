@@ -2,7 +2,7 @@
 
 Reviewed on **17 November 2026** against the maintained source and saved map. This page distinguishes recorded physical work from software verification.
 
-The [Gen 3 map](../generations/gen3-experimental-3d/joint_map.json) saves 12 calibrated joints, zero 2048, bounds 796–3300 counts, speed 2144, tracking error 492 and timeout 0.5 seconds. Pitch ID 1 is +1, pitch IDs 3/5/7/9/11 are -1, and all yaw IDs are +1. Shared gait amplitude and bias use the separate 90-degree cap.
+The [Gen 3 map](../generations/gen3-experimental-3d/joint_map.json) saves 12 calibrated joints, zero 2048, bounds 683–3413 counts (±120° since 31 December 2026), speed 3000, tracking error 492 and timeout 0.5 seconds. Pitch ID 1 is +1, pitch IDs 3/5/7/9/11 are -1, and all yaw IDs are +1. Shared gait amplitude and bias use the same 120-degree limit.
 
 | Date or period | Recorded work |
 | --- | --- |

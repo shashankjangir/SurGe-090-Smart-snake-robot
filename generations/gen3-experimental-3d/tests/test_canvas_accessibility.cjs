@@ -47,46 +47,9 @@ for (const ending of ['pointercancel', 'lostpointercapture', 'blur']) {
   assert.equal(camera.yaw, saved);
   assert.equal(camera.isDragging, false);
 }
-const script = read('static/pages/gen21.js');
-const pathCanvas = target(), pathWindow = target();
-let sent = 0, added = 0;
-const pathContext = {canvas: pathCanvas, window: pathWindow, isDrawing: false, isPanning: false,
-  panX: 0, panY: 0, document: {getElementById: () => null},
-  renderCanvas() {}, renderPathPoints() {}, sendPath() {sent++;}, addPoint() {added++;}};
-vm.createContext(pathContext);
-vm.runInContext(script.slice(script.indexOf('    // Captured pointers'), script.indexOf("    canvas.addEventListener('wheel'")), pathContext);
-pathCanvas.fire('pointerdown', pointer(1, 0, 0));
-pathCanvas.fire('pointerup', pointer(1, 20, 20));
-assert.equal(sent, 1, 'normal completion sends once despite lost capture');
-for (const ending of ['pointercancel', 'lostpointercapture', 'blur']) {
-  pathCanvas.fire('pointerdown', pointer(1, 0, 0));
-  if (ending === 'blur') pathWindow.fire('blur');
-  else pathCanvas.fire(ending, pointer(1, 0, 0));
-  const previous = added;
-  pathCanvas.fire('pointermove', pointer(1, 400, 400));
-  assert.equal(added, previous);
-  assert.equal(sent, 1, 'interrupted drawings remain unapplied drafts');
+{
+  const source = sim.slice(sim.indexOf('  function initCanvas()'), sim.indexOf('  function updateCameraHUD()'));
+  assert(!/addEventListener\('(mousedown|mousemove|mouseup|touchstart|touchmove|touchend)'/.test(source));
+  assert(read('static/style.css').includes('#gen3SimCanvas { touch-action: none; }'));
+  console.log('Canvas accessibility: camera keys, buttons, pinch and cancellation passed');
 }
-pathCanvas.fire('pointerdown', {...pointer(1, 0, 0), button: 2});
-pathCanvas.fire('pointermove', pointer(1, 40, 20));
-assert.equal(pathContext.panX, 40);
-pathWindow.fire('blur'); assert.equal(pathContext.isPanning, false);
-const posts = [];
-const editor = {targetPath: [[1.25, -2]], alert() {},
-  post: async (url, body) => posts.push({url, body})};
-vm.createContext(editor);
-vm.runInContext(script.slice(script.indexOf('    async function sendPath()'), script.indexOf('    // Captured pointers')), editor);
-(async () => {
-  await editor.sendPath();
-  assert.equal(posts[0].url, '/api/set_path');
-  assert.equal(JSON.stringify(posts[0].body), '{"path":[[1.25,-2]]}');
-  for (const invalid of [[[NaN, 0]], [[101, 0]], Array(5001).fill([0, 0])]) {
-    editor.targetPath = invalid; await editor.sendPath();
-  }
-  assert.equal(posts.length, 1, 'invalid coordinates never reach the endpoint');
-  for (const source of [script.slice(script.indexOf('    // Captured pointers')), sim.slice(sim.indexOf('  function initCanvas()'), sim.indexOf('  function updateCameraHUD()'))]) {
-    assert(!/addEventListener\('(mousedown|mousemove|mouseup|touchstart|touchmove|touchend)'/.test(source));
-  }
-  assert(read('static/style.css').includes('#pathCanvas, #gen3SimCanvas { touch-action: none; }'));
-  console.log('Canvas accessibility: camera keys/buttons/pinch, cancellation/blur/capture, path submission and validation passed');
-})().catch(error => {console.error(error); process.exitCode = 1;});

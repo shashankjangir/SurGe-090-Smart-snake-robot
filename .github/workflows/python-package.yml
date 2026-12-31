@@ -22,6 +22,8 @@ jobs:
           node-version: '22'
       - name: Install offline test dependencies
         run: python -m pip install -r generations/gen3-experimental-3d/backend/web_dashboard/requirements.txt playwright
+      - name: Install Chromium for maintained dashboard checks
+        run: python -m playwright install --with-deps chromium
       - name: Check repository layout and documentation
         run: |
           python -B tools/verify_layout.py
@@ -30,15 +32,28 @@ jobs:
         run: python -B -m unittest discover -s tests
       - name: Check maintained Gen 3 Python behavior
         run: python -B -m unittest discover -s generations/gen3-experimental-3d/tests
-      - name: Check refined Python behavior
-        run: python -B -m unittest discover -s generations/gen3-dashboard-refined/tests
-      - name: Check Gen 2 offline behavior
-        run: python -B -m unittest discover -s generations/gen2-st3215/tests -p test_offline.py
       - name: Check dashboard JavaScript
         shell: bash
         run: |
-          for generation in gen3-experimental-3d gen3-dashboard-refined; do
-            for test in generations/"$generation"/tests/test_*.cjs; do
-              node "$test"
-            done
+          for test in generations/gen3-experimental-3d/tests/test_*.cjs; do
+            node "$test"
           done
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run native firmware regressions
+        shell: bash
+        run: |
+          suite=generations/gen3-experimental-3d/firmware/tests
+          for name in receiver transmitter ota_credentials; do
+            g++ -std=c++17 -I "$suite/firmware_stubs" "$suite/test_$name.cpp" -o "$RUNNER_TEMP/surge-$name"
+            "$RUNNER_TEMP/surge-$name"
+          done
+      - name: Build ESP32 firmware
+        run: |
+          python -m pip install platformio
+          pio run -e receiver_gen2_1 -e transmitter_gen2_1 -e sensor_gen2_1

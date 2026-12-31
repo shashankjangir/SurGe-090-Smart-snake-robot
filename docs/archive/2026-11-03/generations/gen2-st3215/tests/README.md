@@ -5,15 +5,15 @@ torque-off refusal, AP startup failure, command blocking and upload-error lockou
 `test_ota_credentials.cpp` checks that empty credentials cannot enable OTA:
 
 ```powershell
-g++ -std=c++17 -I generations/gen2-st3215/tests/firmware_stubs generations/gen2-st3215/tests/test_ota_credentials.cpp -o "$env:TEMP/surge-ota-test.exe"
+g++ -std=c++17 -I legacy/gen2-st3215/tests/firmware_stubs legacy/gen2-st3215/tests/test_ota_credentials.cpp -o "$env:TEMP/surge-ota-test.exe"
 & "$env:TEMP/surge-ota-test.exe"
 ```
 
 From the repository root, run the hardware-free Python suite:
 
 ```powershell
-python -m unittest discover -s generations/gen2-st3215/tests -v
-python generations/gen2-st3215/main.py --mock --duration 1
+python -m unittest discover -s legacy/gen2-st3215/tests -v
+python legacy/gen2-st3215/main.py --mock --duration 1
 ```
 
 `test_motor_feedback.py` and `test_st3215_ping.py` remain explicit live tools.
@@ -25,18 +25,18 @@ With a C++17 compiler on PATH, compile the actual firmware against the minimal
 clock/serial/servo doubles in `firmware_stubs`:
 
 ```powershell
-g++ -std=c++17 generations/gen2-st3215/tests/test_text_auth.cpp -o "$env:TEMP/surge-text-auth-test.exe"
+g++ -std=c++17 legacy/gen2-st3215/tests/test_text_auth.cpp -o "$env:TEMP/surge-text-auth-test.exe"
 & "$env:TEMP/surge-text-auth-test.exe"
 
-g++ -std=c++17 -I generations/gen2-st3215/tests/firmware_stubs generations/gen2-st3215/tests/test_firmware.cpp -o "$env:TEMP/surge-firmware-test.exe"
+g++ -std=c++17 -I legacy/gen2-st3215/tests/firmware_stubs legacy/gen2-st3215/tests/test_firmware.cpp -o "$env:TEMP/surge-firmware-test.exe"
 & "$env:TEMP/surge-firmware-test.exe"
-g++ -std=c++17 -I generations/gen2-st3215/tests/firmware_stubs generations/gen2-st3215/tests/test_receiver.cpp -o "$env:TEMP/surge-receiver-test.exe"
+g++ -std=c++17 -I legacy/gen2-st3215/tests/firmware_stubs legacy/gen2-st3215/tests/test_receiver.cpp -o "$env:TEMP/surge-receiver-test.exe"
 & "$env:TEMP/surge-receiver-test.exe"
-g++ -std=c++17 -I generations/gen2-st3215/tests/firmware_stubs generations/gen2-st3215/tests/test_transmitter.cpp -o "$env:TEMP/surge-transmitter-test.exe"
+g++ -std=c++17 -I legacy/gen2-st3215/tests/firmware_stubs legacy/gen2-st3215/tests/test_transmitter.cpp -o "$env:TEMP/surge-transmitter-test.exe"
 & "$env:TEMP/surge-transmitter-test.exe"
-g++ -std=c++17 -I generations/gen2-st3215/tests/firmware_stubs generations/gen2-st3215/tests/test_legacy_firmware.cpp -o "$env:TEMP/surge-legacy-test.exe"
+g++ -std=c++17 -I legacy/gen2-st3215/tests/firmware_stubs legacy/gen2-st3215/tests/test_legacy_firmware.cpp -o "$env:TEMP/surge-legacy-test.exe"
 & "$env:TEMP/surge-legacy-test.exe"
-g++ -std=c++17 -I generations/gen2-st3215/tests/firmware_stubs generations/gen2-st3215/tests/test_sweep.cpp -o "$env:TEMP/surge-sweep-test.exe"
+g++ -std=c++17 -I legacy/gen2-st3215/tests/firmware_stubs legacy/gen2-st3215/tests/test_sweep.cpp -o "$env:TEMP/surge-sweep-test.exe"
 & "$env:TEMP/surge-sweep-test.exe"
 ```
 

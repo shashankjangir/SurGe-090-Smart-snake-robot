@@ -32,20 +32,20 @@ class PortDetectionTests(unittest.TestCase):
 
     def ports(self, listed):
         with mock.patch('serial.tools.list_ports.comports', return_value=listed):
-            return self.client.get('/api/ports').get_json(), self.client.get('/api/gen3/ports').get_json()
+            return self.client.get('/api/gen3/ports').get_json()
 
     def test_single_esp32_board_is_recommended_over_bluetooth(self):
         listed = BLUETOOTH + [port('COM7', 'Silicon Labs CP210x USB to UART Bridge (COM7)', CP210X)]
-        for data in self.ports(listed):
-            self.assertEqual(data['recommended'], 'COM7')
-            self.assertEqual([p['device'] for p in data['ports']], ['COM4', 'COM5', 'COM7'])
+        data = self.ports(listed)
+        self.assertEqual(data['recommended'], 'COM7')
+        self.assertEqual([p['device'] for p in data['ports']], ['COM4', 'COM5', 'COM7'])
 
     def test_two_boards_are_ambiguous_until_the_transmitter_socket_is_learned(self):
-        data, _ = self.ports(BOTH_BOARDS)
+        data = self.ports(BOTH_BOARDS)
         self.assertIsNone(data['recommended'])
         with mock.patch('serial.tools.list_ports.comports', return_value=BOTH_BOARDS):
             self.app.config['REMEMBER_TRANSMITTER']('COM7')
-        data, _ = self.ports(BOTH_BOARDS)
+        data = self.ports(BOTH_BOARDS)
         self.assertEqual(data['recommended'], 'COM7')
 
     def test_learned_socket_survives_com_renumbering(self):
@@ -53,11 +53,11 @@ class PortDetectionTests(unittest.TestCase):
             self.app.config['REMEMBER_TRANSMITTER']('COM7')
         renumbered = BLUETOOTH + [port('COM9', 'Silicon Labs CP210x (COM9)', CP210X, '1-2.4'),
                                   port('COM3', 'Silicon Labs CP210x (COM3)', CP210X, '1-2.3.2')]
-        data, _ = self.ports(renumbered)
+        data = self.ports(renumbered)
         self.assertEqual(data['recommended'], 'COM9')
 
     def test_only_bluetooth_has_no_recommendation(self):
-        data, _ = self.ports(BLUETOOTH)
+        data = self.ports(BLUETOOTH)
         self.assertIsNone(data['recommended'])
 
 

@@ -3,51 +3,51 @@
     "class": "hero-section hero-compact",
     "rect": {
       "x": 24,
-      "y": 154,
+      "y": 138,
       "width": 1232,
-      "height": 159.515625,
-      "top": 154,
+      "height": 84.84375,
+      "top": 138,
       "right": 1256,
-      "bottom": 313.515625,
+      "bottom": 222.84375,
       "left": 24
     },
     "css": {
       "display": "flex",
       "opacity": "1",
       "transform": "none",
-      "height": "159.516px"
+      "height": "84.8438px"
     }
   },
   {
     "class": "hero-content",
     "rect": {
       "x": 45,
-      "y": 171,
+      "y": 155,
       "width": 1190,
-      "height": 125.515625,
-      "top": 171,
+      "height": 50.84375,
+      "top": 155,
       "right": 1235,
-      "bottom": 296.515625,
+      "bottom": 205.84375,
       "left": 45
     },
     "css": {
       "display": "grid",
       "opacity": "1",
       "transform": "none",
-      "height": "125.516px"
+      "height": "50.8438px"
     }
   },
   {
     "class": "display-headline distorted-glass-headline pixel-snake-active",
     "rect": {
-      "x": 370.140625,
-      "y": 171,
-      "width": 303.703125,
+      "x": 212.796875,
+      "y": 155,
+      "width": 297.765625,
       "height": 50.84375,
-      "top": 171,
-      "right": 673.84375,
-      "bottom": 221.84375,
-      "left": 370.140625
+      "top": 155,
+      "right": 510.5625,
+      "bottom": 205.84375,
+      "left": 212.796875
     },
     "css": {
       "display": "flex",
@@ -59,14 +59,14 @@
   {
     "class": "modular-control-wrapper",
     "rect": {
-      "x": 693.84375,
-      "y": 172.421875,
+      "x": 530.5625,
+      "y": 156.421875,
       "width": 196,
       "height": 48,
-      "top": 172.421875,
-      "right": 889.84375,
-      "bottom": 220.421875,
-      "left": 693.84375
+      "top": 156.421875,
+      "right": 726.5625,
+      "bottom": 204.421875,
+      "left": 530.5625
     },
     "css": {
       "display": "flex",
@@ -78,20 +78,20 @@
   {
     "class": "hero-actions",
     "rect": {
-      "x": 45,
-      "y": 249.84375,
-      "width": 1190,
-      "height": 46.671875,
-      "top": 249.84375,
-      "right": 1235,
-      "bottom": 296.515625,
-      "left": 45
+      "x": 746.5625,
+      "y": 161.421875,
+      "width": 320.625,
+      "height": 38,
+      "top": 161.421875,
+      "right": 1067.1875,
+      "bottom": 199.421875,
+      "left": 746.5625
     },
     "css": {
       "display": "flex",
       "opacity": "1",
       "transform": "none",
-      "height": "46.6719px"
+      "height": "38px"
     }
   }
 ]

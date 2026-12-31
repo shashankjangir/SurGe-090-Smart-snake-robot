@@ -2,11 +2,49 @@
 
 I use the simulator to see whether the control calculation produces the intended shape, to test route logic and to inspect logs before a physical trial. I do not use it as a measurement of the real robot's speed or traction.
 
+For an ESP32 demo of the 12 commanded joint targets and sensor-triggered stops, see the [Gen 3 Wokwi project](../../generations/gen3-experimental-3d/wokwi/README.md).
+
+## MuJoCo, environments and learned policies
+
+MuJoCo, environments and learned policies were added on 25 December 2026.
+
+Since 27 December 2026 the Simulation page runs MuJoCo only. The old PyBullet simulator is on the Old Training Methods page, with its own settings and server file (`old_pybullet.py`). It has no link to the robot, joint map, presets, routes, gamepad or saved runs. Gait tuning and route-gait training run in MuJoCo too, on floors from wet tile (0.20) to rubber (0.90) with equal grip in every direction. PyBullet scores cannot be compared, so every motion counts as untrained until it is trained again from ML Training; its saved gait is scored first as a starting point.
+
+| | MuJoCo (Simulation page) | PyBullet (old, on its own) |
+| --- | --- | --- |
+| Places | 29 environments with difficulty and layout number | Flat floor |
+| Servo response | Fitted to hardware logs, 2.1° RMS on hidden runs | Hand-tuned |
+| Floor grip | From the environment, equal in every direction | From the sliders |
+| Learned policies | Yes | No |
+
+Robot values live in [robot_params.json](../../generations/gen3-experimental-3d/robot_params.json). Masses, floor friction and
+some servo values are still estimates; the [bench sheet](BENCH_MEASUREMENTS.md) explains how to replace them.
+Slopes are simulated by tilting gravity, so they are drawn level. Sand, mud, water and bending grass are not modelled.
+
+PyBullet now also starts with equal grip. Presets that needed the old 10:1 grip, including lateral undulation and
+3D Motions steering, barely move or turn without it. The travel table further down used the old grip.
+
+**Step 1** in ML Training calibrates every gait to the present body (`training/train_gait.py`). **Step 2** trains the brain,
+a network that plays those gaits to reach a goal (`training/train_policy.py`). It sees joint feedback, the head's sensors, and
+head and tail position, and runs in simulation only. [The plan](../ideas/gen3-calibrate-then-brain-plan.md) explains both. The
+same command runs on a laptop processor or an NVIDIA GPU. The [portable guide](../../portable/GUIDE.md) explains how to run all of this from the SSD on any PC.
+
+Each place type keeps one practice layout until 80% of its last 50 tries succeed (more tries when hundreds of robots
+train together). After that every attempt gets a new random layout, goal and difficulty. A level unlocks at 80%
+success once each of its types has been tried enough.
+
+**Live Training**, **Fast Training** and **Live Preview** choose how a run is watched. The dashboard writes
+`training/policy_runs/view.json` and the trainer reads it, so switching never restarts a run. `training/live_view.py`
+sends the poses back through `live.json`. Closing the dashboard makes the trainer save and stop.
+
+Since 27 December 2026 every simulator uses the new Ø64 mm body: 1.35 m long, about 2.67 kg (estimated). Practice places
+were stretched to fit it. Travel figures and policies from before that date belong to the old body.
+
 ## Start a run
 
-Start the dashboard using [the setup guide](../START_HERE.md), open /gen3 and log in. Select Simulation, choose a gait preset or set the gait sliders, and connect PyBullet. Simulation runs use the widest limits the server accepts (speed 3000 counts/s, tracking error 796 counts, tracking timeout 2 s); there is no limits card to verify. Joint position limits still come from the joint map. Hardware is a separate workspace with its own Dry run setting.
+Start the dashboard using [the setup guide](../START_HERE.md), open /gen3 and log in. Select Simulation, choose a gait preset or set the gait sliders, and connect the simulation. Simulation runs use the widest limits the server accepts (speed 3000 counts/s, tracking error 796 counts, tracking timeout 2 s); there is no limits card to verify. Joint position limits still come from the joint map. Hardware is a separate workspace with its own Dry run setting.
 
-Shared yaw and pitch gait amplitudes are limited to 0–90° and shared bias to ±90°. Every generated joint target must also fit that joint's saved limits. The maintained map allows 796–3300 counts, or ±110° around neutral 2048. Hardware keeps its saved speed 2144 counts/s, tracking error 492 counts and timeout 0.5 seconds.
+Shared yaw and pitch gait amplitudes are limited to 0–120° and shared bias to ±120°. Every generated joint target must also fit that joint's saved limits. The maintained map allows 683–3413 counts, or ±120° around neutral 2048. Hardware keeps its saved speed 3000 counts/s, tracking error 492 counts and timeout 0.5 seconds.
 
 Choose a short waveform first. The simulation panel also supports straight, broad-S and drawn routes. Stop before editing a route. Its controller can use the selected workspace route; it does not create a second route follower.
 
@@ -43,7 +81,7 @@ Measured in headless PyBullet on 4 November 2026: holding straight drifted ≤1.
 
 Lifted undulation only approximates sinus lifting: true sinus lifting needs the pitch wave at twice the yaw frequency, which the generator cannot produce. Concertina and two-half turning in place need per-joint overrides or scripting and are not presets.
 
-The same list fills the Hardware tab's 3D Gait Preset menu, which copies only the waveform; hardware speed, ramp and duration stay in the Hardware draft. Hardware Quick Presets are separate, hardware-sized versions (speed limit 900 counts/s, ramp 2.5–3 s, 30 s, peak demand 417–643 counts/s): lateral undulation 30° forward and reverse, sidewinding 30°/10° right and left, lateral rolling 25°, and caterpillar crawl 20° forward. They pass the map's speed and joint-limit checks but have not run on the robot.
+The same list fills the "3D gaits" group in the Hardware tab's Gait preset menu, which copies only the waveform; hardware speed, ramp and duration stay in the Hardware draft. The "Saved and trained" group is separate, hardware-sized versions (speed limit 900 counts/s, ramp 2.5–3 s, 30 s, peak demand 417–643 counts/s): lateral undulation 30° forward and reverse, sidewinding 30°/10° right and left, lateral rolling 25°, and caterpillar crawl 20° forward. They pass the map's speed and joint-limit checks but have not run on the robot.
 
 The browser shows the intended ground route in blue, the head trail in orange and the next checkpoint in yellow. Follow-head, route-overview and free-camera choices change the view, not the simulated motion. The fullscreen view keeps a Stop control.
 

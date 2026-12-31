@@ -55,4 +55,4 @@ reports incumbent contrast/decorative rules, and DESIGN.md differs from the
 implemented incumbent palette; these were recorded without an unrelated redesign.
 Motion was checked through the live workflow and reduced-motion CSS, not replayed
 at 10% speed in DevTools. The map in that session saved speed 1500,
-tracking error 216, timeout 0.5, pitch ID 1 sign +1, remaining pitch signs −1 and yaw +1. The current twelve-joint map saves 2144 counts/s, 492 counts and 0.5 seconds. See the [handoff](../../GEN3_HANDOFF.md) before physical operation.
+tracking error 216, timeout 0.5, pitch ID 1 sign +1, remaining pitch signs −1 and yaw +1. The current twelve-joint map saves 3000 counts/s, 492 counts and 0.5 seconds. See the [handoff](../../GEN3_HANDOFF.md) before physical operation.

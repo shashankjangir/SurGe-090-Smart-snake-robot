@@ -17,6 +17,7 @@ const REQUIRED_IDS = [
   'port',
   'refresh-ports',
   'operate-preset',
+  'hardware-preset',
   'btn-mode-yaw',
   'btn-mode-pitch',
   'btn-mode-combined',
@@ -49,7 +50,7 @@ for (const id of REQUIRED_IDS) {
 assert(html.includes('class="card gait-tuning-card"'), 'Gait tuning card must have class "gait-tuning-card"');
 assert(html.includes('class="gait-card-header"'), 'Must have unified compact header "gait-card-header"');
 assert(html.includes('class="gait-toolbar"'), 'Must have horizontal setup toolbar "gait-toolbar"');
-assert(html.includes('class="gait-params-grid"'), 'Must have dense 5x2 parameters grid "gait-params-grid"');
+assert(html.includes('class="gait-params-grid"'), 'Must have dense parameters grid "gait-params-grid"');
 assert(html.includes('class="gait-dock-bar"'), 'Must have unified bottom telemetry & action dock "gait-dock-bar"');
 
 // Ensure mode-toggles is inside gait-card-header

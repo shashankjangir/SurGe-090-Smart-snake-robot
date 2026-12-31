@@ -79,9 +79,25 @@
       "zero": 2048,
       "min": 796,
       "max": 3300
+    },
+    {
+      "id": 11,
+      "axis": "pitch",
+      "sign": -1,
+      "zero": 2048,
+      "min": 796,
+      "max": 3300
+    },
+    {
+      "id": 12,
+      "axis": "yaw",
+      "sign": 1,
+      "zero": 2048,
+      "min": 796,
+      "max": 3300
     }
   ],
-  "speed": 2144,
+  "speed": 3000,
   "tracking_error": 492,
   "tracking_timeout": 0.5,
   "calibrated": true
